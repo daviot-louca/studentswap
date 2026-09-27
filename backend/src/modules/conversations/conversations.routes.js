@@ -20,11 +20,7 @@ const router = Router();
 /*
  * Récupérer toutes les conversations de l'utilisateur connecté
  */
-router.get(
-  "/",
-  authMiddleware,
-  allConversations,
-);
+router.get("/", authMiddleware, allConversations);
 
 /*
  * Créer une nouvelle conversation
@@ -49,10 +45,6 @@ router.get(
 /*
  * Récupérer une conversation
  */
-router.get(
-  "/:id",
-  authMiddleware,
-  conversation,
-);
+router.get("/:id", authMiddleware, conversation);
 
 export default router;

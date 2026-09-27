@@ -1,0 +1,51 @@
+Date : 2026-09-26 18:00:17
+Directory : /Users/loucadaviot/Desktop/studentswap
+Total : 10 files,  202 codes, -7 comments, 38 blanks, all 233 lines
+
+Languages
++----------------+------------+------------+------------+------------+------------+
+| language       | files      | code       | comment    | blank      | total      |
++----------------+------------+------------+------------+------------+------------+
+| JavaScript JSX |          2 |        218 |         -3 |         40 |        255 |
+| PostCSS        |          1 |          9 |          1 |         -1 |          9 |
+| JavaScript     |          7 |        -25 |         -5 |         -1 |        -31 |
++----------------+------------+------------+------------+------------+------------+
+
+Directories
++-----------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                | files      | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                   |         10 |        202 |         -7 |         38 |        233 |
+| Client                                                                                              |          3 |        227 |         -2 |         39 |        264 |
+| Client/src                                                                                          |          3 |        227 |         -2 |         39 |        264 |
+| Client/src/app                                                                                      |          1 |          9 |          1 |         -1 |          9 |
+| Client/src/user                                                                                     |          2 |        218 |         -3 |         40 |        255 |
+| Client/src/user/features                                                                            |          1 |        164 |         -7 |         34 |        191 |
+| Client/src/user/features/articles                                                                   |          1 |        164 |         -7 |         34 |        191 |
+| Client/src/user/features/articles/components                                                        |          1 |        164 |         -7 |         34 |        191 |
+| Client/src/user/layout                                                                              |          1 |         54 |          4 |          6 |         64 |
+| backend                                                                                             |          7 |        -25 |         -5 |         -1 |        -31 |
+| backend/database                                                                                    |          6 |          0 |          0 |          0 |          0 |
+| backend/database/migrations                                                                         |          6 |          0 |          0 |          0 |          0 |
+| backend/src                                                                                         |          1 |        -25 |         -5 |         -1 |        -31 |
+| backend/src/modules                                                                                 |          1 |        -25 |         -5 |         -1 |        -31 |
+| backend/src/modules/articles                                                                        |          1 |        -25 |         -5 |         -1 |        -31 |
+| backend/src/modules/articles/article                                                                |          1 |        -25 |         -5 |         -1 |        -31 |
++-----------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-----------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| filename                                                                                            | language       | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| /Users/loucadaviot/Desktop/studentswap/Client/src/app/index.css                                     | PostCSS        |          9 |          1 |         -1 |          9 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/components/ArticleCard.jsx | JavaScript JSX |        164 |         -7 |         34 |        191 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/user/layout/UserLayout.jsx                        | JavaScript JSX |         54 |          4 |          6 |         64 |
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/010-create-souhaits-echange.cjs  | JavaScript     |        -50 |          0 |         -9 |        -59 |
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/010-create-typeAnnonce.cjs       | JavaScript     |         36 |          0 |          5 |         41 |
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/011-create-articles.cjs          | JavaScript     |         78 |          0 |         10 |         88 |
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/011-create-typeAnnonce.cjs       | JavaScript     |        -36 |          0 |         -5 |        -41 |
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/012-create-articles.cjs          | JavaScript     |        -78 |          0 |        -10 |        -88 |
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/012-create-souhaits-echange.cjs  | JavaScript     |         50 |          0 |          9 |         59 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/article/article.service.js      | JavaScript     |        -25 |         -5 |         -1 |        -31 |
+| Total                                                                                               |                |        202 |         -7 |         38 |        233 |
++-----------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+

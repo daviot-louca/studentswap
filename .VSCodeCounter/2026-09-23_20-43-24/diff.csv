@@ -1,0 +1,14 @@
+"filename", "language", "JavaScript JSX", "PostCSS", "JavaScript", "comment", "blank", "total"
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/index.css", "PostCSS", 0, 24, 0, 3, 10, 37
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/router/UserRoutes.jsx", "JavaScript JSX", 6, 0, 0, 1, -1, 6
+"/Users/loucadaviot/Desktop/studentswap/Client/src/features/articles/components/SwipeActions.jsx", "JavaScript JSX", -46, 0, 0, 0, 0, -46
+"/Users/loucadaviot/Desktop/studentswap/Client/src/features/articles/pages/Home.jsx", "JavaScript JSX", 65, 0, 0, 4, 12, 81
+"/Users/loucadaviot/Desktop/studentswap/Client/src/features/auth/pages/Login.jsx", "JavaScript JSX", 4, 0, 0, 2, 0, 6
+"/Users/loucadaviot/Desktop/studentswap/Client/src/features/onboarding/pages/Onboarding1.jsx", "JavaScript JSX", 41, 0, 0, 0, 7, 48
+"/Users/loucadaviot/Desktop/studentswap/Client/src/features/onboarding/pages/Onboarding2.jsx", "JavaScript JSX", 92, 0, 0, 3, 16, 111
+"/Users/loucadaviot/Desktop/studentswap/Client/src/features/onboarding/pages/Onboarding3.jsx", "JavaScript JSX", 45, 0, 0, 0, 8, 53
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/layout/UserLayout.jsx", "JavaScript JSX", 1, 0, 0, 0, -1, 0
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/003-create-users.cjs", "JavaScript", 0, 0, 5, 0, -1, 4
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/User.js", "JavaScript", 0, 0, 5, 0, 0, 5
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/auth/auth.service.js", "JavaScript", 0, 0, 3, 0, 2, 5
+"Total", "-", 208, 24, 13, 13, 52, 310

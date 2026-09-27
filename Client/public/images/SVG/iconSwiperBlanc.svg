@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_3" data-name="Calque 3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7.37 7.59">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #f1f5f9;
+        stroke-width: .25px;
+      }
+
+      .cls-1, .cls-2 {
+        stroke: #f1f5f9;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-2 {
+        fill: none;
+        stroke-width: .5px;
+      }
+    </style>
+  </defs>
+  <rect class="cls-2" x="2.35" y=".43" width="3.86" height="6.43" rx="1.15" ry="1.15" transform="translate(-1.02 1.76) rotate(-20.87)"/>
+  <circle class="cls-1" cx="2.94" cy="2.26" r=".27"/>
+  <path class="cls-1" d="M.78,4.3l-.46.7c-.06.09-.09.19-.1.29h0c-.02.23.09.45.28.57l.27.18v-1.75Z"/>
+  <path class="cls-1" d="M1.66,4.79v1.43c0,.18.03.35.08.51h0c.12.34.34.56.58.56h.34s-1.01-2.5-1.01-2.5Z"/>
+</svg>

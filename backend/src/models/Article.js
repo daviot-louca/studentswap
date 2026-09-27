@@ -21,6 +21,11 @@ const Article = sequelize.define(
       allowNull: false,
     },
 
+    souhaite_echange: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+
     Id_users: {
       type: DataTypes.UUID,
       allowNull: false,
@@ -36,11 +41,17 @@ const Article = sequelize.define(
       allowNull: false,
     },
 
+    Id_typeAnnonce: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+
     created_at: {
       type: DataTypes.DATE,
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
+
     updated_at: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -50,7 +61,7 @@ const Article = sequelize.define(
   {
     tableName: "articles",
     timestamps: false,
-  }
+  },
 );
 
 export default Article;

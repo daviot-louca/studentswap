@@ -19,7 +19,11 @@ import ArticlePhoto from "./ArticlePhoto.js";
 import PropositionTroc from "./PropositionTroc.js";
 import Role from "./Role.js";
 import Messages from "./messages.js";
-
+import TypeAnnonceModel from "./TypeAnnonce.js";
+import sequelize from "../config/database.js";
+import SouhaitEchangeModel from "./SouhaitEchange.js";
+const TypeAnnonce = TypeAnnonceModel(sequelize);
+const SouhaitEchange = SouhaitEchangeModel(sequelize)
 // region => ville
 Region.hasMany(Ville, {
   foreignKey: "Id_regions",
@@ -301,6 +305,27 @@ PropositionTroc.hasMany(Messages, {
   as: "messages",
 });
 
+Article.belongsTo(TypeAnnonce, {
+  foreignKey: "Id_typeAnnonce",
+  as: "typeAnnonce",
+});
+
+TypeAnnonce.hasMany(Article, {
+  foreignKey: "Id_typeAnnonce",
+  as: "articles",
+});
+
+Article.hasMany(SouhaitEchange, {
+  foreignKey: "Id_articles",
+  as: "souhaitsEchange",
+  onDelete: "CASCADE",
+});
+
+SouhaitEchange.belongsTo(Article, {
+  foreignKey: "Id_articles",
+  as: "article",
+});
+
 export {
   Region,
   Ville,
@@ -322,4 +347,6 @@ export {
   ArticlePhoto,
   PropositionTroc,
   Role,
+  TypeAnnonce,
+  SouhaitEchange
 };

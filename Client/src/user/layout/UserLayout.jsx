@@ -1,103 +1,51 @@
-import { NavLink, Outlet } from "react-router-dom";
-import ArticleFilters from "../../features/articles/components/ArticleFilters";
+import {
+  NavLink,
+  Outlet,
+  useLocation,
+} from "react-router-dom";
+
+import {
+  Heart,
+  Plus,
+  MessageCircle,
+  User,
+  LogOut,
+  UserCircle,
+} from "lucide-react";
+
 import { useEffect, useState } from "react";
+
+import ArticleFilters from "../features/articles/components/ArticleFilters";
+
 import client from "../../shared/lib/api";
 
 const navItems = [
   {
-    label: "Accueil",
+    label: "Swiper",
     to: "/",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"
-        />
-      </svg>
-    ),
+    imgActive: "/images/SVG/iconSwiperBlanc.svg",
+    imgNoActive: "/images/SVG/iconSwiperNoir.svg",
   },
   {
-    label: "Recherche",
-    to: "/search",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <circle cx="11" cy="11" r="6.5" />
-        <path
-          strokeLinecap="round"
-          d="m16 16 4.5 4.5"
-        />
-      </svg>
-    ),
+    label: "Matchs",
+    to: "/matchs",
+    icon: Heart,
   },
   {
-    label: "Publier",
+    label: "Ajouter",
     to: "/create",
     isCreate: true,
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <path
-          strokeLinecap="round"
-          d="M12 5v14M5 12h14"
-        />
-      </svg>
-    ),
+    icon: Plus,
   },
   {
     label: "Messages",
     to: "/messages",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.2-4A7.5 7.5 0 1 1 20 11.5Z"
-        />
-      </svg>
-    ),
+    icon: MessageCircle,
   },
   {
     label: "Profil",
     to: "/profile",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <circle
-          cx="12"
-          cy="8"
-          r="3.2"
-        />
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M5.5 20a6.5 6.5 0 0 1 13 0"
-        />
-      </svg>
-    ),
+    icon: User,
   },
 ];
 
@@ -106,14 +54,12 @@ const EMPTY_FILTERS = {
   category: "",
   Id_subCategories: "",
   Id_etatArticle: "",
+  Id_typeAnnonce: "",
   region: "",
   Id_villes: "",
 };
 
-function extractArray(
-  data,
-  possibleKeys = [],
-) {
+function extractArray(data, possibleKeys = []) {
   if (Array.isArray(data)) {
     return data;
   }
@@ -132,6 +78,13 @@ function extractArray(
 }
 
 function UserLayout() {
+  const location = useLocation();
+
+  const isHome = location.pathname === "/";
+
+  const isDetail =
+    location.pathname.startsWith("/articles/");
+
   const [filters, setFilters] =
     useState(EMPTY_FILTERS);
 
@@ -147,28 +100,43 @@ function UserLayout() {
   const [etatsArticles, setEtatsArticles] =
     useState([]);
 
+  const [typesAnnonce, setTypesAnnonce] =
+    useState([]);
+
   const [regions, setRegions] =
     useState([]);
 
   const [villes, setVilles] =
     useState([]);
 
+  const [isProfileMenuOpen, setIsProfileMenuOpen] =
+    useState(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem("studentswap_token");
+    localStorage.removeItem("studentswap_user");
+    localStorage.removeItem("studentswap_auth");
+
+    window.location.href = "/login";
+  };
+
   useEffect(() => {
     const loadFilterData = async () => {
       try {
-        const responses =
-          await Promise.all([
-            client.get("/categories"),
-            client.get("/subCategories"),
-            client.get("/etatArticle"),
-            client.get("/regions"),
-            client.get("/villes"),
-          ]);
+        const responses = await Promise.all([
+          client.get("/categories"),
+          client.get("/subCategories"),
+          client.get("/etatArticle"),
+          client.get("/typeAnnonce"),
+          client.get("/regions"),
+          client.get("/villes"),
+        ]);
 
         const [
           categoriesResponse,
           subCategoriesResponse,
           etatsResponse,
+          typesAnnonceResponse,
           regionsResponse,
           villesResponse,
         ] = responses;
@@ -203,6 +171,18 @@ function UserLayout() {
               "etatArticles",
               "etatArticle",
               "EtatsArticles",
+            ],
+          );
+
+        const typesAnnonceData =
+          extractArray(
+            typesAnnonceResponse.data,
+            [
+              "typesAnnonce",
+              "typeAnnonces",
+              "typeAnnonce",
+              "types",
+              "TypesAnnonce",
             ],
           );
 
@@ -243,6 +223,11 @@ function UserLayout() {
         );
 
         console.log(
+          "Données filtres - types d'annonce :",
+          typesAnnonceData,
+        );
+
+        console.log(
           "Données filtres - régions :",
           regionsData,
         );
@@ -252,25 +237,12 @@ function UserLayout() {
           villesData,
         );
 
-        setCategories(
-          categoriesData,
-        );
-
-        setSubCategories(
-          subCategoriesData,
-        );
-
-        setEtatsArticles(
-          etatsData,
-        );
-
-        setRegions(
-          regionsData,
-        );
-
-        setVilles(
-          villesData,
-        );
+        setCategories(categoriesData);
+        setSubCategories(subCategoriesData);
+        setEtatsArticles(etatsData);
+        setTypesAnnonce(typesAnnonceData);
+        setRegions(regionsData);
+        setVilles(villesData);
       } catch (requestError) {
         console.error(
           "Erreur récupération des données des filtres :",
@@ -282,9 +254,7 @@ function UserLayout() {
     loadFilterData();
   }, []);
 
-  const handleApply = (
-    newFilters,
-  ) => {
+  const handleApply = (newFilters) => {
     const nextFilters = {
       ...EMPTY_FILTERS,
       ...(newFilters || {}),
@@ -300,143 +270,184 @@ function UserLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-text">
-      <div className="mx-auto min-h-screen w-full max-w-2xl bg-background pb-24">
-        <header className="sticky top-0 z-40 bg-background/95 px-4 pt-3 backdrop-blur sm:px-5">
-          <div className="flex h-16 items-center justify-between gap-3">
-            <NavLink
-              to="/"
-              aria-label="Accueil StudentSwap"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-[1.02] active:scale-95"
-            >
-              <img
-                src="/images/Mascotte.webp"
-                alt="mascotte de l'application"
-                className="h-full w-full object-contain"
-              />
-            </NavLink>
+    <div className="h-screen overflow-hidden bg-background text-text">
+      <div className="mx-auto flex h-screen w-full max-w-2xl flex-col overflow-hidden bg-background">
 
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsOpen(true)}
-                aria-label="Ouvrir les filtres"
-                className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
+        {/* Header */}
+        {isHome && (
+          <header className="sticky top-0 z-40 shrink-0 bg-background/95 px-4 pt-6 backdrop-blur sm:px-5">
+            <div className="flex h-5 items-center justify-between gap-3">
+
+              <NavLink
+                to="/"
+                aria-label="Accueil StudentSwap"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-[1.02] active:scale-95"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-5 w-5"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 6h16M7 12h10M10 18h4"
-                  />
-                </svg>
+                <img
+                  src="/images/Mascotte.webp"
+                  alt="mascotte de l'application"
+                  className="h-full w-full object-contain"
+                />
+              </NavLink>
 
-                <span>Filtres</span>
-              </button>
+              <div className="mr-3 flex gap-2">
 
-              <button
-                type="button"
-                aria-label="Notifications"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-muted shadow-sm ring-1 ring-gray-100 transition hover:text-primary active:scale-95"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-5 w-5"
+                <div className="relative flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(true)}
+                    aria-label="Ouvrir les filtres"
+                    className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      className="h-5 w-5"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        d="M4 6h16M7 12h10M10 18h4"
+                      />
+                    </svg>
+
+                    <span>Filtres</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIsProfileMenuOpen(
+                      (previous) => !previous,
+                    )
+                  }
+                  aria-label="Ouvrir le menu profil"
+                  aria-expanded={isProfileMenuOpen}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"
+                  <UserCircle
+                    size={23}
+                    strokeWidth={2}
                   />
-                </svg>
-              </button>
+                </button>
+
+                {isProfileMenuOpen && (
+                  <div className="absolute right-0 top-12 z-50 w-44 overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_8px_30px_rgba(23,25,35,0.15)] ring-1 ring-black/5">
+
+                    <NavLink
+                      to="/profile"
+                      onClick={() =>
+                        setIsProfileMenuOpen(false)
+                      }
+                      className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-text transition hover:bg-background"
+                    >
+                      <User
+                        size={18}
+                        strokeWidth={2}
+                      />
+
+                      <span>Mon profil</span>
+                    </NavLink>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-text transition hover:bg-background"
+                    >
+                      <LogOut
+                        size={18}
+                        strokeWidth={2}
+                      />
+
+                      <span>Se déconnecter</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </header>
-        {isOpen && (
+          </header>
+        )}
+
+        {/* Filtres */}
+        {isHome && isOpen && (
           <ArticleFilters
             isOpen={isOpen}
-            onClose={() =>
-              setIsOpen(false)
-            }
+            onClose={() => setIsOpen(false)}
             onApply={handleApply}
             onReset={handleReset}
             initialFilters={filters}
             categories={categories}
-            subCategories={
-              subCategories
-            }
-            etatsArticles={
-              etatsArticles
-            }
+            subCategories={subCategories}
+            etatsArticles={etatsArticles}
+            typesAnnonce={typesAnnonce}
             regions={regions}
             villes={villes}
           />
         )}
 
-        <main className="px-4 py-5 sm:px-6">
+        {/* Contenu de la page */}
+        <main
+          className={`min-h-0 flex-1 py-5 sm:px-6 ${
+            isHome
+              ? "overflow-hidden px-4"
+              : "overflow-y-auto"
+          } ${isDetail ? "px-0" : ""}`}
+        >
           <Outlet context={{ filters }} />
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-100 bg-white px-2  shadow-[0_-8px_30px_rgba(23,25,35,0.06)] backdrop-blur">
+      {/* Navbar */}
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-100 bg-white px-2 shadow-[0_-8px_30px_rgba(23,25,35,0.06)] backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-end justify-around">
-          {navItems.map(
-            (item) => (
+
+          {navItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={({
-                  isActive,
-                }) =>
-                  `flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 text-[11px] font-medium transition ${item.isCreate
-                    ? "-mt-5"
-                    : isActive
-                      ? "text-rose"
-                      : "text-muted hover:text-text"
+                className={({ isActive }) =>
+                  `flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 pt-1 text-[11px] font-medium transition ${
+                    item.isCreate
+                      ? "border-2 border-black bg-rose p-0 text-black"
+                      : isActive
+                        ? "border-2 border-black bg-bleu p-0 text-white"
+                        : "text-muted"
                   }`
                 }
               >
-                {({
-                  isActive,
-                }) => (
+                {({ isActive }) => (
                   <>
-                    {item.isCreate ? (
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/25 ring-4 ring-background transition hover:bg-primary-dark">
-                        <span className="h-6 w-6">
-                          {item.icon}
-                        </span>
-                      </span>
-                    ) : (
-                      <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${isActive
-                          ? "bg-primary/10"
-                          : ""
-                          }`}
-                      >
-                        <span className="h-5 w-5">
-                          {item.icon}
-                        </span>
-                      </span>
-                    )}
+                    {item.imgActive &&
+                    item.imgNoActive ? (
+                      <img
+                        src={
+                          isActive
+                            ? item.imgActive
+                            : item.imgNoActive
+                        }
+                        alt="test"
+                        className="h-6 w-6 object-contain"
+                      />
+                    ) : Icon ? (
+                      <Icon
+                        size={24}
+                        strokeWidth={2}
+                      />
+                    ) : null}
 
-                    <span>
+                    <span className="font-bold">
                       {item.label}
                     </span>
                   </>
                 )}
               </NavLink>
-            ),
-          )}
+            );
+          })}
         </div>
       </nav>
     </div>
