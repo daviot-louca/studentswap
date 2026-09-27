@@ -6,6 +6,7 @@ import {
 
 import ConversationList from "../components/ConversationList";
 import { getSocket } from "../../../../shared/lib/socket";
+import { getStoredCurrentUserId } from "../utils/conversations.utils";
 
 function Conversations() {
   const [conversations, setConversations] = useState([]);
@@ -64,10 +65,7 @@ function Conversations() {
         return;
       }
 
-      const currentUserId =
-        newMessage?.user?.Id_users ??
-        newMessage?.user?.id ??
-        null;
+      const currentUserId = getStoredCurrentUserId();
 
       setConversations((currentConversations) => {
         const conversationIndex =
@@ -94,7 +92,7 @@ function Conversations() {
         const conversationUserId =
           conversation?.currentUser?.Id_users ??
           conversation?.currentUser?.id ??
-          null;
+          currentUserId;
 
         const isOwnMessage =
           (senderId != null &&
@@ -139,10 +137,10 @@ function Conversations() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-background pb-28 text-text">
-      <div className="mx-auto max-w-2xl px-4 py-6">
-        <header className="mb-6">
-          <h1 className="text-2xl font-bold">
+    <main className="min-h-full bg-background pb-6 text-text">
+      <div className="mx-auto w-full max-w-3xl px-0 py-4 sm:px-2 sm:py-6 lg:max-w-4xl">
+        <header className="mb-5 px-4 sm:mb-6 sm:px-0">
+          <h1 className="font-display text-2xl font-bold sm:text-3xl">
             Messages
           </h1>
 

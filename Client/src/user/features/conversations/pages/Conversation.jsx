@@ -9,6 +9,7 @@ import {
 import { updateProposal } from "../../proposals/api/proposals.api";
 
 import ConversationHeader from "../components/ConversationHeader";
+import UserReportModal from "../components/UserReportModal";
 import MessageList from "../components/MessageList";
 import MessageBubble from "../components/MessageBubble";
 import MessageInput from "../components/MessageInput";
@@ -16,6 +17,8 @@ import ProposalsMessage from "../../proposals/pages/ProposalsMessage";
 
 import { getSocket } from "../../../../shared/lib/socket";
 import client from "../../../../shared/lib/api";
+import { reportUser } from "../../profile/api/profile.api";
+import { getConversationUser } from "../utils/conversations.utils";
 
 function Conversation() {
   const { id } = useParams();
@@ -26,6 +29,12 @@ function Conversation() {
   const [isSending, setIsSending] = useState(false);
   const [updatingProposalId, setUpdatingProposalId] = useState(null);
   const [error, setError] = useState("");
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [reportState, setReportState] = useState({
+    isSubmitting: false,
+    error: "",
+    success: "",
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -179,6 +188,10 @@ function Conversation() {
         return;
       }
 
+      client
+        .get(`/conversations/${id}/messages?limit=1`)
+        .catch(() => {});
+
       setMessages((currentMessages) => {
         const messageId =
           message?.Id_messages;
@@ -299,6 +312,45 @@ function Conversation() {
     currentUser?.id ??
     currentUser?.Id_user ??
     null;
+
+  const otherUser = getConversationUser(conversation);
+  const otherUserId =
+    otherUser?.Id_users ??
+    otherUser?.id ??
+    otherUser?.Id_user ??
+    null;
+
+  const handleReportUser = async ({ motif, description }) => {
+    if (!otherUserId || reportState.isSubmitting) return;
+
+    try {
+      setReportState({ isSubmitting: true, error: "", success: "" });
+      await reportUser({
+        userId: otherUserId,
+        motif,
+        description,
+      });
+      setReportState({
+        isSubmitting: false,
+        error: "",
+        success: "Signalement envoyé.",
+      });
+
+      window.setTimeout(() => {
+        setIsReportOpen(false);
+        setReportState({ isSubmitting: false, error: "", success: "" });
+      }, 800);
+    } catch (requestError) {
+      setReportState({
+        isSubmitting: false,
+        error:
+          requestError.response?.data?.message ||
+          requestError.response?.data?.error ||
+          "Impossible d'envoyer le signalement.",
+        success: "",
+      });
+    }
+  };
 
   const handleSendMessage = async ({
     contenu = "",
@@ -781,14 +833,18 @@ function Conversation() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col overflow-hidden bg-background text-text">
+    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-text">
       {conversation && (
         <ConversationHeader
           conversation={conversation}
+          onReport={() => {
+            setReportState({ isSubmitting: false, error: "", success: "" });
+            setIsReportOpen(true);
+          }}
         />
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-3 sm:px-5 lg:px-8">
         {isLoading ? (
           <MessageList
             messages={[]}
@@ -844,6 +900,7 @@ function Conversation() {
                       currentUserId={
                         currentUserId
                       }
+                      otherUser={otherUser}
                       isUpdating={
                         String(
                           updatingProposalId,
@@ -895,6 +952,19 @@ function Conversation() {
         onSend={handleSendMessage}
         isSending={isSending}
       />
+
+      {isReportOpen && (
+        <UserReportModal
+          userName={otherUser?.pseudo || "cet utilisateur"}
+          isSubmitting={reportState.isSubmitting}
+          error={reportState.error}
+          success={reportState.success}
+          onClose={() => {
+            if (!reportState.isSubmitting) setIsReportOpen(false);
+          }}
+          onSubmit={handleReportUser}
+        />
+      )}
     </main>
   );
 }

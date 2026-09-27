@@ -3,6 +3,8 @@ import { Router } from "express";
 import {
   getUserByIdController,
   getMyProfileController,
+  exportMyDataController,
+  getPublicUserProfileController,
   modifierProfilController,
   supprimerCompteController,
   getUsersController,
@@ -22,6 +24,13 @@ router.get(
   getMyProfileController,
 );
 
+// Export des données personnelles de l'utilisateur connecté
+router.get(
+  "/me/export",
+  authMiddleware,
+  exportMyDataController,
+);
+
 // Modifier mon profil
 router.patch(
   "/me",
@@ -35,6 +44,12 @@ router.delete(
   "/me",
   authMiddleware,
   supprimerCompteController,
+);
+
+router.get(
+  "/:id/public",
+  authMiddleware,
+  getPublicUserProfileController,
 );
 
 // Récupérer un utilisateur

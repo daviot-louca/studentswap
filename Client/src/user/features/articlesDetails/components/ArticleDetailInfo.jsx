@@ -1,7 +1,11 @@
+import { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
   MapPin,
 } from "lucide-react";
+
+import UserRatings from "../../profile/components/UserRatings";
+import { getUserNotations } from "../../profile/api/profile.api";
 
 function ArticleDetailInfo({
   title,
@@ -10,9 +14,50 @@ function ArticleDetailInfo({
   subCategory,
   state,
   owner,
+  ownerId,
+  ownerPhoto,
   city,
   exchangeItems = [],
+  ownerRatings = [],
+  onOpenRatings,
 }) {
+  const [fetchedRatings, setFetchedRatings] = useState([]);
+  const inlineRatings = Array.isArray(ownerRatings)
+    ? ownerRatings
+    : [];
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!ownerId || inlineRatings.length > 0) {
+      setFetchedRatings([]);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    getUserNotations(ownerId)
+      .then((ratings) => {
+        if (!cancelled && Array.isArray(ratings)) {
+          setFetchedRatings(ratings);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFetchedRatings([]);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerId, inlineRatings.length]);
+
+  const ratingsToDisplay =
+    inlineRatings.length > 0
+      ? inlineRatings
+      : fetchedRatings;
+
   const normalizedExchangeItems =
     Array.isArray(exchangeItems)
       ? exchangeItems.filter(Boolean)
@@ -63,9 +108,7 @@ function ArticleDetailInfo({
       {/* Propriétaire */}
       <div className="mt-4 flex items-center justify-between rounded-2xl border-2 border-text bg-white p-3 shadow-[3px_4px_0_0_#0E0B1F]">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-text bg-primary text-lg font-black">
-            {ownerInitial}
-          </div>
+          {ownerPhoto ? <img src={ownerPhoto} alt={owner} className="h-11 w-11 shrink-0 rounded-full border-2 border-text object-cover" /> : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-text bg-primary text-lg font-black">{ownerInitial}</div>}
 
           <div className="min-w-0">
             <p className="truncate text-sm font-black text-text">
@@ -78,6 +121,12 @@ function ArticleDetailInfo({
           </div>
         </div>
       </div>
+
+      <UserRatings
+        ratings={ratingsToDisplay}
+        title="Avis sur ce membre"
+        onOpen={onOpenRatings}
+      />
 
       {/* Description */}
       <div className="mt-5">

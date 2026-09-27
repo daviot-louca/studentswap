@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 
 import { deleteArticle } from "../../articles/api/articles.api";
 
-function ProfilArticleCard({ article, onDeleted }) {
+function ProfilArticleCard({ article, onDeleted, showActions = true }) {
   const navigate = useNavigate();
 
   const [deleting, setDeleting] = useState(false);
@@ -131,12 +131,12 @@ function ProfilArticleCard({ article, onDeleted }) {
   };
 
   return (
-    <article className="overflow-hidden rounded-2xl border-2 border-text bg-white shadow-[4px_4px_0_rgba(14,11,31,0.8)]">
+    <article className="min-w-0 overflow-hidden rounded-2xl border-2 border-text bg-white shadow-[4px_4px_0_rgba(14,11,31,0.8)]">
       <NavLink
         to={`/articles/${article.Id_articles}`}
         className="block"
       >
-        <div className="flex h-32 items-center justify-center overflow-hidden bg-primary/30">
+        <div className="flex aspect-[4/3] min-h-24 items-center justify-center overflow-hidden bg-primary/30 sm:max-h-40">
           {photoUrl ? (
             <img
               src={photoUrl}
@@ -153,7 +153,7 @@ function ProfilArticleCard({ article, onDeleted }) {
         </div>
 
         <div className="p-3">
-          <h3 className="font-display text-sm font-bold leading-tight text-text">
+          <h3 className="line-clamp-2 font-display text-sm font-bold leading-tight text-text">
             {article.titre ||
               article.nom ||
               "Article sans titre"}
@@ -173,7 +173,7 @@ function ProfilArticleCard({ article, onDeleted }) {
         </div>
       </NavLink>
 
-      {isOwner && (
+      {isOwner && showActions && (
         <div className="flex gap-2 border-t-2 border-text p-3">
           <button
             type="button"

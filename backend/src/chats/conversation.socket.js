@@ -2,6 +2,7 @@ import {
   Conversation,
   ConversationParticipant,
   Messages,
+  Notification,
 } from "../models/index.js";
 
 const conversationSocket = (io, socket) => {
@@ -120,7 +121,7 @@ const conversationSocket = (io, socket) => {
 
         Id_users: userId,
 
-        contenu: trimmedContent || null,
+        contenu: trimmedContent || "",
 
         photo_url: trimmedPhotoUrl,
 
@@ -191,6 +192,26 @@ const conversationSocket = (io, socket) => {
        * directement le message.
        */
       socket.emit("new_message", payload);
+
+      const participants = await ConversationParticipant.findAll({
+        where: { Id_conversations: conversationId },
+        attributes: ["Id_users"],
+      });
+
+      await Promise.all(
+        participants
+          .filter((participant) => participant.Id_users !== userId)
+          .map((participant) =>
+            Notification.create({
+              Id_users: participant.Id_users,
+              type: "message",
+              contenu: "Vous avez reçu un nouveau message.",
+              lu: false,
+              created_at: new Date(),
+              updated_at: new Date(),
+            }),
+          ),
+      );
     } catch (error) {
       console.error("❌ Erreur send_message :", error);
 

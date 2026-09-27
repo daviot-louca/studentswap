@@ -1,5 +1,8 @@
 import UserPhoto from "../../../models/UserPhoto.js";
 import User from "../../../models/User.js";
+import fs from "fs/promises";
+import path from "path";
+import { Op } from "sequelize";
 
 // Récupérer toutes les photos de l'utilisateur connecté
 export const getUserPhotosService = async (userId) => {
@@ -50,10 +53,33 @@ export const createUserPhotoService = async (userId, data) => {
       throw error;
     }
 
+    if (!data?.filename) {
+      const error = new Error("Fichier photo invalide");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const previousPhotos = await UserPhoto.findAll({
+      where: { Id_users: userId },
+    });
+
     const photo = await UserPhoto.create({
       Id_users: userId,
-      url: data.url,
+      photo: `/uploads/profiles/${data.filename}`,
     });
+
+    await UserPhoto.destroy({
+      where: {
+        Id_users: userId,
+        Id_usersPhotos: {
+          [Op.ne]: photo.Id_usersPhotos,
+        },
+      },
+    });
+
+    for (const previousPhoto of previousPhotos) {
+      await deletePhotoFile(previousPhoto.photo);
+    }
 
     return photo;
   } catch (error) {
@@ -78,6 +104,7 @@ export const deleteUserPhotoService = async (id, userId) => {
       throw error;
     }
 
+    await deletePhotoFile(photo.photo);
     await photo.destroy();
 
     return true;
@@ -86,3 +113,23 @@ export const deleteUserPhotoService = async (id, userId) => {
     throw error;
   }
 };
+
+async function deletePhotoFile(photoUrl) {
+  if (!photoUrl) return;
+
+  const filename = path.basename(photoUrl);
+  const filePath = path.resolve(
+    process.cwd(),
+    "uploads",
+    "profiles",
+    filename,
+  );
+
+  try {
+    await fs.unlink(filePath);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      console.error("Erreur suppression fichier photo :", error);
+    }
+  }
+}

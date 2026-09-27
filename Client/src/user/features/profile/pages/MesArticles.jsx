@@ -40,7 +40,7 @@ function MesArticles() {
   }, []);
 
   return (
-    <section className="h-[calc(100dvh-8.5rem)] overflow-y-auto overflow-x-hidden overscroll-none pb-6">
+    <section className="min-h-full overflow-y-auto overflow-x-hidden overscroll-none pb-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
@@ -110,7 +110,7 @@ function MesArticles() {
       )}
 
       {!loading && !error && articles.length > 0 && (
-        <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="mt-5 grid grid-cols-1 gap-4 min-[390px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
           {articles.map((article) => (
             <ProfileArticleCard
               key={article.Id_articles}

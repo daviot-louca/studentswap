@@ -1,5 +1,27 @@
 import Favorite from "../../../models/Favorite.js";
 import Article from "../../../models/Article.js";
+import ArticlePhoto from "../../../models/ArticlePhoto.js";
+import User from "../../../models/User.js";
+import Ville from "../../../models/Ville.js";
+
+const articleInclude = {
+  model: Article,
+  as: "article",
+  include: [
+    {
+      model: ArticlePhoto,
+      as: "photos",
+      required: false,
+      attributes: ["Id_photosArticle", "url", "ordre"],
+    },
+    {
+      model: User,
+      as: "user",
+      attributes: ["Id_users", "pseudo", "prenom", "nom"],
+      include: [{ model: Ville, as: "ville", attributes: ["Id_villes", "nom"] }],
+    },
+  ],
+};
 
 // Récupérer tous les favoris de l'utilisateur
 export const getFavoritesService = async (userId) => {
@@ -9,10 +31,7 @@ export const getFavoritesService = async (userId) => {
         Id_users: userId,
       },
       include: [
-        {
-          model: Article,
-          as: "article",
-        },
+        articleInclude,
       ],
       order: [["created_at", "DESC"]],
     });
@@ -31,10 +50,7 @@ export const getFavoriteService = async (articleId, userId) => {
         Id_articles: articleId,
       },
       include: [
-        {
-          model: Article,
-          as: "article",
-        },
+        articleInclude,
       ],
     });
   } catch (error) {

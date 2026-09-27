@@ -10,6 +10,14 @@ export async function getConversations() {
   );
 }
 
+export async function createConversation(participantId) {
+  const { data } = await client.post("/conversations", {
+    participantId,
+  });
+
+  return data?.conversation ?? data?.data ?? data;
+}
+
 export async function getConversation(id) {
   const { data } = await client.get(`/conversations/${id}`);
 

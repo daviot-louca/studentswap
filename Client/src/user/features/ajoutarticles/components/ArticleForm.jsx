@@ -41,7 +41,7 @@ function ArticleForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-gray-100 sm:p-6"
+      className="space-y-5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-gray-100 sm:space-y-6 sm:p-6"
     >
       {error && (
         <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">

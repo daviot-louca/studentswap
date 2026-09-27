@@ -11,6 +11,8 @@ import {
   addFavorite,
   removeFavorite,
 } from "../../favorites/api/favorites.api";
+import { createConversation } from "../../conversations/api/conversations.api";
+import { getUserNotations } from "../../profile/api/profile.api";
 
 import ArticleDetailHeader from "../components/ArticleDetailHeader";
 import ArticleDetailGallery from "../components/ArticleDetailGallery";
@@ -86,6 +88,17 @@ function getUploadedArticlePhotos(article) {
     .filter(Boolean);
 }
 
+function getArticleOwnerUser(article) {
+  return (
+    article?.user ||
+    article?.User ||
+    article?.utilisateur ||
+    article?.Utilisateur ||
+    article?.vendeur ||
+    null
+  );
+}
+
 function isArticleNew(article) {
   const date =
     article?.createdAt ||
@@ -118,6 +131,9 @@ function ArticleDetail() {
 
   const [article, setArticle] =
     useState(null);
+
+  const [loadedOwnerRatings, setLoadedOwnerRatings] =
+    useState([]);
 
   const [isLoading, setIsLoading] =
     useState(true);
@@ -153,6 +169,7 @@ function ArticleDetail() {
       setIsLoading(true);
       setError("");
       setCurrentPhoto(0);
+      setLoadedOwnerRatings([]);
 
       try {
         const { data } =
@@ -180,6 +197,32 @@ function ArticleDetail() {
         }
 
         setArticle(loadedArticle);
+        const inlineRatings = Array.isArray(loadedArticle?.user?.notations)
+          ? loadedArticle.user.notations
+          : Array.isArray(loadedArticle?.notations)
+            ? loadedArticle.notations
+            : [];
+        setLoadedOwnerRatings(inlineRatings);
+
+        const loadedOwnerUser = getArticleOwnerUser(loadedArticle);
+        const ownerId =
+          loadedOwnerUser?.Id_users ||
+          loadedOwnerUser?.id ||
+          loadedOwnerUser?.Id_user ||
+          loadedArticle?.Id_users ||
+          null;
+
+        if (ownerId) {
+          try {
+            const fetchedRatings = await getUserNotations(ownerId);
+
+            if (!cancelled && Array.isArray(fetchedRatings)) {
+              setLoadedOwnerRatings(fetchedRatings);
+            }
+          } catch (_ratingsError) {
+            // Les informations de l'article restent disponibles si les avis ne sont pas accessibles.
+          }
+        }
 
         try {
           const favorite =
@@ -264,7 +307,20 @@ function ArticleDetail() {
       } finally {
         setIsFavoriteLoading(false);
       }
-    };
+  };
+
+  const handleMessage = async () => {
+    const ownerId = article?.user?.Id_users;
+    if (!ownerId) return;
+
+    try {
+      const conversation = await createConversation(ownerId);
+      const conversationId = conversation?.Id_conversations;
+      if (conversationId) navigate(`/messages/${conversationId}`);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || requestError.response?.data?.error || "Impossible d'ouvrir la conversation.");
+    }
+  };
 
   if (isLoading) {
     return (
@@ -282,7 +338,9 @@ function ArticleDetail() {
   }
 
   const utilityPhotoUrls =
-    getArticlePhotos(article);
+    getArticlePhotos(article)
+      .map(normalizePhotoUrl)
+      .filter(Boolean);
 
   const uploadedPhotoUrls =
     getUploadedArticlePhotos(
@@ -315,11 +373,35 @@ function ArticleDetail() {
   const owner =
     getArticleOwner(article);
 
+  const ownerUser = getArticleOwnerUser(article);
+  const inlineOwnerRatings = Array.isArray(ownerUser?.notations)
+    ? ownerUser.notations
+    : Array.isArray(article?.notations)
+      ? article.notations
+      : [];
+  const ownerRatings = loadedOwnerRatings.length > 0
+    ? loadedOwnerRatings
+    : inlineOwnerRatings;
+  const ownerId =
+    ownerUser?.Id_users ||
+    ownerUser?.id ||
+    ownerUser?.Id_user ||
+    article?.Id_users ||
+    null;
+  const ownerPhotoValue = ownerUser?.photos?.[0]?.photo;
+  const ownerPhoto = ownerPhotoValue
+    ? normalizePhotoUrl(ownerPhotoValue)
+    : "";
+
   const exchangeItems =
     getArticleExchangeItems(article);
 
   const isNew =
     isArticleNew(article);
+
+  const isDonation = ["don", "donation"].includes(
+    article?.typeAnnonce?.nom?.trim()?.toLowerCase(),
+  );
 
   const handlePreviousPhoto =
     () => {
@@ -348,8 +430,8 @@ function ArticleDetail() {
     };
 
   return (
-    <main className="h-full min-h-0 overflow-y-auto bg-background text-text">
-      <div className="relative mx-auto w-full max-w-2xl pb-2">
+    <main className="h-full min-h-0 overflow-y-auto bg-background pb-[calc(10rem+env(safe-area-inset-bottom))] text-text md:pb-32">
+      <div className="relative mx-auto w-full max-w-2xl pb-2 lg:max-w-4xl">
         <section className="relative overflow-hidden bg-background">
           <ArticleDetailHeader
             isFavorite={isFavorite}
@@ -393,19 +475,25 @@ function ArticleDetail() {
             }
             state={state}
             owner={owner}
+            ownerId={ownerId}
+            ownerPhoto={ownerPhoto}
             city={city}
             exchangeItems={
               exchangeItems
             }
+            ownerRatings={ownerRatings}
+            onOpenRatings={() => {
+              if (ownerId) {
+                navigate(`/users/${ownerId}/ratings`);
+              }
+            }}
           />
         </section>
 
-        <ArticleDetailActions
-          onMessage={() => {
-            console.log(
-              "Messagerie à connecter",
-            );
-          }}
+          <ArticleDetailActions
+          onMessage={handleMessage}
+          onReport={() => navigate(`/articles/${id}/report`)}
+          isDonation={isDonation}
           onProposal={() =>
             navigate(
               `/articles/${id}/proposer`,

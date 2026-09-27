@@ -15,6 +15,9 @@ export const registerController = async (req, res) => {
       email,
       password,
       Id_villes,
+      termsAccepted,
+      privacyAccepted,
+      ageConfirmed,
     } = req.body;
 
     const user = await registerService({
@@ -24,6 +27,9 @@ export const registerController = async (req, res) => {
       email,
       password,
       Id_villes,
+      termsAccepted,
+      privacyAccepted,
+      ageConfirmed,
     });
 
     return res.status(201).json({

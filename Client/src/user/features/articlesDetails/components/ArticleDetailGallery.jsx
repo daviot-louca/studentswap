@@ -15,7 +15,7 @@ function ArticleDetailGallery({
     photoUrls[currentPhoto] || null;
 
   return (
-    <div className="relative h-[42vh] min-h-80 max-h-107.5 overflow-hidden bg-[repeating-linear-gradient(135deg,#ff6ad5_0,#ff6ad5_14px,#f85fcf_14px,#f85fcf_28px)]">
+    <div className="relative h-[42vh] min-h-72 max-h-107.5 overflow-hidden bg-[repeating-linear-gradient(135deg,#ff6ad5_0,#ff6ad5_14px,#f85fcf_14px,#f85fcf_28px)] sm:h-[48vh] sm:max-h-[34rem]">
       {mainPhoto ? (
         <img
           src={mainPhoto}

@@ -30,6 +30,16 @@ const Notation = sequelize.define(
       allowNull: false,
     },
 
+    Id_user_notateur: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+
+    Id_propositions_troc: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+
     created_at: {
       type: DataTypes.DATE,
       allowNull: false,

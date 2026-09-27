@@ -2,6 +2,7 @@ import {
   NavLink,
   Outlet,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 
 import {
@@ -11,6 +12,7 @@ import {
   User,
   LogOut,
   UserCircle,
+  Bell,
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
@@ -18,6 +20,8 @@ import { useEffect, useState } from "react";
 import ArticleFilters from "../features/articles/components/ArticleFilters";
 
 import client from "../../shared/lib/api";
+import { getSocket } from "../../shared/lib/socket";
+import { getStoredCurrentUserId } from "../features/conversations/utils/conversations.utils";
 
 const navItems = [
   {
@@ -79,6 +83,7 @@ function extractArray(data, possibleKeys = []) {
 
 function UserLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isHome = location.pathname === "/";
 
@@ -111,6 +116,8 @@ function UserLayout() {
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] =
     useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
 
   const handleLogout = () => {
     localStorage.removeItem("studentswap_token");
@@ -254,6 +261,91 @@ function UserLayout() {
     loadFilterData();
   }, []);
 
+  useEffect(() => {
+    const loadUnreadNotifications = async () => {
+      try {
+        const response = await client.get("/notifications");
+        const notifications = response.data?.data ?? [];
+        setUnreadNotifications(notifications.filter((notification) => !notification.lu).length);
+      } catch (_error) {
+        setUnreadNotifications(0);
+      }
+    };
+
+    loadUnreadNotifications();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadUnreadMessages = async () => {
+      try {
+        const response = await client.get("/conversations");
+        const conversations = extractArray(response.data, [
+          "conversations",
+        ]);
+        const totalUnread = conversations.reduce(
+          (total, conversation) =>
+            total + (Number(conversation?.unreadCount) || 0),
+          0,
+        );
+
+        if (!cancelled) {
+          setUnreadMessages(totalUnread);
+        }
+      } catch (_error) {
+        if (!cancelled) {
+          setUnreadMessages(0);
+        }
+      }
+    };
+
+    const refreshDelay = location.pathname.startsWith("/messages/")
+      ? 400
+      : 0;
+    const refreshTimer = window.setTimeout(
+      loadUnreadMessages,
+      refreshDelay,
+    );
+
+    const socket = getSocket();
+
+    if (!socket) {
+      return () => {
+        cancelled = true;
+        window.clearTimeout(refreshTimer);
+      };
+    }
+
+    const handleNewMessage = (payload) => {
+      const message = payload?.message ?? payload;
+      const senderId = payload?.senderId ?? message?.Id_users;
+      const currentUserId = getStoredCurrentUserId();
+
+      if (
+        senderId &&
+        currentUserId &&
+        String(senderId) === String(currentUserId)
+      ) {
+        return;
+      }
+
+      if (location.pathname.startsWith("/messages/")) {
+        return;
+      }
+
+      setUnreadMessages((current) => current + 1);
+    };
+
+    socket.on("new_message", handleNewMessage);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(refreshTimer);
+      socket.off("new_message", handleNewMessage);
+    };
+  }, [location.pathname]);
+
   const handleApply = (newFilters) => {
     const nextFilters = {
       ...EMPTY_FILTERS,
@@ -270,18 +362,118 @@ function UserLayout() {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-background text-text">
-      <div className="mx-auto flex h-screen w-full max-w-2xl flex-col overflow-hidden bg-background">
+    <div className="h-[100dvh] overflow-hidden bg-background text-text">
+      <div className="mx-auto flex h-[100dvh] w-full flex-col overflow-hidden bg-background md:flex-row">
+
+        <aside className="hidden h-full shrink-0 border-r border-text/10 bg-white md:flex md:w-[92px] md:flex-col md:items-center md:px-3 md:py-6 lg:w-64 lg:items-stretch lg:px-5">
+          <NavLink
+            to="/"
+            aria-label="Accueil StudentSwap"
+            className="flex items-center justify-center gap-3 lg:justify-start"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-background p-1.5 ring-1 ring-black/5">
+              <img
+                src="/images/Mascotte.webp"
+                alt=""
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <span className="hidden font-display text-sm font-bold lg:block">
+              StudentSwap
+            </span>
+          </NavLink>
+
+          <div className="mt-10 flex flex-1 flex-col gap-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <NavLink
+                  key={`desktop-${item.to}`}
+                  to={item.to}
+                  title={item.label}
+                  className={({ isActive }) =>
+                    `group flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold transition lg:justify-start ${
+                      item.isCreate
+                        ? "border-2 border-text bg-rose text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
+                        : isActive
+                          ? "bg-bleu text-white shadow-sm"
+                          : "text-muted hover:bg-background hover:text-text"
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {item.imgActive && item.imgNoActive ? (
+                        <img
+                          src={isActive ? item.imgActive : item.imgNoActive}
+                          alt=""
+                          className="h-6 w-6 shrink-0 object-contain"
+                        />
+                      ) : Icon ? (
+                        <span className="relative shrink-0">
+                          <Icon size={22} strokeWidth={2} />
+                          {item.to === "/messages" && unreadMessages > 0 && (
+                            <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                              {unreadMessages > 99 ? "99+" : unreadMessages}
+                            </span>
+                          )}
+                        </span>
+                      ) : null}
+                      <span className="hidden truncate lg:block">{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-text/10 pt-4">
+            <NavLink
+              to="/notifications"
+              title="Notifications"
+              className={({ isActive }) =>
+                `group flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold transition lg:justify-start ${
+                  isActive
+                    ? "bg-background text-text"
+                    : "text-muted hover:bg-background hover:text-text"
+                }`
+              }
+            >
+              <span className="relative shrink-0">
+                <Bell size={22} strokeWidth={2} />
+                {unreadNotifications > 0 && (
+                  <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[9px] font-bold text-text">
+                    {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                  </span>
+                )}
+              </span>
+              <span className="hidden lg:block">Notifications</span>
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Se déconnecter"
+              className="flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold text-muted transition hover:bg-red-50 hover:text-red-500 lg:justify-start"
+            >
+              <LogOut size={22} strokeWidth={2} />
+              <span className="hidden lg:block">Se déconnecter</span>
+            </button>
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 min-h-0 flex-1 flex-col">
 
         {/* Header */}
         {isHome && (
-          <header className="sticky top-0 z-40 shrink-0 bg-background/95 px-4 pt-6 backdrop-blur sm:px-5">
+          <header className="sticky top-0 z-40 shrink-0 bg-background/95 px-4 pt-6 backdrop-blur sm:px-5 lg:px-8">
             <div className="flex h-5 items-center justify-between gap-3">
 
               <NavLink
                 to="/"
                 aria-label="Accueil StudentSwap"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-[1.02] active:scale-95"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-[1.02] active:scale-95 md:hidden"
               >
                 <img
                   src="/images/Mascotte.webp"
@@ -290,7 +482,7 @@ function UserLayout() {
                 />
               </NavLink>
 
-              <div className="mr-3 flex gap-2">
+              <div className="mr-3 flex gap-2 md:ml-auto md:mr-0">
 
                 <div className="relative flex shrink-0 items-center gap-2">
                   <button
@@ -315,6 +507,21 @@ function UserLayout() {
                     <span>Filtres</span>
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/notifications")}
+                  aria-label="Ouvrir les notifications"
+                  className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
+                >
+                  <Bell size={21} strokeWidth={2} />
+
+                  {unreadNotifications > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[9px] font-bold text-text">
+                      {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                    </span>
+                  )}
+                </button>
 
                 <button
                   type="button"
@@ -389,19 +596,28 @@ function UserLayout() {
 
         {/* Contenu de la page */}
         <main
-          className={`min-h-0 flex-1 py-5 sm:px-6 ${
+          className={`min-h-0 flex-1 py-5 sm:px-6 lg:px-8 lg:py-7 ${
             isHome
               ? "overflow-hidden px-4"
-              : "overflow-y-auto"
+              : "overflow-y-auto px-3 pb-28 sm:px-5 md:px-7 lg:px-10 lg:pb-10"
           } ${isDetail ? "px-0" : ""}`}
         >
-          <Outlet context={{ filters }} />
+          <div
+            className={
+              isHome || isDetail
+                ? "h-full"
+                : "mx-auto min-h-0 w-full max-w-6xl"
+            }
+          >
+            <Outlet context={{ filters }} />
+          </div>
         </main>
+        </div>
       </div>
 
       {/* Navbar */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-100 bg-white px-2 shadow-[0_-8px_30px_rgba(23,25,35,0.06)] backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-end justify-around">
+      <nav className="fixed inset-x-0 bottom-0 z-50 h-16 border-t border-gray-100 bg-white px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(23,25,35,0.06)] backdrop-blur md:hidden">
+        <div className="mx-auto flex max-w-2xl items-end justify-around md:max-w-none md:gap-2">
 
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -411,7 +627,7 @@ function UserLayout() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 pt-1 text-[11px] font-medium transition ${
+                  `flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 pt-1 text-[11px] font-medium transition md:min-w-20 md:px-3 md:py-2 ${
                     item.isCreate
                       ? "border-2 border-black bg-rose p-0 text-black"
                       : isActive
@@ -434,10 +650,15 @@ function UserLayout() {
                         className="h-6 w-6 object-contain"
                       />
                     ) : Icon ? (
-                      <Icon
-                        size={24}
-                        strokeWidth={2}
-                      />
+                      <span className="relative">
+                        <Icon size={24} strokeWidth={2} />
+
+                        {item.to === "/messages" && unreadMessages > 0 && (
+                          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm">
+                            {unreadMessages > 99 ? "99+" : unreadMessages}
+                          </span>
+                        )}
+                      </span>
                     ) : null}
 
                     <span className="font-bold">

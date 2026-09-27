@@ -383,7 +383,7 @@ function CreationArticle() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-background px-4 py-6 text-text">
+      <main className="min-h-full bg-background py-6 text-text">
         <div className="mx-auto w-full max-w-xl">
           <div className="rounded-3xl bg-white p-6 shadow-sm">
             <div className="h-7 w-48 animate-pulse rounded-lg bg-gray-100" />
@@ -401,8 +401,8 @@ function CreationArticle() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-6 pb-28 text-text">
-      <div className="mx-auto w-full max-w-xl">
+    <main className="min-h-full overflow-y-auto bg-background py-5 pb-28 text-text sm:py-7 lg:pb-8">
+      <div className="mx-auto w-full max-w-xl lg:max-w-2xl">
         <div className="mb-6">
           <button
             type="button"

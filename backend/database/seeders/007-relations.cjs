@@ -8,7 +8,7 @@ module.exports = {
     await queryInterface.bulkInsert("favorites", [
       {
         Id_favorites: "a0000000-0000-4000-8000-000000000001",
-        Id_users: "80000000-0000-4000-8000-000000000002",
+        Id_users: "80000000-0000-4000-8000-000000000003",
         Id_articles: "90000000-0000-4000-8000-000000000001",
         created_at: now,
         updated_at: now,
@@ -84,7 +84,7 @@ module.exports = {
         Id_notation: "f0000000-0000-4000-8000-000000000001",
         note: 5,
         commentaire: "Échange sérieux et rapide.",
-        Id_users: "80000000-0000-4000-8000-000000000002",
+        Id_users: "80000000-0000-4000-8000-000000000003",
         created_at: now,
         updated_at: now,
       },

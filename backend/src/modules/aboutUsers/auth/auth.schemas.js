@@ -39,6 +39,18 @@ export const registerSchema = z.object({
     Id_villes: z
       .string()
       .uuid("L'identifiant de la ville est invalide"),
+
+    termsAccepted: z.literal(true, {
+      error: "Les conditions d'utilisation doivent être acceptées",
+    }),
+
+    privacyAccepted: z.literal(true, {
+      error: "La politique de confidentialité doit être acceptée",
+    }),
+
+    ageConfirmed: z.literal(true, {
+      error: "StudentSwap est réservé aux personnes âgées d'au moins 15 ans",
+    }),
   }),
 });
 

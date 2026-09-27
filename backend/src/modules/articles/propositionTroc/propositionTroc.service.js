@@ -4,14 +4,19 @@ import User from "../../../models/User.js";
 import Conversation from "../../../models/Conversation.js";
 import ConversationParticipant from "../../../models/ConversationParticipant.js";
 import Messages from "../../../models/messages.js";
+import Notification from "../../../models/Notification.js";
+import ArticlePhoto from "../../../models/ArticlePhoto.js";
 import { Op } from "sequelize";
 
 // Récupérer les propositions de l'utilisateur
 export const getPropositionsTrocService = async (userId) => {
   try {
-    return await PropositionTroc.findAll({
+    const proposals = await PropositionTroc.findAll({
       where: {
-        [Op.or]: [{ Id_users: userId }],
+        [Op.or]: [
+          { Id_users: userId },
+          { "$article.Id_users$": userId },
+        ],
       },
       include: [
         {
@@ -22,10 +27,23 @@ export const getPropositionsTrocService = async (userId) => {
         {
           model: Article,
           as: "article",
+          include: [
+            { model: ArticlePhoto, as: "photos", required: false },
+          ],
+        },
+        {
+          model: Article,
+          as: "articlePropose",
+          required: false,
+          include: [
+            { model: ArticlePhoto, as: "photos", required: false },
+          ],
         },
       ],
       order: [["created_at", "DESC"]],
     });
+
+    return proposals;
   } catch (error) {
     console.error("Erreur récupération propositions :", error);
     throw error;
@@ -55,7 +73,9 @@ export const getPropositionTrocByIdService = async (id, userId) => {
       throw error;
     }
 
-    if (proposition.Id_users !== userId) {
+    const isOwner = proposition.article?.Id_users === userId;
+
+    if (proposition.Id_users !== userId && !isOwner) {
       const error = new Error("Vous n'avez pas accès à cette proposition");
       error.statusCode = 403;
       throw error;
@@ -257,6 +277,18 @@ export const createPropositionTrocService = async (userId, data) => {
       contenu: conversationMessage,
     });
 
+    await Notification.create({
+      Id_users: ownerId,
+      type: "proposition",
+      contenu:
+        type === "don"
+          ? "Vous avez reçu une demande de don."
+          : "Vous avez reçu une proposition d'échange.",
+      lu: false,
+      created_at: new Date(),
+      updated_at: new Date(),
+    });
+
     return proposition;
   } catch (error) {
     console.error("Erreur création proposition :", error);
@@ -273,6 +305,17 @@ export const updatePropositionTrocService = async (id, userId, data) => {
         {
           model: Article,
           as: "article",
+          include: [
+            { model: ArticlePhoto, as: "photos", required: false },
+          ],
+        },
+        {
+          model: Article,
+          as: "articlePropose",
+          required: false,
+          include: [
+            { model: ArticlePhoto, as: "photos", required: false },
+          ],
         },
       ],
     });
@@ -326,6 +369,20 @@ export const updatePropositionTrocService = async (id, userId, data) => {
     }
 
     await proposition.save();
+
+    if (isArticleOwner && ["acceptee", "refusee"].includes(data.statut)) {
+      await Notification.create({
+        Id_users: proposition.Id_users,
+        type: "proposition",
+        contenu:
+          data.statut === "acceptee"
+            ? "Votre proposition a été acceptée."
+            : "Votre proposition a été refusée.",
+        lu: false,
+        created_at: new Date(),
+        updated_at: new Date(),
+      });
+    }
 
     return proposition;
   } catch (error) {

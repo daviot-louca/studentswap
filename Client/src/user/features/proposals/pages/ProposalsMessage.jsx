@@ -1,4 +1,10 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  createNotation,
+  getNotationForProposition,
+} from "../../profile/api/profile.api";
+import RatingModal from "../../profile/components/RatingModal";
 
 function getPhotoUrl(article) {
   const photos = Array.isArray(article?.photos)
@@ -11,7 +17,7 @@ function getPhotoUrl(article) {
     return firstPhoto;
   }
 
-  return (
+  const value = (
     firstPhoto?.url ||
     firstPhoto?.URL ||
     firstPhoto?.path ||
@@ -21,6 +27,9 @@ function getPhotoUrl(article) {
     article?.image ||
     null
   );
+
+  if (!value || value.startsWith("http")) return value;
+  return `${import.meta.env.VITE_API_URL || "http://localhost:3000"}${value.startsWith("/") ? "" : "/"}${value}`;
 }
 
 function ArticlePreview({ label, article }) {
@@ -67,8 +76,10 @@ function ProposalsMessage({
   onAccept,
   onRefuse,
   isUpdating = false,
+  otherUser = null,
 }) {
   const proposition = message?.proposition;
+  const propositionId = proposition?.Id_propositions_troc;
 
   const type =
     proposition?.type === "don"
@@ -90,14 +101,89 @@ function ProposalsMessage({
     );
   }, [proposition, currentUserId]);
 
-  if (!proposition) {
-    return null;
-  }
-
   const isPending = status === "en_attente";
   const isAccepted = status === "acceptee";
   const isRefused = status === "refusee";
   const isCancelled = status === "annulee";
+  const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [hasRated, setHasRated] = useState(false);
+  const [ratingState, setRatingState] = useState({
+    isSubmitting: false,
+    error: "",
+  });
+
+  const ownerId =
+    proposition?.article?.Id_users ||
+    proposition?.article?.user?.Id_users;
+  const proposerId =
+    proposition?.Id_users ||
+    proposition?.user?.Id_users;
+  const targetUserId =
+    currentUserId && String(currentUserId) === String(ownerId)
+      ? proposerId
+      : ownerId;
+  const targetUserName =
+    currentUserId && String(currentUserId) === String(ownerId)
+      ? proposition?.user?.pseudo || "cet utilisateur"
+      : otherUser?.pseudo || "cet utilisateur";
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!isAccepted || !propositionId) {
+      setHasRated(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    getNotationForProposition(propositionId)
+      .then((notation) => {
+        if (!cancelled) {
+          setHasRated(Boolean(notation));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHasRated(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAccepted, propositionId]);
+
+  const handleRatingSubmit = async ({ note, commentaire }) => {
+    if (!targetUserId || !propositionId || ratingState.isSubmitting) {
+      return;
+    }
+
+    try {
+      setRatingState({ isSubmitting: true, error: "" });
+      await createNotation({
+        userId: targetUserId,
+        note,
+        commentaire,
+        propositionId,
+      });
+      setHasRated(true);
+      setIsRatingOpen(false);
+      setRatingState({ isSubmitting: false, error: "" });
+    } catch (requestError) {
+      setRatingState({
+        isSubmitting: false,
+        error:
+          requestError.response?.data?.message ||
+          requestError.response?.data?.error ||
+          "Impossible d'envoyer cette note.",
+      });
+    }
+  };
+
+  if (!proposition) {
+    return null;
+  }
 
   const statusLabel = isAccepted
     ? "Demande acceptée"
@@ -164,7 +250,7 @@ function ProposalsMessage({
         )}
 
         {isPending && isOwner && (
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
             <button
               type="button"
               onClick={onRefuse}
@@ -190,7 +276,40 @@ function ProposalsMessage({
             En attente de la réponse du propriétaire.
           </p>
         )}
+
+        {isAccepted && targetUserId && (
+          <div className="mt-4">
+            {hasRated ? (
+              <p className="rounded-xl bg-emerald-50 px-3 py-2 text-center text-xs font-bold text-emerald-700">
+                Merci, ton avis a été envoyé.
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setRatingState({ isSubmitting: false, error: "" });
+                  setIsRatingOpen(true);
+                }}
+                className="w-full rounded-xl border-2 border-text bg-amber-100 px-3 py-2 text-sm font-bold text-text transition hover:bg-amber-200"
+              >
+                Noter cette personne
+              </button>
+            )}
+          </div>
+        )}
       </div>
+
+      {isRatingOpen && (
+        <RatingModal
+          userName={targetUserName}
+          isSubmitting={ratingState.isSubmitting}
+          error={ratingState.error}
+          onClose={() => {
+            if (!ratingState.isSubmitting) setIsRatingOpen(false);
+          }}
+          onSubmit={handleRatingSubmit}
+        />
+      )}
     </article>
   );
 }

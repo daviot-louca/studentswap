@@ -1,15 +1,42 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Camera, Trash2 } from "lucide-react";
 
 import {
+  deleteMyPhoto,
   getMyProfile,
   getVilles,
+  uploadMyPhoto,
   updateMyProfile,
 } from "../api/profile.api";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
+function resolvePhotoUrl(value) {
+  if (!value) return "";
+  if (
+    value.startsWith("http://") ||
+    value.startsWith("https://") ||
+    value.startsWith("blob:")
+  ) {
+    return value;
+  }
+
+  return `${API_URL}${value.startsWith("/") ? "" : "/"}${value}`;
+}
+
+function getInitials(user) {
+  return (
+    user?.pseudo?.[0]?.toUpperCase() ||
+    "U"
+  );
+}
+
 function ModifierProfil() {
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
 
+  const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
     prenom: "",
     nom: "",
@@ -21,8 +48,13 @@ function ModifierProfil() {
   const [villes, setVilles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const photo = profile?.photos?.[0]?.photo || "";
+  const photoUrl = preview || resolvePhotoUrl(photo);
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -35,6 +67,7 @@ function ModifierProfil() {
           getVilles(),
         ]);
 
+        setProfile(user);
         setForm({
           prenom: user?.prenom || "",
           nom: user?.nom || "",
@@ -79,6 +112,75 @@ function ModifierProfil() {
 
     loadProfile();
   }, []);
+
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  const handlePhotoChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Choisissez une image JPG, PNG ou WebP.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("La photo ne doit pas dépasser 5 Mo.");
+      return;
+    }
+
+    const nextPreview = URL.createObjectURL(file);
+    setPreview(nextPreview);
+    setError("");
+    setSuccess("");
+
+    try {
+      setPhotoLoading(true);
+      const uploadedPhoto = await uploadMyPhoto(file);
+      setProfile((current) => ({
+        ...current,
+        photos: uploadedPhoto ? [uploadedPhoto] : current?.photos,
+      }));
+      setSuccess("Photo de profil mise à jour.");
+      URL.revokeObjectURL(nextPreview);
+      setPreview("");
+    } catch (requestError) {
+      URL.revokeObjectURL(nextPreview);
+      setPreview("");
+      setError(
+        requestError.response?.data?.message ||
+          requestError.response?.data?.error ||
+          "Impossible d'envoyer la photo.",
+      );
+    } finally {
+      setPhotoLoading(false);
+    }
+  };
+
+  const handlePhotoDelete = async () => {
+    const photoId = profile?.photos?.[0]?.Id_usersPhotos;
+    if (!photoId || photoLoading) return;
+    if (!window.confirm("Supprimer votre photo de profil ?")) return;
+
+    try {
+      setPhotoLoading(true);
+      await deleteMyPhoto(photoId);
+      setProfile((current) => ({ ...current, photos: [] }));
+      setSuccess("Photo de profil supprimée.");
+      setError("");
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          requestError.response?.data?.error ||
+          "Impossible de supprimer la photo.",
+      );
+    } finally {
+      setPhotoLoading(false);
+    }
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -153,7 +255,7 @@ function ModifierProfil() {
 
   return (
     <section className="h-full overflow-y-auto pb-6">
-      <div className="rounded-4xl bg-background p-5 shadow-[5px_5px_0_rgba(14,11,31,0.85)]">
+      <div className="rounded-4xl bg-text p-5 shadow-[5px_5px_0_rgba(14,11,31,0.85)]">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -170,10 +272,54 @@ function ModifierProfil() {
           <div className="w-10" />
         </div>
 
-        <div className="mt-6 flex justify-center">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-text bg-rose text-3xl font-bold shadow-[4px_4px_0_rgba(14,11,31,0.9)]">
-            {form.prenom?.charAt(0)?.toUpperCase() || "U"}
+        <div className="mt-6 flex flex-col items-center">
+          <div className="relative">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={form.pseudo || "Ma photo de profil"}
+                className="h-24 w-24 rounded-full border-4 border-text object-cover shadow-[4px_4px_0_rgba(14,11,31,0.9)]"
+              />
+            ) : (
+              <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-text bg-rose text-3xl font-bold shadow-[4px_4px_0_rgba(14,11,31,0.9)]">
+                {getInitials(profile || form)}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={photoLoading}
+              className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-text bg-primary text-text shadow-[2px_2px_0_rgba(14,11,31,0.9)] disabled:opacity-50"
+              aria-label="Changer la photo"
+              title="Changer la photo"
+            >
+              <Camera size={16} />
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotoChange}
+              className="hidden"
+            />
           </div>
+
+          <p className="mt-3 text-xs text-white/80">
+            JPG, PNG ou WebP · 5 Mo maximum
+          </p>
+
+          {photo && (
+            <button
+              type="button"
+              onClick={handlePhotoDelete}
+              disabled={photoLoading}
+              className="mt-2 flex items-center gap-1 text-xs font-semibold text-white underline disabled:opacity-50"
+            >
+              <Trash2 size={14} />
+              Supprimer la photo
+            </button>
+          )}
         </div>
       </div>
 

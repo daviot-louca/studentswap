@@ -1,6 +1,8 @@
 import {
     getNotations,
     getNotationById,
+    getNotationForProposition,
+    getNotationsForUser,
     createNotation,
     deleteNotation,
   } from "./notations.service.js";
@@ -30,10 +32,42 @@ import {
       next(error);
     }
   };
+
+  export const notationsForUser = async (req, res, next) => {
+    try {
+      const result = await getNotationsForUser(req.params.userId);
+
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  export const notationForProposition = async (req, res, next) => {
+    try {
+      const result = await getNotationForProposition(
+        req.params.id,
+        req.user.id,
+      );
+
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
   
   export const createNewNotation = async (req, res, next) => {
     try {
-      const result = await createNotation(req.body);
+      const result = await createNotation({
+        ...req.body,
+        reviewerId: req.user.id,
+      });
   
       res.status(201).json({
         success: true,

@@ -22,6 +22,11 @@ function Proposals() {
   const [proposalType, setProposalType] =
     useState("exchange");
 
+  const requestedTypeName = (
+    requestedArticle?.typeAnnonce?.nom || ""
+  ).trim().toLowerCase();
+  const donationOnly = ["don", "donation"].includes(requestedTypeName);
+
   const [articles, setArticles] = useState([]);
   const [selectedArticle, setSelectedArticle] =
     useState(null);
@@ -47,7 +52,7 @@ function Proposals() {
         const [articleResponse, articlesResponse] =
           await Promise.all([
             client.get(`/articles/${id}`),
-            client.get("/articles"),
+            client.get("/articles/mine"),
           ]);
 
         const loadedArticle =
@@ -60,6 +65,9 @@ function Proposals() {
           typeof loadedArticle === "object"
         ) {
           setRequestedArticle(loadedArticle);
+          if (["don", "donation"].includes(loadedArticle?.typeAnnonce?.nom?.trim()?.toLowerCase())) {
+            setProposalType("don");
+          }
         }
 
         const data = articlesResponse.data;
@@ -168,7 +176,7 @@ function Proposals() {
   };
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-background px-4 pb-32 pt-4 text-text sm:px-6 sm:pt-6">
+    <main className="min-h-screen overflow-x-hidden bg-background pb-32 pt-4 text-text sm:pt-6">
       <div className="mx-auto w-full max-w-2xl">
 
         <header className="mb-5 flex items-center gap-3 sm:mb-6">
@@ -232,9 +240,9 @@ function Proposals() {
               Type de demande
             </h2>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
 
-              <button
+              {!donationOnly && <button
                 type="button"
                 onClick={() =>
                   handleProposalTypeChange("exchange")
@@ -256,7 +264,7 @@ function Proposals() {
                 <span className="mt-1 block text-xs leading-4 text-muted">
                   Je propose un de mes articles en retour.
                 </span>
-              </button>
+              </button>}
 
               <button
                 type="button"

@@ -3,6 +3,11 @@ function ArticleImageUpload({
   onChange,
   maxImages = 5,
 }) {
+  const getPreview = (image) => {
+    if (typeof image === "string") return image;
+    return image?.preview || image?.url || image?.photo || "";
+  };
+
   const handleChange = (event) => {
     const selectedFiles = Array.from(
       event.target.files || [],
@@ -57,14 +62,14 @@ function ArticleImageUpload({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
         {images.map((image, index) => (
           <div
-            key={`${image.preview}-${index}`}
+            key={image?.Id_photosArticle || `${getPreview(image)}-${index}`}
             className="group relative aspect-square overflow-hidden rounded-2xl bg-gray-100"
           >
             <img
-              src={image.preview}
+              src={getPreview(image)}
               alt={`Aperçu ${index + 1}`}
               className="h-full w-full object-cover"
             />

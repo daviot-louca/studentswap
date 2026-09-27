@@ -185,17 +185,8 @@ function ArticleCard({ article }) {
 
   const sellerName =
     user?.pseudo ||
-    user?.prenom ||
-    user?.nom ||
     data?.pseudo ||
-    data?.prenom ||
-    data?.nom ||
     "Utilisateur";
-
-  const sellerFullName =
-    user?.prenom && user?.nom
-      ? `${user.prenom} ${user.nom}`
-      : sellerName;
 
   const etat =
     data?.etatArticle ||
@@ -316,10 +307,10 @@ function ArticleCard({ article }) {
   return (
     <article
       onClick={handleViewArticle}
-      className="relative mx-auto w-full max-w-77.5 cursor-pointer select-none overflow-hidden rounded-2xl bg-white shadow-[5px_6px_0_5px_rgba(23,25,35,0.80)] transition active:scale-[0.98]"
+      className="relative mx-auto w-full max-w-77.5 cursor-pointer select-none overflow-hidden rounded-2xl bg-white shadow-[5px_6px_0_5px_rgba(23,25,35,0.80)] transition active:scale-[0.98] md:max-w-[34rem] lg:max-w-[38rem]"
     >
       {/* Photo */}
-      <div className="relative h-72 w-full overflow-hidden bg-black">
+      <div className="relative h-72 w-full overflow-hidden bg-black md:h-[25rem] lg:h-[28rem]">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -346,7 +337,7 @@ function ArticleCard({ article }) {
 
       {/* Informations */}
       <div className="p-4">
-        <h2 className="text-xl font-bold text-text">
+        <h2 className="text-xl font-bold text-text md:text-2xl">
           {data?.titre ||
             "Article sans titre"}
         </h2>
@@ -355,7 +346,7 @@ function ArticleCard({ article }) {
 
           {/* Utilisateur + état */}
           <p className="truncate text-sm font-semibold text-text">
-            {sellerFullName} · {etatName}
+            {sellerName} · {etatName}
           </p>
 
           {/* Type d'annonce */}

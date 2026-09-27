@@ -9,8 +9,20 @@ const uploadDirectory = path.resolve(
   "articles",
 );
 
+const profileUploadDirectory = path.resolve(
+  process.cwd(),
+  "uploads",
+  "profiles",
+);
+
 if (!fs.existsSync(uploadDirectory)) {
   fs.mkdirSync(uploadDirectory, {
+    recursive: true,
+  });
+}
+
+if (!fs.existsSync(profileUploadDirectory)) {
+  fs.mkdirSync(profileUploadDirectory, {
     recursive: true,
   });
 }
@@ -30,6 +42,19 @@ const storage = multer.diskStorage({
     const extension =
       path.extname(file.originalname).toLowerCase();
 
+    const filename = `${crypto.randomUUID()}${extension}`;
+
+    callback(null, filename);
+  },
+});
+
+const profileStorage = multer.diskStorage({
+  destination: (_req, _file, callback) => {
+    callback(null, profileUploadDirectory);
+  },
+
+  filename: (_req, file, callback) => {
+    const extension = path.extname(file.originalname).toLowerCase();
     const filename = `${crypto.randomUUID()}${extension}`;
 
     callback(null, filename);
@@ -58,9 +83,20 @@ const upload = multer({
   },
 });
 
+const profileUpload = multer({
+  storage: profileStorage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 1,
+  },
+});
+
 export const uploadArticlePhotos = upload.array(
   "photos",
   5,
 );
+
+export const uploadProfilePhoto = profileUpload.single("photo");
 
 export default upload;

@@ -93,10 +93,10 @@ function Login() {
   };
 
   return (
-    <main className="min-h-screen px-6 py-8">
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center">
+    <main className="min-h-[100dvh] overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto flex min-h-[calc(100dvh-3rem)] w-full max-w-md flex-col justify-center sm:min-h-[calc(100dvh-4rem)]">
         <div className="mb-8 text-center">
-          <h1 className="font-display text-display font-bold text-text">
+          <h1 className="font-display text-3xl font-bold text-text sm:text-display">
             Connexion
           </h1>
 

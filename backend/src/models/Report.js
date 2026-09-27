@@ -26,6 +26,11 @@ const Report = sequelize.define(
       allowNull: false,
     },
 
+    Id_user_signale: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+
     Id_articles: {
       type: DataTypes.UUID,
       allowNull: true,

@@ -150,7 +150,7 @@ const SwipeStack = forwardRef(function SwipeStack(
   );
 
   return (
-    <div className="relative w-full max-w-sm touch-none select-none">
+    <div className="relative w-full max-w-sm touch-none select-none md:max-w-xl lg:max-w-2xl">
       <div
         className="cursor-grab active:cursor-grabbing"
         onPointerDown={handlePointerDown}

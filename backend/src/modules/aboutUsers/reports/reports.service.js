@@ -11,6 +11,69 @@ export const getAllReports = async () => {
         association: "article",
         attributes: ["Id_articles", "titre"],
       },
+      {
+        association: "reportedUser",
+        attributes: ["Id_users", "pseudo", "prenom", "nom"],
+      },
+    ],
+    order: [["created_at", "DESC"]],
+  });
+};
+
+export const createUserReport = async (
+  reporterId,
+  reportedUserId,
+  motif,
+  description,
+) => {
+  if (reporterId === reportedUserId) {
+    const error = new Error("Vous ne pouvez pas vous signaler vous-même.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const [reporter, reportedUser] = await Promise.all([
+    User.findByPk(reporterId),
+    User.findByPk(reportedUserId),
+  ]);
+
+  if (!reporter || !reportedUser) {
+    const error = new Error("Utilisateur introuvable.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const existingReport = await Report.findOne({
+    where: {
+      Id_users: reporterId,
+      Id_user_signale: reportedUserId,
+    },
+  });
+
+  if (existingReport) {
+    const error = new Error("Vous avez déjà signalé cet utilisateur.");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  return Report.create({
+    Id_users: reporterId,
+    Id_user_signale: reportedUserId,
+    motif: motif.trim(),
+    description: description?.trim() || null,
+    created_at: new Date(),
+    updated_at: new Date(),
+  });
+};
+
+export const getMyReports = async (userId) => {
+  return Report.findAll({
+    where: { Id_users: userId },
+    include: [
+      {
+        association: "article",
+        attributes: ["Id_articles", "titre"],
+      },
     ],
     order: [["created_at", "DESC"]],
   });
@@ -73,18 +136,24 @@ export const createReport = async (userId, articleId, motif) => {
   return await Report.create({
     Id_users: userId,
     Id_articles: articleId,
-    motif,
+    motif: motif.trim(),
     created_at: new Date(),
     updated_at: new Date(),
   });
 };
 
-export const deleteReport = async (reportId) => {
+export const deleteReport = async (reportId, userId = null) => {
   const report = await Report.findByPk(reportId);
 
   if (!report) {
     const error = new Error("Signalement introuvable.");
     error.statusCode = 404;
+    throw error;
+  }
+
+  if (userId && report.Id_users !== userId) {
+    const error = new Error("Vous ne pouvez pas supprimer ce signalement.");
+    error.statusCode = 403;
     throw error;
   }
 

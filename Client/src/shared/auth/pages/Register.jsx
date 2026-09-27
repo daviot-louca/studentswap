@@ -21,6 +21,8 @@ function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
 
   useEffect(() => {
     const fetchVilles = async () => {
@@ -74,10 +76,27 @@ function Register() {
       return;
     }
 
+    if (!legalAccepted) {
+      setError(
+        "Vous devez accepter les conditions d'utilisation et la politique de confidentialité.",
+      );
+      return;
+    }
+
+    if (!ageConfirmed) {
+      setError("StudentSwap est réservé aux personnes âgées d'au moins 15 ans.");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      await registerRequest(formData);
+      await registerRequest({
+        ...formData,
+        termsAccepted: legalAccepted,
+        privacyAccepted: legalAccepted,
+        ageConfirmed,
+      });
 
       setSuccess(
         "Votre compte a été créé. Vous pouvez maintenant vous connecter.",
@@ -101,10 +120,10 @@ function Register() {
   };
 
   return (
-    <main className="min-h-screen px-6 py-8">
+    <main className="min-h-[100dvh] overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto flex w-full max-w-md flex-col justify-center">
         <div className="mb-8 text-center">
-          <h1 className="font-display text-display font-bold text-text">
+          <h1 className="font-display text-3xl font-bold text-text sm:text-display">
             Inscription
           </h1>
 
@@ -118,7 +137,7 @@ function Register() {
           className="flex flex-col gap-5"
           noValidate
         >
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="prenom"
@@ -275,6 +294,50 @@ function Register() {
               required
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-body text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
+          </div>
+
+          <div className="space-y-3 rounded-2xl border-2 border-text bg-white p-4">
+            <label className="flex items-start gap-3 text-sm leading-5 text-text">
+              <input
+                type="checkbox"
+                checked={legalAccepted}
+                onChange={(event) => setLegalAccepted(event.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-bleu)]"
+                required
+              />
+              <span>
+                J'accepte les{" "}
+                <Link
+                  to="/legal/terms"
+                  target="_blank"
+                  className="font-bold text-primary underline"
+                >
+                  conditions d'utilisation
+                </Link>{" "}
+                et reconnais avoir lu la{" "}
+                <Link
+                  to="/legal/privacy"
+                  target="_blank"
+                  className="font-bold text-primary underline"
+                >
+                  politique de confidentialité
+                </Link>
+                .
+              </span>
+            </label>
+
+            <label className="flex items-start gap-3 text-sm leading-5 text-text">
+              <input
+                type="checkbox"
+                checked={ageConfirmed}
+                onChange={(event) => setAgeConfirmed(event.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-bleu)]"
+                required
+              />
+              <span>
+                Je confirme avoir au moins 15 ans.
+              </span>
+            </label>
           </div>
 
           {error && (

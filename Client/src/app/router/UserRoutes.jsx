@@ -2,12 +2,14 @@ import { Routes, Route } from "react-router-dom";
 
 import Login from "../../shared/auth/pages/Login";
 import Register from "../../shared/auth/pages/Register";
+import LegalPage from "../../shared/legal/LegalPage";
 
 import UserLayout from "../../user/layout/UserLayout";
 
 import Home from "../../user/features/articles/pages/Home";
 import ArticleDetail from "../../user/features/articlesDetails/pages/articleDetail";
 import Proposal from "../../user/features/proposals/pages/Proposals";
+import ProposalList from "../../user/features/proposals/pages/ProposalList";
 
 import Conversations from "../../user/features/conversations/pages/Conversations";
 import Conversation from "../../user/features/conversations/pages/Conversation";
@@ -19,17 +21,23 @@ import Onboarding2 from "../../user/features/onboarding/pages/Onboarding2";
 import Onboarding3 from "../../user/features/onboarding/pages/Onboarding3";
 
 import AccueilProfil from "../../user/features/profile/pages/AccueilProfil";
+import ProfilSettings from "../../user/features/profile/pages/ProfilSettings";
+import Notations from "../../user/features/profile/pages/Notations";
 import ModifierProfil from "../../user/features/profile/pages/ModifierProfil";
+import ProfilPublic from "../../user/features/profile/pages/ProfilPublic";
 import MesFavoris from "../../user/features/favorites/pages/MesFavories";
 import MesArticles from "../../user/features/profile/pages/MesArticles";
 import MesSignalements from "../../user/features/profile/pages/MesSignalements";
+import SignalerArticle from "../../user/features/profile/pages/SignalerArticle";
 import ModifierArticle from "../../user/features/profile/pages/update/ModifierArticle";
+import Notifications from "../../user/features/notifications/pages/Notifications";
 function UserRoutes() {
   return (
     <Routes>
       {/* Pages publiques */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/legal/:document" element={<LegalPage />} />
 
       {/* Onboarding */}
       <Route path="/onboarding1" element={<Onboarding1 />} />
@@ -53,8 +61,28 @@ function UserRoutes() {
         />
 
         <Route
+          path="/profile/settings"
+          element={<ProfilSettings />}
+        />
+
+        <Route
           path="/profile/edit"
           element={<ModifierProfil />}
+        />
+
+        <Route
+          path="/profile/ratings"
+          element={<Notations />}
+        />
+
+        <Route
+          path="/users/:id"
+          element={<ProfilPublic />}
+        />
+
+        <Route
+          path="/users/:id/ratings"
+          element={<Notations />}
         />
 
         <Route
@@ -71,6 +99,10 @@ function UserRoutes() {
           path="/profile/reports"
           element={<MesSignalements />}
         />
+
+        <Route path="/matchs" element={<ProposalList />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/articles/:id/report" element={<SignalerArticle />} />
 
         {/* Articles */}
         <Route

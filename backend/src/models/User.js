@@ -63,6 +63,26 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
+
+    terms_accepted_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    privacy_accepted_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    legal_version: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+
+    age_confirmed_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     tableName: "users",

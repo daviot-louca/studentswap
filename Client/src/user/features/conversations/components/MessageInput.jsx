@@ -68,7 +68,7 @@ function MessageInput({
   return (
     <form
       onSubmit={handleSubmit}
-      className="sticky bottom-0 border-t border-gray-100 bg-white p-3"
+      className="sticky bottom-0 z-10 border-t border-gray-100 bg-white p-3 safe-area-bottom sm:px-5 lg:px-8"
     >
       {imagePreview && (
         <div className="relative mb-3 w-fit">
@@ -90,7 +90,7 @@ function MessageInput({
         </div>
       )}
 
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-2 sm:gap-3">
         <input
           ref={fileInputRef}
           type="file"

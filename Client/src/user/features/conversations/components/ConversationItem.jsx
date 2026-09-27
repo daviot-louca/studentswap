@@ -4,7 +4,9 @@ import {
   getConversationId,
   getConversationTitle,
   getConversationUser,
+  getStoredCurrentUserId,
   getUserAvatar,
+  formatRelativeMessageTime,
 } from "../utils/conversations.utils";
 
 function ConversationItem({ conversation, unreadCount = 0 }) {
@@ -15,11 +17,18 @@ function ConversationItem({ conversation, unreadCount = 0 }) {
   const user = getConversationUser(conversation);
   const avatar = getUserAvatar(user);
 
-  const lastMessage =
+  const lastMessageValue =
     conversation?.lastMessage ??
     conversation?.dernierMessage ??
     conversation?.message ??
+    (Array.isArray(conversation?.messages)
+      ? conversation.messages[0]
+      : conversation?.messages) ??
     null;
+
+  const lastMessage = Array.isArray(lastMessageValue)
+    ? lastMessageValue[0]
+    : lastMessageValue;
 
   const preview =
     lastMessage?.contenu ??
@@ -30,11 +39,41 @@ function ConversationItem({ conversation, unreadCount = 0 }) {
 
   const date =
     lastMessage?.createdAt ??
+    lastMessage?.created_at ??
     conversation?.updatedAt ??
+    conversation?.updated_at ??
     conversation?.createdAt ??
+    conversation?.created_at ??
     null;
 
   const unread = Number(unreadCount) || 0;
+  const currentUserId =
+    conversation?.currentUser?.Id_users ??
+    conversation?.currentUser?.id ??
+    getStoredCurrentUserId();
+  const senderId =
+    lastMessage?.Id_users ??
+    lastMessage?.userId ??
+    lastMessage?.user?.Id_users ??
+    lastMessage?.user?.id ??
+    null;
+  const isOwnLastMessage = Boolean(
+    currentUserId &&
+      senderId &&
+      String(currentUserId) === String(senderId),
+  );
+  const relativeTime = formatRelativeMessageTime(date);
+  const statusLabel = relativeTime
+    ? unread > 0
+      ? `Nouveau message • ${relativeTime}`
+      : isOwnLastMessage
+        ? lastMessage?.lu
+          ? `Vu ${relativeTime}`
+          : `Envoyé ${relativeTime}`
+        : `Vu ${relativeTime}`
+    : unread > 0
+      ? "Nouveau message"
+      : "";
 
   const handleClick = () => {
     if (!id) {
@@ -95,6 +134,18 @@ function ConversationItem({ conversation, unreadCount = 0 }) {
             </span>
           )}
         </div>
+
+        {statusLabel && (
+          <p
+            className={`mt-1 text-xs ${
+              unread > 0
+                ? "font-bold text-red-500"
+                : "text-muted"
+            }`}
+          >
+            {statusLabel}
+          </p>
+        )}
       </div>
 
       <span className="text-lg text-muted">

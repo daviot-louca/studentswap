@@ -62,9 +62,16 @@ import {
   // Ajouter une photo de profil
   export const createUserPhoto = async (req, res) => {
     try {
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          error: "Aucune photo fournie.",
+        });
+      }
+
       const photo = await createUserPhotoService(
         req.user.id,
-        req.body,
+        req.file,
       );
   
       return res.status(201).json({

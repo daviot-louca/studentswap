@@ -32,6 +32,11 @@ const Notification = sequelize.define(
       allowNull: false,
     },
 
+    Id_articles: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+
     created_at: {
       type: DataTypes.DATE,
       allowNull: false,

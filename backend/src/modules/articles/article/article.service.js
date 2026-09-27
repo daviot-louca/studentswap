@@ -2,13 +2,24 @@ import { Op } from "sequelize";
 
 import Article from "../../../models/Article.js";
 import ArticlePhoto from "../../../models/ArticlePhoto.js";
+import Favorite from "../../../models/Favorite.js";
+import Report from "../../../models/Report.js";
+import PropositionTroc from "../../../models/PropositionTroc.js";
+import Messages from "../../../models/Messages.js";
 import User from "../../../models/User.js";
+import UserPhoto from "../../../models/UserPhoto.js";
 import Ville from "../../../models/Ville.js";
 import Region from "../../../models/Region.js";
 import SubCategory from "../../../models/SubCategory.js";
 import Category from "../../../models/Category.js";
 import EtatArticle from "../../../models/EtatArticle.js";
-import { TypeAnnonce, SouhaitEchange } from "../../../models/index.js";
+import {
+  TypeAnnonce,
+  SouhaitEchange,
+  Notation,
+  Notification,
+  Abonnement,
+} from "../../../models/index.js";
 import Tag from "../../../models/Tag.js";
 import ArticlesVus from "../../../models/ArticlesVus.js";
 
@@ -211,6 +222,15 @@ export const getArticlesService = async (query = {}, userId = null) => {
 
           attributes: ["Id_users", "pseudo", "prenom", "nom"],
 
+          include: [
+            {
+              model: UserPhoto,
+              as: "photos",
+              attributes: ["Id_usersPhotos", "photo"],
+              required: false,
+            },
+          ],
+
           where: Object.keys(userWhere).length > 0 ? userWhere : undefined,
 
           include: [
@@ -310,6 +330,32 @@ export const getArticleByIdService = async (id) => {
           attributes: ["Id_users", "pseudo", "prenom", "nom"],
 
           include: [
+            {
+              model: UserPhoto,
+              as: "photos",
+              attributes: ["Id_usersPhotos", "photo"],
+              required: false,
+            },
+            {
+              model: Notation,
+              as: "notations",
+              attributes: [
+                "Id_notation",
+                "note",
+                "commentaire",
+                "Id_user_notateur",
+                "created_at",
+              ],
+              required: false,
+              include: [
+                {
+                  model: User,
+                  as: "notateur",
+                  attributes: ["Id_users", "pseudo", "prenom", "nom"],
+                  required: false,
+                },
+              ],
+            },
             {
               model: Ville,
               as: "ville",
@@ -565,6 +611,27 @@ export const createArticleService = async ({
       );
     }
 
+    const abonnements = await Abonnement.findAll({
+      where: {
+        Id_user_suivi: Id_users,
+      },
+      attributes: ["Id_user_abonne"],
+    });
+
+    if (abonnements.length > 0) {
+      await Notification.bulkCreate(
+        abonnements.map((abonnement) => ({
+          Id_users: abonnement.Id_user_abonne,
+          Id_articles: article.Id_articles,
+          type: "article",
+          contenu: `${user.pseudo} a publié un nouvel article : ${article.titre}`,
+          lu: false,
+          created_at: new Date(),
+          updated_at: new Date(),
+        })),
+      );
+    }
+
     return getArticleByIdService(article.Id_articles);
   } catch (error) {
     console.error("Erreur création article :", error);
@@ -789,6 +856,33 @@ export const deleteArticleService = async (id, userId) => {
       throw error;
     }
 
+    const relatedProposals = await PropositionTroc.findAll({
+      where: {
+        [Op.or]: [
+          { Id_articles: id },
+          { Id_article_propose: id },
+        ],
+      },
+      attributes: ["Id_propositions_troc"],
+    });
+    const proposalIds = relatedProposals.map(
+      (proposal) => proposal.Id_propositions_troc,
+    );
+
+    if (proposalIds.length) {
+      await Messages.destroy({
+        where: { Id_propositions_troc: proposalIds },
+      });
+      await PropositionTroc.destroy({
+        where: { Id_propositions_troc: proposalIds },
+      });
+    }
+
+    await Favorite.destroy({ where: { Id_articles: id } });
+    await ArticlesVus.destroy({ where: { Id_articles: id } });
+    await Report.destroy({ where: { Id_articles: id } });
+    await ArticlePhoto.destroy({ where: { Id_articles: id } });
+    await SouhaitEchange.destroy({ where: { Id_articles: id } });
     await article.destroy();
 
     return {

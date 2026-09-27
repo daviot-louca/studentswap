@@ -3,6 +3,7 @@ import {
   ConversationParticipant,
   Messages,
   User,
+  UserPhoto,
 } from "../../models/index.js";
 import { Op } from "sequelize";
 
@@ -25,6 +26,7 @@ export const getUserConversations = async (userId) => {
                 association: "user",
 
                 attributes: ["Id_users", "pseudo", "prenom", "nom"],
+                include: [{ model: UserPhoto, as: "photos", attributes: ["photo"], required: false }],
               },
             ],
           },
@@ -43,6 +45,7 @@ export const getUserConversations = async (userId) => {
                 association: "user",
 
                 attributes: ["Id_users", "pseudo", "prenom", "nom"],
+                include: [{ model: UserPhoto, as: "photos", attributes: ["photo"], required: false }],
               },
 
               {
@@ -122,6 +125,7 @@ export const getConversationById = async (conversationId, userId) => {
             association: "user",
 
             attributes: ["Id_users", "pseudo", "prenom", "nom"],
+            include: [{ model: UserPhoto, as: "photos", attributes: ["photo"], required: false }],
           },
         ],
       },

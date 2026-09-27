@@ -14,6 +14,7 @@ import Conversation from "./Conversation.js";
 import ConversationParticipant from "./ConversationParticipant.js";
 import Notification from "./Notification.js";
 import Notation from "./Notation.js";
+import Abonnement from "./Abonnement.js";
 import Report from "./Report.js";
 import ArticlePhoto from "./ArticlePhoto.js";
 import PropositionTroc from "./PropositionTroc.js";
@@ -197,6 +198,26 @@ Notification.belongsTo(User, {
   as: "user",
 });
 
+User.hasMany(Abonnement, {
+  foreignKey: "Id_user_abonne",
+  as: "abonnements",
+});
+
+Abonnement.belongsTo(User, {
+  foreignKey: "Id_user_abonne",
+  as: "abonne",
+});
+
+User.hasMany(Abonnement, {
+  foreignKey: "Id_user_suivi",
+  as: "abonnes",
+});
+
+Abonnement.belongsTo(User, {
+  foreignKey: "Id_user_suivi",
+  as: "suivi",
+});
+
 // note des users
 User.hasMany(Notation, {
   foreignKey: "Id_users",
@@ -208,6 +229,26 @@ Notation.belongsTo(User, {
   as: "user",
 });
 
+User.hasMany(Notation, {
+  foreignKey: "Id_user_notateur",
+  as: "notationsDonnees",
+});
+
+Notation.belongsTo(User, {
+  foreignKey: "Id_user_notateur",
+  as: "notateur",
+});
+
+PropositionTroc.hasMany(Notation, {
+  foreignKey: "Id_propositions_troc",
+  as: "notations",
+});
+
+Notation.belongsTo(PropositionTroc, {
+  foreignKey: "Id_propositions_troc",
+  as: "proposition",
+});
+
 // signalement des users
 User.hasMany(Report, {
   foreignKey: "Id_users",
@@ -217,6 +258,16 @@ User.hasMany(Report, {
 Report.belongsTo(User, {
   foreignKey: "Id_users",
   as: "user",
+});
+
+User.hasMany(Report, {
+  foreignKey: "Id_user_signale",
+  as: "reportsReceived",
+});
+
+Report.belongsTo(User, {
+  foreignKey: "Id_user_signale",
+  as: "reportedUser",
 });
 
 // pareil pour les articles
@@ -343,6 +394,7 @@ export {
   ConversationParticipant,
   Notification,
   Notation,
+  Abonnement,
   Report,
   ArticlePhoto,
   PropositionTroc,

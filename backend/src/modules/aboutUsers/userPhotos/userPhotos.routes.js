@@ -8,8 +8,7 @@ import {
 } from "./userPhotos.controller.js";
 
 import authMiddleware from "../../../middlewares/auth.middlewares.js";
-import { createUserPhotoSchema } from "./userPhotos.schema.js";
-import { validate } from "../../../middlewares/validation.middlewares.js";
+import { uploadProfilePhoto } from "../../../middlewares/upload.middleware.js";
 const router = Router();
 
 // Récupérer toutes les photos de l'utilisateur connecté
@@ -22,7 +21,7 @@ router.get("/:id", authMiddleware, userPhoto);
 router.post(
   "/",
   authMiddleware,
-  validate(createUserPhotoSchema),
+  uploadProfilePhoto,
   createUserPhoto,
 );
 

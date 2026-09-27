@@ -1,10 +1,35 @@
 import {
   getUserByIdService,
   getMyProfileService,
+  exportMyDataService,
+  getPublicUserProfileService,
   modifierProfilService,
   supprimerCompteService,
   getUsersService,
 } from "./user.service.js";
+
+export const exportMyDataController = async (req, res) => {
+  try {
+    const data = await exportMyDataService(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      data,
+    });
+  } catch (error) {
+    console.error("Erreur export des données personnelles :", error);
+
+    const statusCode = error.statusCode || 500;
+
+    return res.status(statusCode).json({
+      success: false,
+      message:
+        statusCode === 500
+          ? "Erreur interne du serveur"
+          : error.message,
+    });
+  }
+};
 
 export const getMyProfileController = async (req, res) => {
   try {
@@ -39,6 +64,29 @@ export const getUserByIdController = async (req, res) => {
     });
   } catch (error) {
     console.error("Erreur récupération utilisateur :", error);
+
+    const statusCode = error.statusCode || 500;
+
+    return res.status(statusCode).json({
+      success: false,
+      message:
+        statusCode === 500
+          ? "Erreur interne du serveur"
+          : error.message,
+    });
+  }
+};
+
+export const getPublicUserProfileController = async (req, res) => {
+  try {
+    const user = await getPublicUserProfileService(req.params.id);
+
+    return res.status(200).json({
+      success: true,
+      user,
+    });
+  } catch (error) {
+    console.error("Erreur récupération profil public :", error);
 
     const statusCode = error.statusCode || 500;
 

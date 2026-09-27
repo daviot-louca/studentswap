@@ -2,6 +2,12 @@
 
 @import "tailwindcss";
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 @theme {
   /* Couleurs */
   --color-jaune: #ffe14d;
@@ -38,9 +44,61 @@ body,
   overflow: hidden;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 /* Police principale */
 body {
   font-family: "DM Sans", sans-serif;
+  min-width: 320px;
+  background: var(--color-background);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea,
+select {
+  max-width: 100%;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+textarea {
+  field-sizing: content;
+}
+
+.safe-area-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .safe-area-bottom {
+    padding-bottom: 0.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .compact-mobile-text {
+    font-size: 0.8125rem;
+  }
 }
 
 /* Titres */

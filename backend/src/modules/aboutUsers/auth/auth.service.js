@@ -12,6 +12,9 @@ export const registerService = async ({
   email,
   password,
   Id_villes,
+  termsAccepted,
+  privacyAccepted,
+  ageConfirmed,
 }) => {
   try {
     const existingUser = await User.findOne({
@@ -57,6 +60,14 @@ export const registerService = async ({
     const hashedPassword = await hash(password, 12);
     const now = new Date();
 
+    if (!termsAccepted || !privacyAccepted || !ageConfirmed) {
+      const error = new Error(
+        "Les conditions légales et la déclaration d'âge sont obligatoires.",
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
     const user = await User.create({
       prenom,
       nom,
@@ -66,6 +77,10 @@ export const registerService = async ({
       Id_villes,
       Id_roles: defaultRole.Id_roles,
       nbrConnexion: 0,
+      terms_accepted_at: now,
+      privacy_accepted_at: now,
+      legal_version: process.env.LEGAL_DOCUMENT_VERSION || "2026-09-27",
+      age_confirmed_at: now,
       created_at: now,
       updated_at: now,
     });

@@ -131,17 +131,9 @@ export function getArticleOwner(article) {
     article?.vendeur ||
     null;
 
-  if (user?.prenom && user?.nom) {
-    return `${user.prenom} ${user.nom}`;
-  }
-
   return (
     user?.pseudo ||
-    user?.prenom ||
-    user?.nom ||
     article?.pseudo ||
-    article?.prenom ||
-    article?.nom ||
     "Utilisateur"
   );
 }

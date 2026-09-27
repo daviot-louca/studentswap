@@ -8,6 +8,7 @@ import roles from "../modules/aboutUsers/roles/roles.routes.js"
 import reports from "../modules/aboutUsers/reports/reports.routes.js";
 import notations from "../modules/aboutUsers/notations/notations.routes.js";
 import notifications from "../modules/aboutUsers/notifications/notifications.routes.js";
+import abonnements from "../modules/aboutUsers/abonnements/abonnements.routes.js";
 
 //dossier modules puis articles
 import categories from "../modules/articles/categories/categories.routes.js"
@@ -56,6 +57,7 @@ router.use("/roles",roles)
 router.use("/conversations", conversations);
 router.use("/reports", reports);
 router.use("/notifications",notifications)
+router.use("/subscriptions", abonnements);
 router.use("/notations",notations)
 router.use("/articlesVus",ArticlesVus)
 router.use("/messages", messages);

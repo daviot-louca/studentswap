@@ -40,6 +40,12 @@ function getId(item, possibleKeys = []) {
   return "";
 }
 
+function getPhotoUrl(photo) {
+  const value = photo?.url || photo?.photo || photo?.photo_url || "";
+  if (!value || value.startsWith("http")) return value;
+  return `${import.meta.env.VITE_API_URL || "http://localhost:3000"}${value.startsWith("/") ? "" : "/"}${value}`;
+}
+
 function ModifierArticle() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -52,6 +58,7 @@ function ModifierArticle() {
     useState([]);
 
   const [images, setImages] = useState([]);
+  const [initialPhotoIds, setInitialPhotoIds] = useState([]);
 
   const [form, setForm] = useState({
     titre: "",
@@ -228,7 +235,7 @@ function ModifierArticle() {
             ? String(typeAnnonceId)
             : "",
 
-          souhaitsEchange,
+          souhaiteEchange: souhaitsEchange,
         });
 
         const existingPhotos = Array.isArray(
@@ -237,7 +244,11 @@ function ModifierArticle() {
           ? article.photos
           : [];
 
-        setImages(existingPhotos);
+        setImages(existingPhotos.map((photo) => ({
+          ...photo,
+          preview: getPhotoUrl(photo),
+        })));
+        setInitialPhotoIds(existingPhotos.map((photo) => photo.Id_photosArticle));
       } catch (requestError) {
         if (cancelled) {
           return;
@@ -336,6 +347,12 @@ function ModifierArticle() {
         : "",
     }));
 
+    setError("");
+    setSuccess("");
+  };
+
+  const handleImagesChange = (nextImages) => {
+    setImages(nextImages);
     setError("");
     setSuccess("");
   };
@@ -480,6 +497,24 @@ function ModifierArticle() {
         payload,
       );
 
+      const currentPhotoIds = images
+        .map((image) => image?.Id_photosArticle)
+        .filter(Boolean);
+      const removedPhotoIds = initialPhotoIds.filter(
+        (photoId) => !currentPhotoIds.includes(photoId),
+      );
+
+      await Promise.all(
+        removedPhotoIds.map((photoId) => client.delete(`/articlePhoto/${photoId}`)),
+      );
+
+      const newImages = images.filter((image) => image?.file);
+      if (newImages.length > 0) {
+        const formData = new FormData();
+        newImages.forEach((image) => formData.append("photos", image.file));
+        await client.post(`/articlePhoto/article/${id}`, formData);
+      }
+
       setSuccess(
         "Article modifié avec succès.",
       );
@@ -582,7 +617,7 @@ function ModifierArticle() {
           onTypeAnnonceChange={
             handleTypeAnnonceChange
           }
-          onImageChange={setImages}
+          onImageChange={handleImagesChange}
           onSubmit={handleSubmit}
           submitLabel="Enregistrer les modifications"
         />
