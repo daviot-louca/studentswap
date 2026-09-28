@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Bell, Check, Trash2 } from "lucide-react";
 
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 function Notifications() {
   const navigate = useNavigate();

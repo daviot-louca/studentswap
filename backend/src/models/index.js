@@ -1,4 +1,3 @@
-// là c'est les relations entre les tables mais je pense que tu connais déjà
 import Region from "./Region.js";
 import Ville from "./Ville.js";
 import User from "./User.js";
@@ -21,11 +20,18 @@ import PropositionTroc from "./PropositionTroc.js";
 import Role from "./Role.js";
 import Messages from "./messages.js";
 import TypeAnnonceModel from "./TypeAnnonce.js";
-import sequelize from "../config/database.js";
 import SouhaitEchangeModel from "./SouhaitEchange.js";
+
+import sequelize from "../config/database.js";
+
+// Modèles utilisant une factory
 const TypeAnnonce = TypeAnnonceModel(sequelize);
-const SouhaitEchange = SouhaitEchangeModel(sequelize)
-// region => ville
+const SouhaitEchange = SouhaitEchangeModel(sequelize);
+
+/* =========================================================
+   REGION <=> VILLE
+========================================================= */
+
 Region.hasMany(Ville, {
   foreignKey: "Id_regions",
   as: "villes",
@@ -36,7 +42,10 @@ Ville.belongsTo(Region, {
   as: "region",
 });
 
-// ville => user
+/* =========================================================
+   VILLE <=> USER
+========================================================= */
+
 Ville.hasMany(User, {
   foreignKey: "Id_villes",
   as: "users",
@@ -47,7 +56,10 @@ User.belongsTo(Ville, {
   as: "ville",
 });
 
-// user => photos profil
+/* =========================================================
+   USER <=> USER PHOTOS
+========================================================= */
+
 User.hasMany(UserPhoto, {
   foreignKey: "Id_users",
   as: "photos",
@@ -58,7 +70,10 @@ UserPhoto.belongsTo(User, {
   as: "user",
 });
 
-// category => sous category
+/* =========================================================
+   CATEGORY <=> SUBCATEGORY
+========================================================= */
+
 Category.hasMany(SubCategory, {
   foreignKey: "Id_categories",
   as: "subCategories",
@@ -69,7 +84,10 @@ SubCategory.belongsTo(Category, {
   as: "category",
 });
 
-// sous category => tag
+/* =========================================================
+   SUBCATEGORY <=> TAG
+========================================================= */
+
 SubCategory.hasMany(Tag, {
   foreignKey: "Id_subCategories",
   as: "tags",
@@ -80,7 +98,10 @@ Tag.belongsTo(SubCategory, {
   as: "subCategory",
 });
 
-// user => article
+/* =========================================================
+   USER <=> ARTICLE
+========================================================= */
+
 User.hasMany(Article, {
   foreignKey: "Id_users",
   as: "articles",
@@ -91,7 +112,10 @@ Article.belongsTo(User, {
   as: "user",
 });
 
-// sous categ => article
+/* =========================================================
+   SUBCATEGORY <=> ARTICLE
+========================================================= */
+
 SubCategory.hasMany(Article, {
   foreignKey: "Id_subCategories",
   as: "articles",
@@ -102,7 +126,10 @@ Article.belongsTo(SubCategory, {
   as: "subCategory",
 });
 
-// etat => article
+/* =========================================================
+   ETAT ARTICLE <=> ARTICLE
+========================================================= */
+
 EtatArticle.hasMany(Article, {
   foreignKey: "Id_etatArticle",
   as: "articles",
@@ -113,7 +140,24 @@ Article.belongsTo(EtatArticle, {
   as: "etat",
 });
 
-// article => photos des articles
+/* =========================================================
+   TYPE ANNONCE <=> ARTICLE
+========================================================= */
+
+Article.belongsTo(TypeAnnonce, {
+  foreignKey: "Id_typeAnnonce",
+  as: "typeAnnonce",
+});
+
+TypeAnnonce.hasMany(Article, {
+  foreignKey: "Id_typeAnnonce",
+  as: "articles",
+});
+
+/* =========================================================
+   ARTICLE <=> ARTICLE PHOTOS
+========================================================= */
+
 Article.hasMany(ArticlePhoto, {
   foreignKey: "Id_articles",
   as: "photos",
@@ -124,7 +168,10 @@ ArticlePhoto.belongsTo(Article, {
   as: "article",
 });
 
-// user <=> favoris <=> Article
+/* =========================================================
+   USER <=> FAVORITES <=> ARTICLE
+========================================================= */
+
 User.hasMany(Favorite, {
   foreignKey: "Id_users",
   as: "favorites",
@@ -145,7 +192,10 @@ Favorite.belongsTo(Article, {
   as: "article",
 });
 
-// user <=> articles vus <=> Article
+/* =========================================================
+   USER <=> ARTICLES VUS <=> ARTICLE
+========================================================= */
+
 User.hasMany(ArticlesVus, {
   foreignKey: "Id_users",
   as: "articlesVus",
@@ -166,7 +216,10 @@ ArticlesVus.belongsTo(Article, {
   as: "article",
 });
 
-// toutes les relations pour la messagerie socket
+/* =========================================================
+   CONVERSATIONS
+========================================================= */
+
 Conversation.hasMany(ConversationParticipant, {
   foreignKey: "Id_conversations",
   as: "participants",
@@ -187,7 +240,10 @@ ConversationParticipant.belongsTo(User, {
   as: "user",
 });
 
-// users => notif
+/* =========================================================
+   NOTIFICATIONS
+========================================================= */
+
 User.hasMany(Notification, {
   foreignKey: "Id_users",
   as: "notifications",
@@ -197,6 +253,10 @@ Notification.belongsTo(User, {
   foreignKey: "Id_users",
   as: "user",
 });
+
+/* =========================================================
+   ABONNEMENTS
+========================================================= */
 
 User.hasMany(Abonnement, {
   foreignKey: "Id_user_abonne",
@@ -218,7 +278,10 @@ Abonnement.belongsTo(User, {
   as: "suivi",
 });
 
-// note des users
+/* =========================================================
+   NOTATIONS
+========================================================= */
+
 User.hasMany(Notation, {
   foreignKey: "Id_users",
   as: "notations",
@@ -249,7 +312,11 @@ Notation.belongsTo(PropositionTroc, {
   as: "proposition",
 });
 
-// signalement des users
+/* =========================================================
+   REPORTS / SIGNALEMENTS
+========================================================= */
+
+// Utilisateur qui crée le signalement
 User.hasMany(Report, {
   foreignKey: "Id_users",
   as: "reports",
@@ -260,6 +327,7 @@ Report.belongsTo(User, {
   as: "user",
 });
 
+// Utilisateur qui est signalé
 User.hasMany(Report, {
   foreignKey: "Id_user_signale",
   as: "reportsReceived",
@@ -270,7 +338,7 @@ Report.belongsTo(User, {
   as: "reportedUser",
 });
 
-// pareil pour les articles
+// Article signalé
 Article.hasMany(Report, {
   foreignKey: "Id_articles",
   as: "reports",
@@ -281,7 +349,11 @@ Report.belongsTo(Article, {
   as: "article",
 });
 
-// proposition troc/echange
+/* =========================================================
+   PROPOSITIONS DE TROC
+========================================================= */
+
+// Utilisateur qui crée la proposition
 User.hasMany(PropositionTroc, {
   foreignKey: "Id_users",
   as: "propositionsTroc",
@@ -292,6 +364,7 @@ PropositionTroc.belongsTo(User, {
   as: "user",
 });
 
+// Article concerné par la proposition
 Article.hasMany(PropositionTroc, {
   foreignKey: "Id_articles",
   as: "propositionsTroc",
@@ -302,7 +375,7 @@ PropositionTroc.belongsTo(Article, {
   as: "article",
 });
 
-// article proposé dans une proposition d'échange
+// Article proposé en échange
 Article.hasMany(PropositionTroc, {
   foreignKey: "Id_article_propose",
   as: "propositionsTrocProposees",
@@ -313,7 +386,10 @@ PropositionTroc.belongsTo(Article, {
   as: "articlePropose",
 });
 
-// role admin pour nous et user pour les autres
+/* =========================================================
+   ROLES
+========================================================= */
+
 Role.hasMany(User, {
   foreignKey: "Id_roles",
   as: "users",
@@ -324,7 +400,10 @@ User.belongsTo(Role, {
   as: "role",
 });
 
-// conversation => messages
+/* =========================================================
+   MESSAGES
+========================================================= */
+
 Conversation.hasMany(Messages, {
   foreignKey: "Id_conversations",
   as: "messages",
@@ -345,7 +424,6 @@ Messages.belongsTo(User, {
   as: "user",
 });
 
-// message => proposition de troc/échange
 Messages.belongsTo(PropositionTroc, {
   foreignKey: "Id_propositions_troc",
   as: "proposition",
@@ -356,15 +434,9 @@ PropositionTroc.hasMany(Messages, {
   as: "messages",
 });
 
-Article.belongsTo(TypeAnnonce, {
-  foreignKey: "Id_typeAnnonce",
-  as: "typeAnnonce",
-});
-
-TypeAnnonce.hasMany(Article, {
-  foreignKey: "Id_typeAnnonce",
-  as: "articles",
-});
+/* =========================================================
+   SOUHAITS D'ÉCHANGE
+========================================================= */
 
 Article.hasMany(SouhaitEchange, {
   foreignKey: "Id_articles",
@@ -376,6 +448,10 @@ SouhaitEchange.belongsTo(Article, {
   foreignKey: "Id_articles",
   as: "article",
 });
+
+/* =========================================================
+   EXPORTS
+========================================================= */
 
 export {
   Region,
@@ -400,5 +476,5 @@ export {
   PropositionTroc,
   Role,
   TypeAnnonce,
-  SouhaitEchange
-};
+  SouhaitEchange,
+}; 

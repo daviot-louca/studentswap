@@ -1,4 +1,4 @@
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 export async function getArticles() {
   const response = await client.get("/articles");
@@ -112,30 +112,17 @@ export async function getMyArticles() {
 export async function getArticleById(id) {
   const response = await client.get(`/articles/${id}`);
 
-  return (
-    response.data?.article ??
-    response.data?.data ??
-    response.data
-  );
+  return response.data?.article ?? response.data?.data ?? response.data;
 }
 
 export async function updateArticle(id, data) {
-  const response = await client.patch(
-    `/articles/${id}`,
-    data,
-  );
+  const response = await client.patch(`/articles/${id}`, data);
 
-  return (
-    response.data?.article ??
-    response.data?.data ??
-    response.data
-  );
+  return response.data?.article ?? response.data?.data ?? response.data;
 }
 
 export async function deleteArticle(id) {
-  const response = await client.delete(
-    `/articles/${id}`,
-  );
+  const response = await client.delete(`/articles/${id}`);
 
   return response.data;
 }

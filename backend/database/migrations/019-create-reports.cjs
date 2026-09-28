@@ -20,6 +20,16 @@ module.exports = {
         allowNull: true,
       },
 
+      statut: {
+        type: Sequelize.ENUM(
+          "en_attente",
+          "traite",
+          "rejete"
+        ),
+        allowNull: false,
+        defaultValue: "pending",
+      },
+
       Id_users: {
         type: Sequelize.UUID,
         allowNull: false,
@@ -58,5 +68,10 @@ module.exports = {
 
   async down(queryInterface) {
     await queryInterface.dropTable("reports");
+
+    // PostgreSQL conserve le type ENUM même après suppression
+    await queryInterface.sequelize.query(
+      'DROP TYPE IF EXISTS "enum_reports_statut";'
+    );
   },
 };

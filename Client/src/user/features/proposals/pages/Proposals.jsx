@@ -5,7 +5,7 @@ import {
   useParams,
 } from "react-router-dom";
 
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 import { createProposal } from "../api/proposals.api";
 
 function Proposals() {
@@ -75,8 +75,8 @@ function Proposals() {
         const list = Array.isArray(data)
           ? data
           : data?.articles ??
-            data?.data ??
-            [];
+          data?.data ??
+          [];
 
         const availableArticles = list.filter(
           (article) =>
@@ -93,8 +93,8 @@ function Proposals() {
 
         setError(
           requestError.response?.data?.message ||
-            requestError.response?.data?.error ||
-            "Impossible de récupérer les informations de l'article.",
+          requestError.response?.data?.error ||
+          "Impossible de récupérer les informations de l'article.",
         );
       } finally {
         setIsLoading(false);
@@ -167,8 +167,8 @@ function Proposals() {
 
       setError(
         requestError.response?.data?.message ||
-          requestError.response?.data?.error ||
-          "Impossible d'envoyer la demande.",
+        requestError.response?.data?.error ||
+        "Impossible d'envoyer la demande.",
       );
     } finally {
       setIsSending(false);
@@ -247,11 +247,10 @@ function Proposals() {
                 onClick={() =>
                   handleProposalTypeChange("exchange")
                 }
-                className={`min-h-32 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
-                  proposalType === "exchange"
+                className={`min-h-32 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${proposalType === "exchange"
                     ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                     : "border-gray-200 bg-background sm:hover:border-primary/30"
-                }`}
+                  }`}
               >
                 <span className="text-2xl">
                   🔄
@@ -271,11 +270,10 @@ function Proposals() {
                 onClick={() =>
                   handleProposalTypeChange("don")
                 }
-                className={`min-h-32 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
-                  proposalType === "don"
+                className={`min-h-32 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${proposalType === "don"
                     ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                     : "border-gray-200 bg-background sm:hover:border-primary/30"
-                }`}
+                  }`}
               >
                 <span className="text-2xl">
                   🎁
@@ -340,11 +338,10 @@ function Proposals() {
                         onClick={() =>
                           setSelectedArticle(article)
                         }
-                        className={`flex min-h-24 w-full items-center gap-3 rounded-2xl border p-3 text-left transition active:scale-[0.99] sm:gap-4 ${
-                          isSelected
+                        className={`flex min-h-24 w-full items-center gap-3 rounded-2xl border p-3 text-left transition active:scale-[0.99] sm:gap-4 ${isSelected
                             ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                             : "border-gray-100 bg-background sm:hover:border-primary/30"
-                        }`}
+                          }`}
                       >
 
                         {article?.image ? (
@@ -377,11 +374,10 @@ function Proposals() {
                         </div>
 
                         <div
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                            isSelected
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${isSelected
                               ? "border-primary bg-primary text-white"
                               : "border-gray-300 bg-white"
-                          }`}
+                            }`}
                         >
                           {isSelected && "✓"}
                         </div>

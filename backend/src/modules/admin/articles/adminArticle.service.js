@@ -1,0 +1,142 @@
+import { Op } from "sequelize";
+
+import Article from "../../../models/Article.js";
+import User from "../../../models/User.js";
+import SubCategory from "../../../models/SubCategory.js";
+import EtatArticle from "../../../models/EtatArticle.js";
+
+export const getAdminArticlesService = async ({
+  page = 1,
+  limit = 20,
+  search = "",
+}) => {
+  const pageNumber = Math.max(Number(page) || 1, 1);
+  const limitNumber = Math.min(Math.max(Number(limit) || 20, 1), 100);
+
+  const offset = (pageNumber - 1) * limitNumber;
+
+  const where = {};
+
+  if (search?.trim()) {
+    where[Op.or] = [
+      {
+        titre: {
+          [Op.iLike]: `%${search.trim()}%`,
+        },
+      },
+      {
+        description: {
+          [Op.iLike]: `%${search.trim()}%`,
+        },
+      },
+    ];
+  }
+
+  const { rows, count } = await Article.findAndCountAll({
+    where,
+    limit: limitNumber,
+    offset,
+    order: [["created_at", "DESC"]],
+
+    include: [
+      {
+        model: User,
+        attributes: [
+          "Id_users",
+          "prenom",
+          "nom",
+          "pseudo",
+          "email",
+        ],
+      },
+      {
+        model: SubCategory,
+        attributes: [
+          "Id_subCategories",
+          "nom",
+        ],
+      },
+      {
+        model: EtatArticle,
+        attributes: [
+          "Id_etatArticle",
+          "nom",
+        ],
+      },
+    ],
+  });
+
+  return {
+    articles: rows,
+    pagination: {
+      page: pageNumber,
+      limit: limitNumber,
+      total: count,
+      totalPages: Math.ceil(count / limitNumber),
+    },
+  };
+};
+
+export const getAdminArticleByIdService = async (id) => {
+  return await Article.findByPk(id, {
+    include: [
+      {
+        model: User,
+        attributes: [
+          "Id_users",
+          "prenom",
+          "nom",
+          "pseudo",
+          "email",
+        ],
+      },
+      {
+        model: SubCategory,
+      },
+      {
+        model: EtatArticle,
+      },
+    ],
+  });
+};
+
+export const updateAdminArticleService = async (id, data) => {
+  const article = await Article.findByPk(id);
+
+  if (!article) {
+    return null;
+  }
+
+  const allowedFields = [
+    "titre",
+    "description",
+    "souhaite_echange",
+    "Id_subCategories",
+    "Id_etatArticle",
+    "Id_typeAnnonce",
+  ];
+
+  const updates = {};
+
+  for (const field of allowedFields) {
+    if (data[field] !== undefined) {
+      updates[field] = data[field];
+    }
+  }
+
+  await article.update(updates);
+
+  return await getAdminArticleByIdService(id);
+};
+
+export const deleteAdminArticleService = async (id) => {
+  const article = await Article.findByPk(id);
+
+  if (!article) {
+    return false;
+  }
+
+  await article.destroy();
+
+  return true;
+};

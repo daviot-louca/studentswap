@@ -1,0 +1,11 @@
+"filename", "language", "JavaScript", "comment", "blank", "total"
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.route.js", "JavaScript", -13, 0, -4, -17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.routes.js", "JavaScript", 13, 0, 4, 17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.schema.js", "JavaScript", 0, 0, -1, -1
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.controller.js", "JavaScript", 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.routes.js", "JavaScript", 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.service.js", "JavaScript", 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.controller.js", "JavaScript", 73, 0, 18, 91
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.routes.js", "JavaScript", 13, 0, 4, 17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.service.js", "JavaScript", 56, 2, 17, 75
+"Total", "-", 142, 2, 41, 185

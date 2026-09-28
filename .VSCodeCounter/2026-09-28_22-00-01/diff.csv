@@ -1,0 +1,13 @@
+"filename", "language", "JavaScript", "comment", "blank", "total"
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.controller.js", "JavaScript", 73, 0, 18, 91
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.route.js", "JavaScript", 13, 0, 4, 17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.schema.js", "JavaScript", 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.service.js", "JavaScript", 122, 0, 20, 142
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.controller.js", "JavaScript", 93, 12, 12, 117
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.routes.js", "JavaScript", 24, 20, 6, 50
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.schema.js", "JavaScript", 43, 0, 5, 48
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.service.js", "JavaScript", 251, 18, 41, 310
+"/Users/loucadaviot/Desktop/studentswap/backend/src/routes/admin.routes.js", "JavaScript", 23, 0, 6, 29
+"/Users/loucadaviot/Desktop/studentswap/backend/src/routes/index.routes.js", "JavaScript", -40, -5, -4, -49
+"/Users/loucadaviot/Desktop/studentswap/backend/src/routes/user.routes.js", "JavaScript", 47, 0, 13, 60
+"Total", "-", 649, 45, 122, 816

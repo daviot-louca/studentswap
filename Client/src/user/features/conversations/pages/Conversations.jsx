@@ -5,7 +5,7 @@ import {
 } from "../api/conversations.api";
 
 import ConversationList from "../components/ConversationList";
-import { getSocket } from "../../../../shared/lib/socket";
+import { getSocket } from "../../../shared/lib/socket";
 import { getStoredCurrentUserId } from "../utils/conversations.utils";
 
 function Conversations() {

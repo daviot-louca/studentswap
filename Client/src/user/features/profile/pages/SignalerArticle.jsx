@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 function SignalerArticle() {
   const { id } = useParams();

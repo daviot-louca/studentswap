@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import ProfileArticleCard from "../../profile/components/ProfilArticleCard";
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 function MesFavoris() {
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ function MesFavoris() {
 
         setError(
           err.response?.data?.message ||
-            "Impossible de charger vos favoris.",
+          "Impossible de charger vos favoris.",
         );
       } finally {
         setLoading(false);

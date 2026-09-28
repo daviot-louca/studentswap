@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import client from "../../../../../shared/lib/api";
+import client from "../../../../shared/lib/api";
 
 import ArticleForm from "../../../ajoutarticles/components/ArticleForm";
 
@@ -200,17 +200,17 @@ function ModifierArticle() {
             article?.souhaitsEchange,
           )
             ? [...article.souhaitsEchange]
-                .sort(
-                  (a, b) =>
-                    (a?.ordre ?? 0) -
-                    (b?.ordre ?? 0),
-                )
-                .map(
-                  (souhait) =>
-                    souhait?.texte || "",
-                )
-                .filter(Boolean)
-                .join(", ")
+              .sort(
+                (a, b) =>
+                  (a?.ordre ?? 0) -
+                  (b?.ordre ?? 0),
+              )
+              .map(
+                (souhait) =>
+                  souhait?.texte || "",
+              )
+              .filter(Boolean)
+              .join(", ")
             : "";
 
         setForm({
@@ -262,10 +262,10 @@ function ModifierArticle() {
         setError(
           requestError.response?.data
             ?.message ||
-            requestError.response?.data
-              ?.error ||
-            requestError.message ||
-            "Impossible de charger l'article.",
+          requestError.response?.data
+            ?.error ||
+          requestError.message ||
+          "Impossible de charger l'article.",
         );
       } finally {
         if (!cancelled) {
@@ -321,7 +321,7 @@ function ModifierArticle() {
         (type) =>
           String(
             type?.Id_typeAnnonce ??
-              type?.id,
+            type?.id,
           ) === String(value),
       );
 
@@ -426,7 +426,7 @@ function ModifierArticle() {
         (type) =>
           String(
             type?.Id_typeAnnonce ??
-              type?.id,
+            type?.id,
           ) ===
           String(form.typeAnnonceId),
       );
@@ -445,19 +445,19 @@ function ModifierArticle() {
 
     const wishes = isExchange
       ? form.souhaiteEchange
-          .split(",")
-          .map((item) =>
-            item.trim(),
-          )
-          .filter(Boolean)
-          .filter(
-            (item, index, array) =>
-              array.findIndex(
-                (value) =>
-                  value.toLowerCase() ===
-                  item.toLowerCase(),
-              ) === index,
-          )
+        .split(",")
+        .map((item) =>
+          item.trim(),
+        )
+        .filter(Boolean)
+        .filter(
+          (item, index, array) =>
+            array.findIndex(
+              (value) =>
+                value.toLowerCase() ===
+                item.toLowerCase(),
+            ) === index,
+        )
       : [];
 
     if (
@@ -546,12 +546,12 @@ function ModifierArticle() {
 
       setError(
         detailMessage ||
-          requestError.response?.data
-            ?.message ||
-          requestError.response?.data
-            ?.error ||
-          requestError.message ||
-          "Impossible de modifier l'article.",
+        requestError.response?.data
+          ?.message ||
+        requestError.response?.data
+          ?.error ||
+        requestError.message ||
+        "Impossible de modifier l'article.",
       );
     } finally {
       setIsSubmitting(false);

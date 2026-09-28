@@ -1,4 +1,4 @@
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 export const getMyProfile = async () => {
   const response = await client.get("/users/me");
@@ -36,11 +36,7 @@ export const unsubscribeFromUser = async (userId) => {
   return response.data?.data ?? response.data;
 };
 
-export const reportUser = async ({
-  userId,
-  motif,
-  description,
-}) => {
+export const reportUser = async ({ userId, motif, description }) => {
   const response = await client.post("/reports/user", {
     Id_user_signale: userId,
     motif,
@@ -82,21 +78,13 @@ export const updateMyProfile = async (data) => {
 export const getMyArticles = async () => {
   const response = await client.get("/articles/mine");
 
-  return (
-    response.data?.data ??
-    response.data?.articles ??
-    response.data
-  );
+  return response.data?.data ?? response.data?.articles ?? response.data;
 };
 
 export const getMyReports = async () => {
   const response = await client.get("/reports/me");
 
-  return (
-    response.data?.data ??
-    response.data?.reports ??
-    response.data
-  );
+  return response.data?.data ?? response.data?.reports ?? response.data;
 };
 
 export const getNotationForProposition = async (propositionId) => {
@@ -123,9 +111,5 @@ export const createNotation = async ({
 export const getVilles = async () => {
   const response = await client.get("/villes");
 
-  return (
-    response.data?.data ??
-    response.data?.villes ??
-    response.data
-  );
+  return response.data?.data ?? response.data?.villes ?? response.data;
 };

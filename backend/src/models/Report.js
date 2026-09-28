@@ -20,6 +20,15 @@ const Report = sequelize.define(
       type: DataTypes.TEXT,
       allowNull: true,
     },
+    statut: {
+      type: DataTypes.ENUM(
+        "en_attente",
+        "traite",
+        "rejete"
+      ),
+      allowNull: false,
+      defaultValue: "pending",
+    },
 
     Id_users: {
       type: DataTypes.UUID,

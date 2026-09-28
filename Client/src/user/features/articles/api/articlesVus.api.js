@@ -1,4 +1,4 @@
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 export async function getArticlesVus() {
   const { data } = await client.get("/articlesVus");

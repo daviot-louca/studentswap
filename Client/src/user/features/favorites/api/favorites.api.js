@@ -1,4 +1,4 @@
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 export async function getFavorites() {
   const { data } = await client.get("/favories");

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 import ArticleForm from "../components/ArticleForm";
 
@@ -119,8 +119,8 @@ function CreationArticle() {
 
         setError(
           requestError.response?.data?.message ||
-            requestError.response?.data?.error ||
-            "Impossible de charger les données du formulaire.",
+          requestError.response?.data?.error ||
+          "Impossible de charger les données du formulaire.",
         );
       } finally {
         if (!cancelled) {
@@ -256,18 +256,18 @@ function CreationArticle() {
 
     const cleanExchange = isExchange
       ? form.souhaiteEchange
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean)
-          .filter(
-            (item, index, array) =>
-              array.findIndex(
-                (value) =>
-                  value.toLowerCase() ===
-                  item.toLowerCase(),
-              ) === index,
-          )
-          .join(", ")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .filter(
+          (item, index, array) =>
+            array.findIndex(
+              (value) =>
+                value.toLowerCase() ===
+                item.toLowerCase(),
+            ) === index,
+        )
+        .join(", ")
       : "";
 
     if (isExchange && !cleanExchange) {
@@ -364,17 +364,17 @@ function CreationArticle() {
 
       const detailMessage = Array.isArray(details)
         ? details
-            .map((detail) => detail?.message)
-            .filter(Boolean)
-            .join(" ")
+          .map((detail) => detail?.message)
+          .filter(Boolean)
+          .join(" ")
         : "";
 
       setError(
         detailMessage ||
-          requestError.response?.data?.message ||
-          requestError.response?.data?.error ||
-          requestError.message ||
-          "Impossible de créer l'annonce.",
+        requestError.response?.data?.message ||
+        requestError.response?.data?.error ||
+        requestError.message ||
+        "Impossible de créer l'annonce.",
       );
     } finally {
       setIsSubmitting(false);

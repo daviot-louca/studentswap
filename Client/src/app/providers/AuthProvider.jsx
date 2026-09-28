@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import client from "../../shared/lib/api";
+import client from "../../user/shared/lib/api.js";
 import { AuthContext } from "./AuthContext";
 
 const TOKEN_KEY = "studentswap_token";

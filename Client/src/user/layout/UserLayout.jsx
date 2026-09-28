@@ -19,8 +19,8 @@ import { useEffect, useState } from "react";
 
 import ArticleFilters from "../features/articles/components/ArticleFilters";
 
-import client from "../../shared/lib/api";
-import { getSocket } from "../../shared/lib/socket";
+import client from "../shared/lib/api";
+import { getSocket } from "../shared/lib/socket";
 import { getStoredCurrentUserId } from "../features/conversations/utils/conversations.utils";
 
 const navItems = [
@@ -268,6 +268,7 @@ function UserLayout() {
         const notifications = response.data?.data ?? [];
         setUnreadNotifications(notifications.filter((notification) => !notification.lu).length);
       } catch (_error) {
+        console.log(_error)
         setUnreadNotifications(0);
       }
     };
@@ -295,6 +296,7 @@ function UserLayout() {
         }
       } catch (_error) {
         if (!cancelled) {
+          console.log(_error)
           setUnreadMessages(0);
         }
       }
@@ -362,10 +364,10 @@ function UserLayout() {
   };
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-background text-text">
-      <div className="mx-auto flex h-[100dvh] w-full flex-col overflow-hidden bg-background md:flex-row">
+    <div className="h-dvh overflow-hidden bg-background text-text">
+      <div className="mx-auto flex h-dvh w-full flex-col overflow-hidden bg-background md:flex-row">
 
-        <aside className="hidden h-full shrink-0 border-r border-text/10 bg-white md:flex md:w-[92px] md:flex-col md:items-center md:px-3 md:py-6 lg:w-64 lg:items-stretch lg:px-5">
+        <aside className="hidden h-full shrink-0 border-r border-text/10 bg-white md:flex md:w-23 md:flex-col md:items-center md:px-3 md:py-6 lg:w-64 lg:items-stretch lg:px-5">
           <NavLink
             to="/"
             aria-label="Accueil StudentSwap"

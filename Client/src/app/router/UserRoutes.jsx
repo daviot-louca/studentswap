@@ -1,8 +1,8 @@
 import { Routes, Route } from "react-router-dom";
 
-import Login from "../../shared/auth/pages/Login";
-import Register from "../../shared/auth/pages/Register";
-import LegalPage from "../../shared/legal/LegalPage";
+import Login from "../../user/shared/auth/pages/Login";
+import Register from "../../user/shared/auth/pages/Register";
+import LegalPage from "../../user/shared/legal/LegalPage";
 
 import UserLayout from "../../user/layout/UserLayout";
 
@@ -31,6 +31,7 @@ import MesSignalements from "../../user/features/profile/pages/MesSignalements";
 import SignalerArticle from "../../user/features/profile/pages/SignalerArticle";
 import ModifierArticle from "../../user/features/profile/pages/update/ModifierArticle";
 import Notifications from "../../user/features/notifications/pages/Notifications";
+
 function UserRoutes() {
   return (
     <Routes>

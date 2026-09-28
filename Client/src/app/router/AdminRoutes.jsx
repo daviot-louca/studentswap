@@ -1,17 +1,12 @@
 import { Routes, Route } from "react-router-dom";
+import AdminLayout from "../../admin/layout/AdminLayout";
 
 function AdminRoutes() {
   return (
     <Routes>
-      <Route
-        path="/"
-        element={<div>StudentSwap Admin</div>}
-      />
+      <Route element={<AdminLayout />}>
 
-      <Route
-        path="/login"
-        element={<div>Admin Login</div>}
-      />
+      </Route>
     </Routes>
   );
 }

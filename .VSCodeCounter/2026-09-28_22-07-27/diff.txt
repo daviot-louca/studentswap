@@ -1,0 +1,40 @@
+Date : 2026-09-28 22:07:27
+Directory : /Users/loucadaviot/Desktop/studentswap
+Total : 9 files,  142 codes, 2 comments, 41 blanks, all 185 lines
+
+Languages
++------------+------------+------------+------------+------------+------------+
+| language   | files      | code       | comment    | blank      | total      |
++------------+------------+------------+------------+------------+------------+
+| JavaScript |          9 |        142 |          2 |         41 |        185 |
++------------+------------+------------+------------+------------+------------+
+
+Directories
++---------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                    | files      | code       | comment    | blank      | total      |
++---------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                       |          9 |        142 |          2 |         41 |        185 |
+| backend                                                                                                 |          9 |        142 |          2 |         41 |        185 |
+| backend/src                                                                                             |          9 |        142 |          2 |         41 |        185 |
+| backend/src/modules                                                                                     |          9 |        142 |          2 |         41 |        185 |
+| backend/src/modules/admin                                                                               |          9 |        142 |          2 |         41 |        185 |
+| backend/src/modules/admin/articles                                                                      |          3 |          0 |          0 |         -1 |         -1 |
+| backend/src/modules/admin/categories                                                                    |          3 |          0 |          0 |          3 |          3 |
+| backend/src/modules/admin/reports                                                                       |          3 |        142 |          2 |         39 |        183 |
++---------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++---------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| filename                                                                                                | language   | code       | comment    | blank      | total      |
++---------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.route.js         | JavaScript |        -13 |          0 |         -4 |        -17 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.routes.js        | JavaScript |         13 |          0 |          4 |         17 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.schema.js        | JavaScript |          0 |          0 |         -1 |         -1 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.controller.js | JavaScript |          0 |          0 |          1 |          1 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.routes.js     | JavaScript |          0 |          0 |          1 |          1 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.service.js    | JavaScript |          0 |          0 |          1 |          1 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.controller.js      | JavaScript |         73 |          0 |         18 |         91 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.routes.js          | JavaScript |         13 |          0 |          4 |         17 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.service.js         | JavaScript |         56 |          2 |         17 |         75 |
+| Total                                                                                                   |            |        142 |          2 |         41 |        185 |
++---------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+

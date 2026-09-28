@@ -15,8 +15,8 @@ import MessageBubble from "../components/MessageBubble";
 import MessageInput from "../components/MessageInput";
 import ProposalsMessage from "../../proposals/pages/ProposalsMessage";
 
-import { getSocket } from "../../../../shared/lib/socket";
-import client from "../../../../shared/lib/api";
+import { getSocket } from "../../../shared/lib/socket";
+import client from "../../../shared/lib/api";
 import { reportUser } from "../../profile/api/profile.api";
 import { getConversationUser } from "../utils/conversations.utils";
 
@@ -190,7 +190,7 @@ function Conversation() {
 
       client
         .get(`/conversations/${id}/messages?limit=1`)
-        .catch(() => {});
+        .catch(() => { });
 
       setMessages((currentMessages) => {
         const messageId =

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash2 } from "lucide-react";
 
 import { getMyReports } from "../api/profile.api";
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api";
 
 function MesSignalements() {
   const navigate = useNavigate();

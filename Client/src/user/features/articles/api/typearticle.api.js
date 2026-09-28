@@ -1,4 +1,4 @@
-import client from "../../../../shared/lib/api.js";
+import client from "../../../shared/lib/api.js";
 
 export const getTypeAnnonces = async () => {
   const response = await client.get("/typeAnnonces");

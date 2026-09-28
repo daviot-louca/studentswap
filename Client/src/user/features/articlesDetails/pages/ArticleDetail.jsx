@@ -4,7 +4,7 @@ import {
   useParams,
 } from "react-router-dom";
 
-import client from "../../../../shared/lib/api";
+import client from "../../../shared/lib/api"
 
 import {
   getFavorite,
@@ -219,8 +219,9 @@ function ArticleDetail() {
             if (!cancelled && Array.isArray(fetchedRatings)) {
               setLoadedOwnerRatings(fetchedRatings);
             }
-          } catch (_ratingsError) {
+          } catch (error) {
             // Les informations de l'article restent disponibles si les avis ne sont pas accessibles.
+            console.log(error)
           }
         }
 

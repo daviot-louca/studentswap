@@ -1,0 +1,49 @@
+Date : 2026-09-28 22:39:26
+Directory : /Users/loucadaviot/Desktop/studentswap
+Total : 14 files,  1089 codes, 3 comments, 225 blanks, all 1317 lines
+
+Languages
++------------+------------+------------+------------+------------+------------+
+| language   | files      | code       | comment    | blank      | total      |
++------------+------------+------------+------------+------------+------------+
+| JavaScript |         14 |      1,089 |          3 |        225 |      1,317 |
++------------+------------+------------+------------+------------+------------+
+
+Directories
++---------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                          | files      | code       | comment    | blank      | total      |
++---------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                             |         14 |      1,089 |          3 |        225 |      1,317 |
+| backend                                                                                                       |         14 |      1,089 |          3 |        225 |      1,317 |
+| backend/database                                                                                              |          1 |         12 |          1 |          2 |         15 |
+| backend/database/migrations                                                                                   |          1 |         12 |          1 |          2 |         15 |
+| backend/src                                                                                                   |         13 |      1,077 |          2 |        223 |      1,302 |
+| backend/src/models                                                                                            |          1 |          9 |          0 |          0 |          9 |
+| backend/src/modules                                                                                           |         12 |      1,068 |          2 |        223 |      1,293 |
+| backend/src/modules/admin                                                                                     |         12 |      1,068 |          2 |        223 |      1,293 |
+| backend/src/modules/admin/dashboard                                                                           |          3 |        204 |          0 |         35 |        239 |
+| backend/src/modules/admin/moderation                                                                          |          3 |        307 |          0 |         54 |        361 |
+| backend/src/modules/admin/subcategories                                                                       |          3 |        262 |          0 |         67 |        329 |
+| backend/src/modules/admin/tags                                                                                |          3 |        295 |          2 |         67 |        364 |
++---------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++---------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| filename                                                                                                      | language   | code       | comment    | blank      | total      |
++---------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/019-create-reports.cjs                     | JavaScript |         12 |          1 |          2 |         15 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/models/Report.js                                           | JavaScript |          9 |          0 |          0 |          9 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/dashboard/adminDashboard.controller.js       | JavaScript |         17 |          0 |          4 |         21 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/dashboard/adminDashboard.routes.js           | JavaScript |          7 |          0 |          4 |         11 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/dashboard/adminDashboard.service.js          | JavaScript |        180 |          0 |         27 |        207 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/moderation/adminModeration.controller.js     | JavaScript |        135 |          0 |         24 |        159 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/moderation/adminModeration.routes.js         | JavaScript |         18 |          0 |          6 |         24 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/moderation/adminModeration.service.js        | JavaScript |        154 |          0 |         24 |        178 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/subcategories/adminSubCategory.controller.js | JavaScript |        107 |          0 |         24 |        131 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/subcategories/adminSubCategory.routes.js     | JavaScript |         15 |          0 |          4 |         19 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/subcategories/adminSubCategory.service.js    | JavaScript |        140 |          0 |         39 |        179 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/tags/adminTag.controller.js                  | JavaScript |        114 |          0 |         26 |        140 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/tags/adminTag.routes.js                      | JavaScript |         15 |          0 |          4 |         19 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/tags/adminTag.service.js                     | JavaScript |        166 |          2 |         37 |        205 |
+| Total                                                                                                         |            |      1,089 |          3 |        225 |      1,317 |
++---------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
