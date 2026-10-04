@@ -4,14 +4,14 @@ import path from "path";
 export const uploadMessagePhoto = async (file) => {
   if (!file) {
     const error = new Error("Aucune photo fournie.");
+
     error.statusCode = 400;
+
     throw error;
   }
 
-  const photoUrl = `/uploads/messages/${file.filename}`;
-
   return {
-    photo_url: photoUrl,
+    photo_url: `/uploads/messages/${file.filename}`,
   };
 };
 

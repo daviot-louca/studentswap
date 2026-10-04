@@ -1,11 +1,11 @@
-import AnalyticsEvent from "./analytics.model.js";
+import AnalyticsEvent from "../../models/analytics.model.js";
 
 export const createAnalyticsEvent = async (data) => {
-  return await AnalyticsEvent.create(data);
+  return AnalyticsEvent.create(data);
 };
 
 export const countEventsByType = async (where) => {
-  return await AnalyticsEvent.findAll({
+  return AnalyticsEvent.findAll({
     where,
   });
 };

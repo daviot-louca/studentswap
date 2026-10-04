@@ -14,7 +14,11 @@ const Tag = sequelize.define(
     nom: {
       type: DataTypes.STRING(100),
       allowNull: false,
-      unique: true,
+      validate: {
+        notEmpty: {
+          msg: "Le nom du tag est obligatoire.",
+        },
+      },
     },
 
     Id_subCategories: {
@@ -27,6 +31,7 @@ const Tag = sequelize.define(
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
+
     updated_at: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -36,7 +41,17 @@ const Tag = sequelize.define(
   {
     tableName: "tags",
     timestamps: false,
-  }
+
+    indexes: [
+      {
+        unique: true,
+        fields: ["nom", "Id_subCategories"],
+      },
+      {
+        fields: ["Id_subCategories"],
+      },
+    ],
+  },
 );
 
 export default Tag;

@@ -14,6 +14,11 @@ const SubCategory = sequelize.define(
     nom: {
       type: DataTypes.STRING(100),
       allowNull: false,
+      validate: {
+        notEmpty: {
+          msg: "Le nom de la sous-catégorie est obligatoire.",
+        },
+      },
     },
 
     Id_categories: {
@@ -26,6 +31,7 @@ const SubCategory = sequelize.define(
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
+
     updated_at: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -35,7 +41,17 @@ const SubCategory = sequelize.define(
   {
     tableName: "subCategories",
     timestamps: false,
-  }
+
+    indexes: [
+      {
+        unique: true,
+        fields: ["nom", "Id_categories"],
+      },
+      {
+        fields: ["Id_categories"],
+      },
+    ],
+  },
 );
 
 export default SubCategory;

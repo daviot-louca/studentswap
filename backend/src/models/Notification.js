@@ -42,6 +42,7 @@ const Notification = sequelize.define(
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
+
     updated_at: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -51,7 +52,7 @@ const Notification = sequelize.define(
   {
     tableName: "notifications",
     timestamps: false,
-  }
+  },
 );
 
 export default Notification;

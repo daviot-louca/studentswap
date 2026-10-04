@@ -10,10 +10,7 @@ import {
 
 export const allArticle = async (req, res) => {
   try {
-    const articles = await getArticlesService(
-      req.query,
-      req.user.id,
-    );
+    const articles = await getArticlesService(req.query, req.user.id);
 
     return res.status(200).json({
       success: true,
@@ -26,10 +23,7 @@ export const allArticle = async (req, res) => {
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
     });
   }
 };
@@ -53,38 +47,27 @@ export const createArticle = async (req, res) => {
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
     });
   }
 };
 
 export const myArticles = async (req, res) => {
   try {
-    const articles = await getMyArticlesService(
-      req.user.id,
-    );
+    const articles = await getMyArticlesService(req.user.id);
 
     return res.status(200).json({
       success: true,
       articles,
     });
   } catch (error) {
-    console.error(
-      "Erreur récupération de mes articles :",
-      error,
-    );
+    console.error("Erreur récupération de mes articles :", error);
 
     const statusCode = error.statusCode || 500;
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
     });
   }
 };
@@ -93,6 +76,7 @@ export const article = async (req, res) => {
   try {
     const result = await getArticleByIdService(
       req.params.id,
+      req.user?.id || null,
     );
 
     return res.status(200).json({
@@ -100,19 +84,13 @@ export const article = async (req, res) => {
       article: result,
     });
   } catch (error) {
-    console.error(
-      "Erreur récupération article :",
-      error,
-    );
+    console.error("Erreur récupération article :", error);
 
     const statusCode = error.statusCode || 500;
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
     });
   }
 };
@@ -131,77 +109,53 @@ export const updateArticle = async (req, res) => {
       article: result,
     });
   } catch (error) {
-    console.error(
-      "Erreur modification article :",
-      error,
-    );
+    console.error("Erreur modification article :", error);
 
     const statusCode = error.statusCode || 500;
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
     });
   }
 };
 
 export const deleteArticle = async (req, res) => {
   try {
-    const result = await deleteArticleService(
-      req.params.id,
-      req.user.id,
-    );
+    const result = await deleteArticleService(req.params.id, req.user.id);
 
     return res.status(200).json({
       success: true,
       ...result,
     });
   } catch (error) {
-    console.error(
-      "Erreur suppression article :",
-      error,
-    );
+    console.error("Erreur suppression article :", error);
 
     const statusCode = error.statusCode || 500;
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
     });
   }
 };
 
 export const getSwipeArticles = async (req, res) => {
   try {
-    const articles = await getSwipeArticlesService(
-      req.user.id,
-      req.query,
-    );
+    const articles = await getSwipeArticlesService(req.user.id, req.query);
 
     return res.status(200).json({
       success: true,
       articles,
     });
   } catch (error) {
-    console.error(
-      "Erreur récupération articles pour le swipe :",
-      error,
-    );
+    console.error("Erreur récupération articles pour le swipe :", error);
 
     const statusCode = error.statusCode || 500;
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
     });
   }
 };

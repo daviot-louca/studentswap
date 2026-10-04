@@ -38,6 +38,10 @@ const adminUpdateUserSchema = z.object({
         .uuid()
         .nullable()
         .optional(),
+
+      role: z
+        .enum(["user", "admin"])
+        .optional(),
     })
     .refine(
       (data) => Object.keys(data).length > 0,
@@ -47,4 +51,4 @@ const adminUpdateUserSchema = z.object({
     ),
 });
 
-export default adminUpdateUserSchema
+export default adminUpdateUserSchema;

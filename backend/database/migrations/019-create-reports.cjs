@@ -27,7 +27,7 @@ module.exports = {
           "rejete"
         ),
         allowNull: false,
-        defaultValue: "pending",
+        defaultValue: "en_attente",
       },
 
       Id_users: {

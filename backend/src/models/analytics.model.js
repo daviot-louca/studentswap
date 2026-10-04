@@ -29,15 +29,34 @@ const AnalyticsEvent = sequelize.define(
     metadata: {
       type: DataTypes.JSONB,
       allowNull: true,
-      defaultValue: {},
+      defaultValue: () => ({}),
     },
   },
   {
     tableName: "analytics_events",
+
     timestamps: true,
     createdAt: "created_at",
     updatedAt: "updated_at",
-  }
+
+    indexes: [
+      {
+        fields: ["event"],
+      },
+      {
+        fields: ["created_at"],
+      },
+      {
+        fields: ["Id_users"],
+      },
+      {
+        fields: ["Id_articles"],
+      },
+      {
+        fields: ["event", "created_at"],
+      },
+    ],
+  },
 );
 
 export default AnalyticsEvent;

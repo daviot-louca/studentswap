@@ -36,18 +36,62 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: false,
       },
-      nbrConnexion:{
-        type:Sequelize.INTEGER(),
-        allowNull:false,
-        defaultValue:0,
+
+      nbrConnexion: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
       },
+
+      status: {
+        type: Sequelize.ENUM(
+          "active",
+          "suspended",
+          "banned",
+        ),
+        allowNull: false,
+        defaultValue: "active",
+      },
+
+      banned_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+
+      banned_reason: {
+        type: Sequelize.STRING(500),
+        allowNull: true,
+      },
+
+      terms_accepted_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+
+      privacy_accepted_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+
+      legal_version: {
+        type: Sequelize.STRING(50),
+        allowNull: true,
+      },
+
+      age_confirmed_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+
       Id_villes: {
         type: Sequelize.UUID,
         allowNull: true,
+
         references: {
           model: "villes",
           key: "Id_villes",
         },
+
         onUpdate: "CASCADE",
         onDelete: "SET NULL",
       },
@@ -55,10 +99,12 @@ module.exports = {
       Id_roles: {
         type: Sequelize.UUID,
         allowNull: false,
+
         references: {
           model: "roles",
           key: "Id_roles",
         },
+
         onUpdate: "CASCADE",
         onDelete: "RESTRICT",
       },
@@ -75,9 +121,28 @@ module.exports = {
         defaultValue: Sequelize.fn("NOW"),
       },
     });
+
+    await queryInterface.addIndex(
+      "users",
+      ["status"],
+    );
+
+    await queryInterface.addIndex(
+      "users",
+      ["Id_roles"],
+    );
+
+    await queryInterface.addIndex(
+      "users",
+      ["Id_villes"],
+    );
   },
 
   async down(queryInterface) {
     await queryInterface.dropTable("users");
+
+    // PostgreSQL peut conserver le type ENUM après
+    // la suppression de la table. Sequelize gère
+    // normalement le nettoyage lors du rollback.
   },
 };

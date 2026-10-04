@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const passwordSchema = z
+  .string()
+  .min(8, "Le mot de passe doit contenir au moins 8 caractères")
+  .max(72, "Le mot de passe ne peut pas dépasser 72 caractères");
+
 export const registerSchema = z.object({
   body: z.object({
     prenom: z
@@ -26,19 +31,14 @@ export const registerSchema = z.object({
 
     email: z
       .string()
-      .email("L'adresse email est invalide")
-      .max(255, "L'email ne peut pas dépasser 255 caractères")
       .trim()
-      .toLowerCase(),
+      .toLowerCase()
+      .email("L'adresse email est invalide")
+      .max(255, "L'email ne peut pas dépasser 255 caractères"),
 
-    password: z
-      .string()
-      .min(8, "Le mot de passe doit contenir au moins 8 caractères")
-      .max(72, "Le mot de passe ne peut pas dépasser 72 caractères"),
+    password: passwordSchema,
 
-    Id_villes: z
-      .string()
-      .uuid("L'identifiant de la ville est invalide"),
+    Id_villes: z.string().uuid("L'identifiant de la ville est invalide"),
 
     termsAccepted: z.literal(true, {
       error: "Les conditions d'utilisation doivent être acceptées",
@@ -52,31 +52,43 @@ export const registerSchema = z.object({
       error: "StudentSwap est réservé aux personnes âgées d'au moins 15 ans",
     }),
   }),
+
+  query: z.object({}).optional(),
+
+  params: z.object({}).optional(),
 });
 
 export const loginSchema = z.object({
   body: z.object({
     email: z
       .string()
-      .email("L'adresse email est invalide")
       .trim()
-      .toLowerCase(),
+      .toLowerCase()
+      .email("L'adresse email est invalide")
+      .max(255, "L'email ne peut pas dépasser 255 caractères"),
 
     password: z
       .string()
-      .min(1, "Le mot de passe est obligatoire"),
+      .min(1, "Le mot de passe est obligatoire")
+      .max(72, "Le mot de passe est invalide"),
   }),
+
+  query: z.object({}).optional(),
+
+  params: z.object({}).optional(),
 });
 
 export const modifierMotDePasseSchema = z.object({
   body: z.object({
     oldPassword: z
       .string()
-      .min(1, "L'ancien mot de passe est obligatoire"),
+      .min(1, "L'ancien mot de passe est obligatoire")
+      .max(72, "L'ancien mot de passe est invalide"),
 
-    newPassword: z
-      .string()
-      .min(8, "Le nouveau mot de passe doit contenir au moins 8 caractères")
-      .max(72, "Le nouveau mot de passe ne peut pas dépasser 72 caractères"),
+    newPassword: passwordSchema,
   }),
+
+  query: z.object({}).optional(),
+
+  params: z.object({}).optional(),
 });

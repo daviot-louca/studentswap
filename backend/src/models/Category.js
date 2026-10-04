@@ -15,6 +15,11 @@ const Category = sequelize.define(
       type: DataTypes.STRING(100),
       allowNull: false,
       unique: true,
+      validate: {
+        notEmpty: {
+          msg: "Le nom de la catégorie est obligatoire.",
+        },
+      },
     },
 
     created_at: {
@@ -22,6 +27,7 @@ const Category = sequelize.define(
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
+
     updated_at: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -31,7 +37,14 @@ const Category = sequelize.define(
   {
     tableName: "categories",
     timestamps: false,
-  }
+
+    indexes: [
+      {
+        unique: true,
+        fields: ["nom"],
+      },
+    ],
+  },
 );
 
 export default Category;

@@ -8,6 +8,11 @@ const navigation = [
     end: true,
   },
   {
+    label: "Analytics",
+    to: "/admin/analytics",
+    icon: "◒",
+  },
+  {
     label: "Utilisateurs",
     to: "/admin/users",
     icon: "◉",

@@ -19,6 +19,7 @@ import CreationArticle from "../../user/features/ajoutarticles/pages/CreationArt
 import Onboarding1 from "../../user/features/onboarding/pages/Onboarding1";
 import Onboarding2 from "../../user/features/onboarding/pages/Onboarding2";
 import Onboarding3 from "../../user/features/onboarding/pages/Onboarding3";
+import Onboarding4 from "../../user/features/onboarding/pages/Onboarding4";
 
 import AccueilProfil from "../../user/features/profile/pages/AccueilProfil";
 import ProfilSettings from "../../user/features/profile/pages/ProfilSettings";
@@ -44,6 +45,7 @@ function UserRoutes() {
       <Route path="/onboarding1" element={<Onboarding1 />} />
       <Route path="/onboarding2" element={<Onboarding2 />} />
       <Route path="/onboarding3" element={<Onboarding3 />} />
+      <Route path="/onboarding4" element={<Onboarding4 />} />
 
       {/* Application utilisateur */}
       <Route element={<UserLayout />}>

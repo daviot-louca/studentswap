@@ -34,7 +34,7 @@ function Onboarding3() {
       <div className="mx-auto w-full max-w-md">
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/onboarding4")}
           className="w-full rounded-2xl bg-primary px-6 py-4 text-base font-bold text-text shadow-[4px_4px_0_rgba(14,11,31,0.8)] transition hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
           Découvrir StudentSwap

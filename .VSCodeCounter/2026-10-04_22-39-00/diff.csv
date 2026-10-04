@@ -1,0 +1,10 @@
+"filename", "language", "JavaScript", "comment", "blank", "total"
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/032-create-user-push-subscriptions.cjs", "JavaScript", 53, 0, 11, 64
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/UserPushSubscription.js", "JavaScript", 45, 0, 8, 53
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/index.js", "JavaScript", 11, 3, 3, 17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.controller.js", "JavaScript", 74, 0, 11, 85
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.routes.js", "JavaScript", 32, 0, 8, 40
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.schema.js", "JavaScript", 14, 0, 3, 17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.service.js", "JavaScript", 84, 0, 15, 99
+"/Users/loucadaviot/Desktop/studentswap/backend/src/routes/user.routes.js", "JavaScript", 2, 0, 0, 2
+"Total", "-", 315, 3, 59, 377

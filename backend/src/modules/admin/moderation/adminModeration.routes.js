@@ -5,17 +5,60 @@ import {
   getAdminModerationByIdController,
   resolveAdminModerationController,
   rejectAdminModerationController,
+  moderateAdminModerationController,
   deleteReportedArticleController,
 } from "./adminModeration.controller.js";
 
 const router = Router();
 
-router.get("/", getAdminModerationController);
-router.get("/:id", getAdminModerationByIdController);
+/*
+ * Liste des signalements.
+ */
+router.get(
+  "/",
+  getAdminModerationController
+);
 
-router.patch("/:id/resolve", resolveAdminModerationController);
-router.patch("/:id/reject", rejectAdminModerationController);
+/*
+ * Détail d'un signalement.
+ */
+router.get(
+  "/:id",
+  getAdminModerationByIdController
+);
 
+/*
+ * Traitement simple du signalement.
+ */
+router.patch(
+  "/:id/resolve",
+  resolveAdminModerationController
+);
+
+/*
+ * Rejet du signalement.
+ */
+router.patch(
+  "/:id/reject",
+  rejectAdminModerationController
+);
+
+/*
+ * Vraie décision de modération :
+ *
+ * none
+ * warning
+ * suspension
+ * ban
+ */
+router.patch(
+  "/:id/moderate",
+  moderateAdminModerationController
+);
+
+/*
+ * Suppression d'un article.
+ */
 router.delete(
   "/articles/:id",
   deleteReportedArticleController

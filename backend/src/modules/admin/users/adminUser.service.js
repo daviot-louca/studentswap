@@ -49,7 +49,11 @@ export const getAdminUsersService = async ({
   role = "",
   ville = "",
 }) => {
-  const safePage = Math.max(Number.parseInt(page, 10) || 1, 1);
+  const safePage = Math.max(
+    Number.parseInt(page, 10) || 1,
+    1,
+  );
+
   const safeLimit = Math.min(
     Math.max(Number.parseInt(limit, 10) || 20, 1),
     100,
@@ -113,7 +117,11 @@ export const getAdminUsersService = async ({
     {
       model: UserPhoto,
       as: "photos",
-      attributes: ["Id_usersPhotos", "photo", "created_at"],
+      attributes: [
+        "Id_usersPhotos",
+        "photo",
+        "created_at",
+      ],
       required: false,
     },
   ];
@@ -149,7 +157,10 @@ export const getAdminUserByIdService = async (id) => {
   });
 
   if (!user) {
-    throw createError("Utilisateur introuvable.", 404);
+    throw createError(
+      "Utilisateur introuvable.",
+      404,
+    );
   }
 
   const [
@@ -205,8 +216,13 @@ export const getAdminUserByIdService = async (id) => {
 /**
  * Modification administrative d'un utilisateur.
  *
- * Pour l'instant on autorise les informations de profil
- * et la ville. La gestion du rôle peut être ajoutée séparément.
+ * Permet de modifier :
+ * - prénom
+ * - nom
+ * - pseudo
+ * - email
+ * - ville
+ * - rôle
  */
 export const updateAdminUserService = async ({
   id,
@@ -215,14 +231,21 @@ export const updateAdminUserService = async ({
   pseudo,
   email,
   Id_villes,
+  role,
 }) => {
   const user = await User.findByPk(id);
 
   if (!user) {
-    throw createError("Utilisateur introuvable.", 404);
+    throw createError(
+      "Utilisateur introuvable.",
+      404,
+    );
   }
 
-  if (email !== undefined && email !== user.email) {
+  if (
+    email !== undefined &&
+    email !== user.email
+  ) {
     const existingEmail = await User.findOne({
       where: {
         email,
@@ -233,11 +256,17 @@ export const updateAdminUserService = async ({
     });
 
     if (existingEmail) {
-      throw createError("Cet email est déjà utilisé.", 409);
+      throw createError(
+        "Cet email est déjà utilisé.",
+        409,
+      );
     }
   }
 
-  if (pseudo !== undefined && pseudo !== user.pseudo) {
+  if (
+    pseudo !== undefined &&
+    pseudo !== user.pseudo
+  ) {
     const existingPseudo = await User.findOne({
       where: {
         pseudo,
@@ -248,22 +277,73 @@ export const updateAdminUserService = async ({
     });
 
     if (existingPseudo) {
-      throw createError("Ce pseudo est déjà utilisé.", 409);
+      throw createError(
+        "Ce pseudo est déjà utilisé.",
+        409,
+      );
     }
   }
 
   if (Id_villes !== undefined) {
-    if (Id_villes === null || Id_villes === "") {
+    if (
+      Id_villes === null ||
+      Id_villes === ""
+    ) {
       user.Id_villes = null;
     } else {
-      const ville = await Ville.findByPk(Id_villes);
+      const ville = await Ville.findByPk(
+        Id_villes,
+      );
 
       if (!ville) {
-        throw createError("Ville introuvable.", 400);
+        throw createError(
+          "Ville introuvable.",
+          400,
+        );
       }
 
       user.Id_villes = Id_villes;
     }
+  }
+
+  /*
+   * Modification du rôle.
+   *
+   * Le frontend envoie :
+   * role: "user"
+   * ou
+   * role: "admin"
+   *
+   * On recherche ensuite le rôle correspondant
+   * dans la table Role et on affecte son Id_roles
+   * à l'utilisateur.
+   */
+  if (role !== undefined) {
+    const normalizedRole = String(role)
+      .trim()
+      .toLowerCase();
+
+    if (!["user", "admin"].includes(normalizedRole)) {
+      throw createError(
+        "Rôle invalide. Les rôles autorisés sont : user ou admin.",
+        400,
+      );
+    }
+
+    const roleRecord = await Role.findOne({
+      where: {
+        nom: normalizedRole,
+      },
+    });
+
+    if (!roleRecord) {
+      throw createError(
+        `Le rôle "${normalizedRole}" n'existe pas.`,
+        400,
+      );
+    }
+
+    user.Id_roles = roleRecord.Id_roles;
   }
 
   if (prenom !== undefined) {
@@ -291,15 +371,17 @@ export const updateAdminUserService = async ({
 
 /**
  * Suppression administrative complète du compte.
- *
- * Pour éviter de dupliquer toute la logique métier de suppression,
- * on reprend le service existant du module users.
  */
-export const deleteAdminUserService = async (id) => {
+export const deleteAdminUserService = async (
+  id,
+) => {
   const user = await User.findByPk(id);
 
   if (!user) {
-    throw createError("Utilisateur introuvable.", 404);
+    throw createError(
+      "Utilisateur introuvable.",
+      404,
+    );
   }
 
   await user.destroy();

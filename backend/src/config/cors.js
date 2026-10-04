@@ -4,14 +4,12 @@ import "dotenv/config";
 const allowedOrigins = [
   process.env.FRONTEND_URL,
   "http://localhost:5173",
-  "http://192.168.1.34:5173",
   "http://127.0.0.1:5173",
+  "http://192.168.1.34:5173",
 ].filter(Boolean);
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Autorise les requêtes sans Origin
-    // (Postman, curl, certaines requêtes serveur-à-serveur)
     if (!origin) {
       return callback(null, true);
     }
@@ -20,11 +18,9 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    console.warn(`Origin CORS refusée : ${origin}`);
+    console.warn("🚫 Origin CORS refusée :", origin);
 
-    return callback(
-      new Error("Origin non autorisée par CORS"),
-    );
+    return callback(new Error("Origin non autorisée par CORS"));
   },
 
   credentials: true,
@@ -42,6 +38,8 @@ const corsOptions = {
     "Content-Type",
     "Authorization",
   ],
+
+  optionsSuccessStatus: 204,
 };
 
 export default cors(corsOptions);

@@ -10,8 +10,14 @@ export async function getArticleVu(articleId) {
   return data?.articleVu ?? null;
 }
 
-export async function addArticleVu(articleId) {
-  const { data } = await client.post(`/articlesVus/${articleId}`);
+export async function addArticleVu(articleId, direction) {
+  const { data } = await client.post(
+    `/articlesVus/${articleId}`,
+    {
+      direction,
+    },
+  );
+
   return data?.articleVu ?? null;
 }
 

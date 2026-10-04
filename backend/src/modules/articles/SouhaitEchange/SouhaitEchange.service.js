@@ -5,8 +5,8 @@ import Article from "../../../models/Article.js";
 /*
  * Vérifie que :
  * - l'article existe ;
- * - l'utilisateur est propriétaire de l'article ;
- * - l'article est de type "Échange".
+ * - l'utilisateur est propriétaire ;
+ * - l'article est de type Échange.
  */
 const verifyArticleEchange = async (articleId, userId) => {
   const article = await Article.findByPk(articleId, {
@@ -49,8 +49,7 @@ const verifyArticleEchange = async (articleId, userId) => {
 };
 
 /*
- * Récupérer tous les souhaits
- * d'un article.
+ * Récupérer tous les souhaits d'un article.
  */
 export const getSouhaitsEchangeService = async (articleId, userId) => {
   await verifyArticleEchange(articleId, userId);
@@ -149,10 +148,6 @@ export const createSouhaitEchangeService = async ({
     ordreFinal = ordreNumber;
   }
 
-  /*
-   * Évite d'enregistrer deux fois
-   * exactement le même souhait.
-   */
   const existing = await SouhaitEchange.findOne({
     where: {
       Id_articles: articleId,
@@ -275,14 +270,6 @@ export const deleteSouhaitEchangeService = async (souhaitId, userId) => {
 /*
  * Remplacer tous les souhaits
  * d'un article.
- *
- * Exemple :
- *
- * [
- *   "iPad",
- *   "Nintendo Switch",
- *   "Calculatrice Casio"
- * ]
  */
 export const replaceSouhaitsEchangeService = async ({
   articleId,
@@ -331,20 +318,12 @@ export const replaceSouhaitsEchangeService = async ({
     }
   }
 
-  /*
-   * Supprimer les doublons
-   * sans tenir compte des majuscules.
-   */
   const souhaitsUniques = [
     ...new Map(
       souhaitsNettoyes.map((souhait) => [souhait.toLowerCase(), souhait]),
     ).values(),
   ];
 
-  /*
-   * Remplace entièrement la liste
-   * existante.
-   */
   await SouhaitEchange.destroy({
     where: {
       Id_articles: articleId,

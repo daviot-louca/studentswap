@@ -27,7 +27,7 @@ const Report = sequelize.define(
         "rejete"
       ),
       allowNull: false,
-      defaultValue: "pending",
+      defaultValue: "en_attente",
     },
 
     Id_users: {

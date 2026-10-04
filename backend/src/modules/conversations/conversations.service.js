@@ -5,8 +5,11 @@ import {
   User,
   UserPhoto,
 } from "../../models/index.js";
+
 import { Op } from "sequelize";
 
+import { trackEvent } from "../analytics/analytics.service.js";
+import { ANALYTICS_EVENTS } from "../analytics/analytics.events.js";
 export const getUserConversations = async (userId) => {
   const participations = await ConversationParticipant.findAll({
     where: {
@@ -26,7 +29,15 @@ export const getUserConversations = async (userId) => {
                 association: "user",
 
                 attributes: ["Id_users", "pseudo", "prenom", "nom"],
-                include: [{ model: UserPhoto, as: "photos", attributes: ["photo"], required: false }],
+
+                include: [
+                  {
+                    model: UserPhoto,
+                    as: "photos",
+                    attributes: ["photo"],
+                    required: false,
+                  },
+                ],
               },
             ],
           },
@@ -45,7 +56,15 @@ export const getUserConversations = async (userId) => {
                 association: "user",
 
                 attributes: ["Id_users", "pseudo", "prenom", "nom"],
-                include: [{ model: UserPhoto, as: "photos", attributes: ["photo"], required: false }],
+
+                include: [
+                  {
+                    model: UserPhoto,
+                    as: "photos",
+                    attributes: ["photo"],
+                    required: false,
+                  },
+                ],
               },
 
               {
@@ -56,13 +75,11 @@ export const getUserConversations = async (userId) => {
                 include: [
                   {
                     association: "article",
-
                     required: false,
                   },
 
                   {
                     association: "articlePropose",
-
                     required: false,
                   },
                 ],
@@ -80,20 +97,43 @@ export const getUserConversations = async (userId) => {
     .map((participation) => participation.conversation)
     .filter(Boolean);
 
-  for (const conversation of conversations) {
-    const unreadCount = await Messages.count({
-      where: {
-        Id_conversations: conversation.Id_conversations,
+  if (conversations.length === 0) {
+    return [];
+  }
 
-        Id_users: {
-          [Op.ne]: userId,
-        },
+  const conversationIds = conversations.map(
+    (conversation) => conversation.Id_conversations,
+  );
 
-        lu: false,
+  const unreadMessages = await Messages.findAll({
+    attributes: ["Id_conversations"],
+
+    where: {
+      Id_conversations: {
+        [Op.in]: conversationIds,
       },
-    });
 
-    conversation.setDataValue("unreadCount", unreadCount);
+      Id_users: {
+        [Op.ne]: userId,
+      },
+
+      lu: false,
+    },
+
+    raw: true,
+  });
+
+  const unreadByConversation = unreadMessages.reduce((acc, message) => {
+    acc[message.Id_conversations] = (acc[message.Id_conversations] || 0) + 1;
+
+    return acc;
+  }, {});
+
+  for (const conversation of conversations) {
+    conversation.setDataValue(
+      "unreadCount",
+      unreadByConversation[conversation.Id_conversations] || 0,
+    );
   }
 
   return conversations;
@@ -125,7 +165,15 @@ export const getConversationById = async (conversationId, userId) => {
             association: "user",
 
             attributes: ["Id_users", "pseudo", "prenom", "nom"],
-            include: [{ model: UserPhoto, as: "photos", attributes: ["photo"], required: false }],
+
+            include: [
+              {
+                model: UserPhoto,
+                as: "photos",
+                attributes: ["photo"],
+                required: false,
+              },
+            ],
           },
         ],
       },
@@ -172,6 +220,7 @@ export const getConversationMessages = async (
     {
       lu: true,
     },
+
     {
       where: {
         Id_conversations: conversationId,
@@ -217,7 +266,6 @@ export const getConversationMessages = async (
             include: [
               {
                 association: "photos",
-
                 required: false,
               },
             ],
@@ -231,7 +279,6 @@ export const getConversationMessages = async (
             include: [
               {
                 association: "photos",
-
                 required: false,
               },
             ],
@@ -260,11 +307,8 @@ export const getConversationMessages = async (
 
     pagination: {
       page: pageNumber,
-
       limit: limitNumber,
-
       total: result.count,
-
       totalPages: Math.ceil(result.count / limitNumber),
     },
   };
@@ -281,7 +325,9 @@ export const createConversation = async (userId, participantId) => {
     throw error;
   }
 
-  const participant = await User.findByPk(participantId);
+  const participant = await User.findByPk(participantId, {
+    attributes: ["Id_users"],
+  });
 
   if (!participant) {
     const error = new Error("Utilisateur introuvable.");
@@ -297,6 +343,8 @@ export const createConversation = async (userId, participantId) => {
         [Op.in]: [userId, participantId],
       },
     },
+
+    attributes: ["Id_conversations", "Id_users"],
   });
 
   const conversations = {};
@@ -338,6 +386,22 @@ export const createConversation = async (userId, participantId) => {
       Id_users: participantId,
     },
   ]);
+
+  try {
+    await trackEvent({
+      event: ANALYTICS_EVENTS.CONVERSATION_CREATED,
+
+      userId,
+
+      metadata: {
+        Id_conversations: conversation.Id_conversations,
+
+        participantId,
+      },
+    });
+  } catch (error) {
+    console.error("Erreur analytics CONVERSATION_CREATED :", error.message);
+  }
 
   return getConversationById(conversation.Id_conversations, userId);
 };

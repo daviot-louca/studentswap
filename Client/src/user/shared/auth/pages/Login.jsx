@@ -72,7 +72,13 @@ function Login() {
       // Mise à jour du contexte d'authentification
       login(data.token, user);
 
-      // Première connexion : onboarding
+      // Redirection administrateur
+      if (user?.role?.nom === "admin") {
+        navigate("/admin");
+        return;
+      }
+
+      // Première connexion utilisateur : onboarding
       // Connexions suivantes : accueil
       if (user?.nbrConnexion === 1) {
         navigate("/onboarding1");
@@ -84,8 +90,8 @@ function Login() {
 
       setError(
         error.response?.data?.message ||
-          error.message ||
-          "Une erreur est survenue lors de la connexion.",
+        error.message ||
+        "Une erreur est survenue lors de la connexion.",
       );
     } finally {
       setLoading(false);

@@ -4,6 +4,7 @@ import Article from "../../../models/Article.js";
 import User from "../../../models/User.js";
 import SubCategory from "../../../models/SubCategory.js";
 import EtatArticle from "../../../models/EtatArticle.js";
+import Tag from "../../../models/Tag.js";
 
 export const getAdminArticlesService = async ({
   page = 1,
@@ -12,7 +13,6 @@ export const getAdminArticlesService = async ({
 }) => {
   const pageNumber = Math.max(Number(page) || 1, 1);
   const limitNumber = Math.min(Math.max(Number(limit) || 20, 1), 100);
-
   const offset = (pageNumber - 1) * limitNumber;
 
   const where = {};
@@ -36,11 +36,13 @@ export const getAdminArticlesService = async ({
     where,
     limit: limitNumber,
     offset,
+    distinct: true,
     order: [["created_at", "DESC"]],
 
     include: [
       {
         model: User,
+        as: "user",
         attributes: [
           "Id_users",
           "prenom",
@@ -49,15 +51,31 @@ export const getAdminArticlesService = async ({
           "email",
         ],
       },
+
       {
         model: SubCategory,
+        as: "subCategory",
         attributes: [
           "Id_subCategories",
           "nom",
+          "Id_categories",
+        ],
+
+        include: [
+          {
+            model: Tag,
+            as: "tags",
+            attributes: [
+              "Id_tags",
+              "nom",
+            ],
+          },
         ],
       },
+
       {
         model: EtatArticle,
+        as: "etat",
         attributes: [
           "Id_etatArticle",
           "nom",
@@ -82,6 +100,7 @@ export const getAdminArticleByIdService = async (id) => {
     include: [
       {
         model: User,
+        as: "user",
         attributes: [
           "Id_users",
           "prenom",
@@ -90,11 +109,35 @@ export const getAdminArticleByIdService = async (id) => {
           "email",
         ],
       },
+
       {
         model: SubCategory,
+        as: "subCategory",
+        attributes: [
+          "Id_subCategories",
+          "nom",
+          "Id_categories",
+        ],
+
+        include: [
+          {
+            model: Tag,
+            as: "tags",
+            attributes: [
+              "Id_tags",
+              "nom",
+            ],
+          },
+        ],
       },
+
       {
         model: EtatArticle,
+        as: "etat",
+        attributes: [
+          "Id_etatArticle",
+          "nom",
+        ],
       },
     ],
   });

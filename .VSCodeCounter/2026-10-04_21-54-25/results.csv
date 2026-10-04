@@ -1,0 +1,377 @@
+"filename", "language", "JavaScript JSX", "JavaScript", "JSON", "Markdown", "HTML", "PostCSS", "XML", "comment", "blank", "total"
+"/Users/loucadaviot/Desktop/studentswap/Client/README.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/eslint.config.js", "JavaScript", 0, 20, 0, 0, 0, 0, 0, 0, 2, 22
+"/Users/loucadaviot/Desktop/studentswap/Client/index.html", "HTML", 0, 0, 0, 0, 13, 0, 0, 0, 1, 14
+"/Users/loucadaviot/Desktop/studentswap/Client/package-lock.json", "JSON", 0, 0, 3458, 0, 0, 0, 0, 0, 1, 3459
+"/Users/loucadaviot/Desktop/studentswap/Client/package.json", "JSON", 0, 0, 34, 0, 0, 0, 0, 0, 1, 35
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/SVG/boutonLikerActive.svg", "XML", 0, 0, 0, 0, 0, 0, 27, 0, 4, 31
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/SVG/boutonLikerInactive.svg", "XML", 0, 0, 0, 0, 0, 0, 28, 0, 4, 32
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/SVG/boutonPasser.svg", "XML", 0, 0, 0, 0, 0, 0, 28, 0, 4, 32
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/SVG/boutonTroc.svg", "XML", 0, 0, 0, 0, 0, 0, 42, 0, 6, 48
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/SVG/iconSwiperBlanc.svg", "XML", 0, 0, 0, 0, 0, 0, 23, 0, 2, 25
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/SVG/iconSwiperNoir.svg", "XML", 0, 0, 0, 0, 0, 0, 22, 0, 2, 24
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/client.api.js", "JavaScript", 0, 9, 0, 0, 0, 0, 0, 0, 2, 11
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/components/AdminSidebar.jsx", "JavaScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/analytics/api/analytics.api.js", "JavaScript", 0, 52, 0, 0, 0, 0, 0, 0, 15, 67
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/analytics/components/AnalyticsCharts.jsx", "JavaScript JSX", 313, 0, 0, 0, 0, 0, 0, 44, 69, 426
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/analytics/components/AnalyticsStatCard.jsx", "JavaScript JSX", 22, 0, 0, 0, 0, 0, 0, 0, 3, 25
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/analytics/pages/AdminAnalytics.jsx", "JavaScript JSX", 182, 0, 0, 0, 0, 0, 0, 1, 31, 214
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/articles/api/articles.api.js", "JavaScript", 0, 25, 0, 0, 0, 0, 0, 0, 10, 35
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/articles/components/ArticleEditModal.jsx", "JavaScript JSX", 152, 0, 0, 0, 0, 0, 0, 0, 19, 171
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/articles/components/ArticleTable.jsx", "JavaScript JSX", 131, 0, 0, 0, 0, 0, 0, 0, 15, 146
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/articles/pages/AdminArticleDetails.jsx", "JavaScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/articles/pages/AdminArticles.jsx", "JavaScript JSX", 234, 0, 0, 0, 0, 0, 0, 2, 44, 280
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/categories/api/categories.api.js", "JavaScript", 0, 38, 0, 0, 0, 0, 0, 0, 11, 49
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/categories/components/CategoryEditModal.jsx", "JavaScript JSX", 163, 0, 0, 0, 0, 0, 0, 1, 18, 182
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/categories/components/CategoryTable.jsx", "JavaScript JSX", 112, 0, 0, 0, 0, 0, 0, 0, 9, 121
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/categories/pages/AdminCategories.jsx", "JavaScript JSX", 284, 0, 0, 0, 0, 0, 0, 2, 53, 339
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/dashboard/api/dashboard.api.js", "JavaScript", 0, 8, 0, 0, 0, 0, 0, 0, 4, 12
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/dashboard/components/DashboardActivity.jsx", "JavaScript JSX", 68, 0, 0, 0, 0, 0, 0, 0, 16, 84
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/dashboard/components/DashboardRecentReports.jsx", "JavaScript JSX", 80, 0, 0, 0, 0, 0, 0, 0, 7, 87
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/dashboard/components/DashboardStats.jsx", "JavaScript JSX", 40, 0, 0, 0, 0, 0, 0, 0, 5, 45
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/dashboard/pages/AdminDashboard.jsx", "JavaScript JSX", 123, 0, 0, 0, 0, 0, 0, 0, 27, 150
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/moderation/api/moderation.api.js", "JavaScript", 0, 69, 0, 0, 0, 0, 0, 9, 13, 91
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/moderation/components/ModerationDetailModal.jsx", "JavaScript JSX", 457, 0, 0, 0, 0, 0, 0, 1, 66, 524
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/moderation/components/ModerationTable.jsx", "JavaScript JSX", 153, 0, 0, 0, 0, 0, 0, 0, 17, 170
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/moderation/pages/AdminModeration.jsx", "JavaScript JSX", 408, 0, 0, 0, 0, 0, 0, 31, 78, 517
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/reports/api/reports.api.js", "JavaScript", 0, 25, 0, 0, 0, 0, 0, 0, 10, 35
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/reports/components/ReportEditModal.jsx", "JavaScript JSX", 179, 0, 0, 0, 0, 0, 0, 0, 23, 202
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/reports/components/ReportTable.jsx", "JavaScript JSX", 145, 0, 0, 0, 0, 0, 0, 0, 17, 162
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/reports/pages/AdminReports.jsx", "JavaScript JSX", 251, 0, 0, 0, 0, 0, 0, 2, 46, 299
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/subCategories/api/subcategories.api.js", "JavaScript", 0, 89, 0, 0, 0, 0, 0, 13, 20, 122
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/subCategories/components/SubCategoryEditModal.jsx", "JavaScript JSX", 305, 0, 0, 0, 0, 0, 0, 4, 44, 353
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/subCategories/components/SubCategoryTable.jsx", "JavaScript JSX", 136, 0, 0, 0, 0, 0, 0, 0, 16, 152
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/subCategories/pages/AdminSubCategories.jsx", "JavaScript JSX", 496, 0, 0, 0, 0, 0, 0, 36, 85, 617
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/tags/api/tags.api.js", "JavaScript", 0, 104, 0, 0, 0, 0, 0, 5, 21, 130
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/tags/components/TagEditModal.jsx", "JavaScript JSX", 157, 0, 0, 0, 0, 0, 0, 1, 23, 181
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/tags/components/TagTable.jsx", "JavaScript JSX", 99, 0, 0, 0, 0, 0, 0, 0, 7, 106
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/tags/pages/AdminTags.jsx", "JavaScript JSX", 789, 0, 0, 0, 0, 0, 0, 108, 149, 1046
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/users/api/users.api.js", "JavaScript", 0, 19, 0, 0, 0, 0, 0, 0, 9, 28
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/users/components/UserEditModal.jsx", "JavaScript JSX", 199, 0, 0, 0, 0, 0, 0, 0, 29, 228
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/users/components/UserTable.jsx", "JavaScript JSX", 118, 0, 0, 0, 0, 0, 0, 0, 13, 131
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/users/pages/AdminUserDetails.jsx", "JavaScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/features/users/pages/AdminUsers.jsx", "JavaScript JSX", 218, 0, 0, 0, 0, 0, 0, 13, 45, 276
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/layout/AdminHeader.jsx", "JavaScript JSX", 68, 0, 0, 0, 0, 0, 0, 0, 7, 75
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/layout/AdminLayout.jsx", "JavaScript JSX", 21, 0, 0, 0, 0, 0, 0, 0, 6, 27
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/layout/AdminMobileNav.jsx", "JavaScript JSX", 62, 0, 0, 0, 0, 0, 0, 0, 3, 65
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/layout/AdminSidebar.jsx", "JavaScript JSX", 98, 0, 0, 0, 0, 0, 0, 0, 7, 105
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/pages/AdminLoginPage.jsx", "JavaScript JSX", 144, 0, 0, 0, 0, 0, 0, 0, 29, 173
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/pages/AdminNotFoundPage.jsx", "JavaScript JSX", 37, 0, 0, 0, 0, 0, 0, 0, 7, 44
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/components/AdminConfirmModal.jsx", "JavaScript JSX", 75, 0, 0, 0, 0, 0, 0, 0, 7, 82
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/components/AdminEmptyState.jsx", "JavaScript JSX", 32, 0, 0, 0, 0, 0, 0, 0, 4, 36
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/components/AdminPageHeader.jsx", "JavaScript JSX", 31, 0, 0, 0, 0, 0, 0, 0, 3, 34
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/components/AdminPagination.jsx", "JavaScript JSX", 92, 0, 0, 0, 0, 0, 0, 0, 13, 105
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/components/AdminSearchBar.jsx", "JavaScript JSX", 53, 0, 0, 0, 0, 0, 0, 0, 5, 58
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/components/AdminStatCard.jsx", "JavaScript JSX", 46, 0, 0, 0, 0, 0, 0, 0, 6, 52
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/components/AdminTable.jsx", "JavaScript JSX", 90, 0, 0, 0, 0, 0, 0, 0, 4, 94
+"/Users/loucadaviot/Desktop/studentswap/Client/src/admin/shared/hooks/useAdminPermissions.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/App.jsx", "JavaScript JSX", 13, 0, 0, 0, 0, 0, 0, 0, 2, 15
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/api/api.js", "JavaScript", 0, 35, 0, 0, 0, 0, 0, 2, 9, 46
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/index.css", "PostCSS", 0, 0, 0, 0, 0, 102, 0, 6, 21, 129
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/main.jsx", "JavaScript JSX", 11, 0, 0, 0, 0, 0, 0, 0, 1, 12
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/providers/AuthContext.jsx", "JavaScript JSX", 2, 0, 0, 0, 0, 0, 0, 0, 1, 3
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/providers/AuthProvider.jsx", "JavaScript JSX", 61, 0, 0, 0, 0, 0, 0, 0, 11, 72
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/providers/SocketProvider.jsx", "JavaScript JSX", 9, 0, 0, 0, 0, 0, 0, 0, 2, 11
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/providers/useAuth.js", "JavaScript", 0, 9, 0, 0, 0, 0, 0, 0, 3, 12
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/router/AdminRoutes.jsx", "JavaScript JSX", 31, 0, 0, 0, 0, 0, 0, 0, 7, 38
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/router/Index.jsx", "JavaScript JSX", 14, 0, 0, 0, 0, 0, 0, 0, 3, 17
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/router/UserRoutes.jsx", "JavaScript JSX", 105, 0, 0, 0, 0, 0, 0, 7, 30, 142
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/components/UserHeader.jsx", "JavaScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/ajoutarticles/components/ArticleCategoryFields.jsx", "JavaScript JSX", 122, 0, 0, 0, 0, 0, 0, 0, 14, 136
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/ajoutarticles/components/ArticleForm.jsx", "JavaScript JSX", 187, 0, 0, 0, 0, 0, 0, 0, 19, 206
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/ajoutarticles/components/ArticleFormField.jsx", "JavaScript JSX", 61, 0, 0, 0, 0, 0, 0, 0, 3, 64
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/ajoutarticles/components/ArticleImageUpload.jsx", "JavaScript JSX", 107, 0, 0, 0, 0, 0, 0, 0, 20, 127
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/ajoutarticles/pages/CreationArticle.jsx", "JavaScript JSX", 376, 0, 0, 0, 0, 0, 0, 0, 73, 449
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/api/articles.api.js", "JavaScript", 0, 92, 0, 0, 0, 0, 0, 0, 37, 129
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/api/articlesVus.api.js", "JavaScript", 0, 22, 0, 0, 0, 0, 0, 0, 5, 27
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/api/typearticle.api.js", "JavaScript", 0, 25, 0, 0, 0, 0, 0, 0, 7, 32
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/components/ArticleCard.jsx", "JavaScript JSX", 316, 0, 0, 0, 0, 0, 0, 16, 66, 398
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/components/ArticleFilters.jsx", "JavaScript JSX", 653, 0, 0, 0, 0, 0, 0, 11, 57, 721
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/components/SwipeActions.jsx", "JavaScript JSX", 60, 0, 0, 0, 0, 0, 0, 3, 3, 66
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/components/SwipeStack.jsx", "JavaScript JSX", 159, 0, 0, 0, 0, 0, 0, 5, 30, 194
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articles/pages/Home.jsx", "JavaScript JSX", 185, 0, 0, 0, 0, 0, 0, 0, 40, 225
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/components/ArticleDetailActions.jsx", "JavaScript JSX", 42, 0, 0, 0, 0, 0, 0, 0, 6, 48
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/components/ArticleDetailError.jsx", "JavaScript JSX", 26, 0, 0, 0, 0, 0, 0, 0, 4, 30
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/components/ArticleDetailGallery.jsx", "JavaScript JSX", 75, 0, 0, 0, 0, 0, 0, 0, 9, 84
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/components/ArticleDetailHeader.jsx", "JavaScript JSX", 40, 0, 0, 0, 0, 0, 0, 0, 3, 43
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/components/ArticleDetailInfo.jsx", "JavaScript JSX", 183, 0, 0, 0, 0, 0, 0, 7, 27, 217
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/components/ArticleDetailLoading.jsx", "JavaScript JSX", 25, 0, 0, 0, 0, 0, 0, 0, 6, 31
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/components/ArticleDetailOwner.jsx", "JavaScript JSX", 19, 0, 0, 0, 0, 0, 0, 0, 5, 24
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/pages/ArticleDetail.jsx", "JavaScript JSX", 561, 0, 0, 0, 0, 0, 0, 26, 96, 683
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/articlesDetails/utils/articleDetail.utils.js", "JavaScript", 0, 163, 0, 0, 0, 0, 0, 0, 26, 189
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/api/conversations.api.js", "JavaScript", 0, 28, 0, 0, 0, 0, 0, 0, 11, 39
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/ConversationEmpty.jsx", "JavaScript JSX", 17, 0, 0, 0, 0, 0, 0, 0, 3, 20
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/ConversationHeader.jsx", "JavaScript JSX", 96, 0, 0, 0, 0, 0, 0, 0, 14, 110
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/ConversationItem.jsx", "JavaScript JSX", 140, 0, 0, 0, 0, 0, 0, 0, 19, 159
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/ConversationList.jsx", "JavaScript JSX", 43, 0, 0, 0, 0, 0, 0, 0, 5, 48
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/MessageBubble.jsx", "JavaScript JSX", 77, 0, 0, 0, 0, 0, 0, 0, 9, 86
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/MessageInput.jsx", "JavaScript JSX", 127, 0, 0, 0, 0, 0, 0, 0, 23, 150
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/MessageList.jsx", "JavaScript JSX", 49, 0, 0, 0, 0, 0, 0, 0, 6, 55
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/components/UserReportModal.jsx", "JavaScript JSX", 54, 0, 0, 0, 0, 0, 0, 0, 7, 61
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/pages/Conversation.jsx", "JavaScript JSX", 819, 0, 0, 0, 0, 0, 0, 0, 154, 973
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/pages/Conversations.jsx", "JavaScript JSX", 138, 0, 0, 0, 0, 0, 0, 0, 30, 168
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/conversations/utils/conversations.utils.js", "JavaScript", 0, 217, 0, 0, 0, 0, 0, 0, 54, 271
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/favorites/api/favorites.api.js", "JavaScript", 0, 17, 0, 0, 0, 0, 0, 0, 5, 22
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/favorites/pages/MesFavories.jsx", "JavaScript JSX", 108, 0, 0, 0, 0, 0, 0, 0, 22, 130
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/notifications/pages/Notifications.jsx", "JavaScript JSX", 434, 0, 0, 0, 0, 0, 0, 8, 96, 538
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/onboarding/pages/Onboarding1.jsx", "JavaScript JSX", 41, 0, 0, 0, 0, 0, 0, 0, 7, 48
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/onboarding/pages/Onboarding2.jsx", "JavaScript JSX", 92, 0, 0, 0, 0, 0, 0, 3, 16, 111
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/onboarding/pages/Onboarding3.jsx", "JavaScript JSX", 45, 0, 0, 0, 0, 0, 0, 0, 8, 53
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/api/profile.api.js", "JavaScript", 0, 89, 0, 0, 0, 0, 0, 0, 27, 116
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/components/ProfilArticleCard.jsx", "JavaScript JSX", 170, 0, 0, 0, 0, 0, 0, 0, 33, 203
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/components/RatingModal.jsx", "JavaScript JSX", 80, 0, 0, 0, 0, 0, 0, 0, 12, 92
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/components/UserRatings.jsx", "JavaScript JSX", 133, 0, 0, 0, 0, 0, 0, 0, 22, 155
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/AccueilProfil.jsx", "JavaScript JSX", 271, 0, 0, 0, 0, 0, 0, 0, 36, 307
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/MesArticles.jsx", "JavaScript JSX", 106, 0, 0, 0, 0, 0, 0, 0, 21, 127
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/MesSignalements.jsx", "JavaScript JSX", 36, 0, 0, 0, 0, 0, 0, 0, 7, 43
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/ModifierProfil.jsx", "JavaScript JSX", 364, 0, 0, 0, 0, 0, 0, 0, 53, 417
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/Notations.jsx", "JavaScript JSX", 103, 0, 0, 0, 0, 0, 0, 0, 16, 119
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/ProfilPublic.jsx", "JavaScript JSX", 100, 0, 0, 0, 0, 0, 0, 0, 20, 120
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/ProfilSettings.jsx", "JavaScript JSX", 294, 0, 0, 0, 0, 0, 0, 1, 28, 323
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/SignalerArticle.jsx", "JavaScript JSX", 29, 0, 0, 0, 0, 0, 0, 0, 7, 36
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/profile/pages/update/ModifierArticle.jsx", "JavaScript JSX", 530, 0, 0, 0, 0, 0, 0, 0, 100, 630
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/proposals/api/proposals.api.js", "JavaScript", 0, 38, 0, 0, 0, 0, 0, 0, 11, 49
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/proposals/components/ProposalModal.jsx", "JavaScript JSX", 241, 0, 0, 0, 0, 0, 0, 0, 38, 279
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/proposals/pages/ProposalList.jsx", "JavaScript JSX", 93, 0, 0, 0, 0, 0, 0, 0, 14, 107
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/proposals/pages/Proposals.jsx", "JavaScript JSX", 369, 0, 0, 0, 0, 0, 0, 0, 75, 444
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/proposals/pages/ProposalsMessage.jsx", "JavaScript JSX", 278, 0, 0, 0, 0, 0, 0, 0, 40, 318
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/villes/api/villes.api.js", "JavaScript", 0, 5, 0, 0, 0, 0, 0, 0, 3, 8
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/layout/UserLayout.jsx", "JavaScript JSX", 703, 0, 0, 0, 0, 0, 0, 15, 123, 841
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/pages/NotFoundPage.jsx", "JavaScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/auth/api/auth.api.js", "JavaScript", 0, 32, 0, 0, 0, 0, 0, 0, 8, 40
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/auth/pages/Login.jsx", "JavaScript JSX", 156, 0, 0, 0, 0, 0, 0, 7, 30, 193
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/auth/pages/Register.jsx", "JavaScript JSX", 341, 0, 0, 0, 0, 0, 0, 0, 44, 385
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/components/layout/constants.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/components/layout/formatDate.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/components/layout/formatError.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/hooks/useAuth.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/hooks/useDebounce.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/legal/LegalPage.jsx", "JavaScript JSX", 315, 0, 0, 0, 0, 0, 0, 0, 24, 339
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/legal/legal.constants.js", "JavaScript", 0, 33, 0, 0, 0, 0, 0, 0, 3, 36
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/lib/api.js", "JavaScript", 0, 9, 0, 0, 0, 0, 0, 0, 2, 11
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/lib/socket.js", "JavaScript", 0, 62, 0, 0, 0, 0, 0, 0, 24, 86
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/lib/storage.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/Users/loucadaviot/Desktop/studentswap/Client/vite.config.js", "JavaScript", 0, 6, 0, 0, 0, 0, 0, 1, 1, 8
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/001-create-regions.cjs", "JavaScript", 0, 30, 0, 0, 0, 0, 0, 0, 5, 35
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/002-create-roles.cjs", "JavaScript", 0, 31, 0, 0, 0, 0, 0, 0, 5, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/003-create-villes.cjs", "JavaScript", 0, 40, 0, 0, 0, 0, 0, 0, 8, 48
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/004-create-users.cjs", "JavaScript", 0, 118, 0, 0, 0, 0, 0, 3, 27, 148
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/006-create-usersPhotos.cjs", "JavaScript", 0, 40, 0, 0, 0, 0, 0, 0, 8, 48
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/007-create-categories.cjs", "JavaScript", 0, 31, 0, 0, 0, 0, 0, 0, 5, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/008-create-subCategories.cjs", "JavaScript", 0, 40, 0, 0, 0, 0, 0, 0, 8, 48
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/009-create-etatArticle.cjs", "JavaScript", 0, 31, 0, 0, 0, 0, 0, 0, 5, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/010-create-typeAnnonce.cjs", "JavaScript", 0, 36, 0, 0, 0, 0, 0, 0, 5, 41
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/011-create-articles.cjs", "JavaScript", 0, 78, 0, 0, 0, 0, 0, 0, 10, 88
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/012-create-souhaits-echange.cjs", "JavaScript", 0, 50, 0, 0, 0, 0, 0, 0, 9, 59
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/013-create-tags.cjs", "JavaScript", 0, 41, 0, 0, 0, 0, 0, 0, 6, 47
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/014-create-favorites.cjs", "JavaScript", 0, 51, 0, 0, 0, 0, 0, 0, 11, 62
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/015-create-conversations.cjs", "JavaScript", 0, 26, 0, 0, 0, 0, 0, 0, 4, 30
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/016-create-conversationsParticipants.cjs", "JavaScript", 0, 51, 0, 0, 0, 0, 0, 0, 7, 58
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/017-create-notifications.cjs", "JavaScript", 0, 49, 0, 0, 0, 0, 0, 0, 8, 57
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/018-create-notation.cjs", "JavaScript", 0, 48, 0, 0, 0, 0, 0, 0, 7, 55
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/019-create-reports.cjs", "JavaScript", 0, 66, 0, 0, 0, 0, 0, 1, 10, 77
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/020-create-photosArticle.cjs", "JavaScript", 0, 45, 0, 0, 0, 0, 0, 0, 7, 52
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/021-create-propositions-troc.cjs", "JavaScript", 0, 70, 0, 0, 0, 0, 0, 0, 10, 80
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/022-create-messages.cjs", "JavaScript", 0, 73, 0, 0, 0, 0, 0, 0, 13, 86
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/023-create-articleVu.cjs", "JavaScript", 0, 51, 0, 0, 0, 0, 0, 0, 7, 58
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/024-create-propositions-to-messages.cjs", "JavaScript", 0, 62, 0, 0, 0, 0, 0, 0, 10, 72
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/025-add-reported-user-to-reports.cjs", "JavaScript", 0, 24, 0, 0, 0, 0, 0, 0, 5, 29
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/026-add-rating-context.cjs", "JavaScript", 0, 41, 0, 0, 0, 0, 0, 0, 5, 46
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/027-create-abonnements.cjs", "JavaScript", 0, 53, 0, 0, 0, 0, 0, 0, 7, 60
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/028-add-article-to-notifications.cjs", "JavaScript", 0, 18, 0, 0, 0, 0, 0, 0, 3, 21
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/029-fix-seeded-notation-owner.cjs", "JavaScript", 0, 27, 0, 0, 0, 0, 0, 0, 3, 30
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/030-add-legal-consents-to-users.cjs", "JavaScript", 0, 75, 0, 0, 0, 0, 0, 0, 10, 85
+"/Users/loucadaviot/Desktop/studentswap/backend/database/migrations/031-create-analytics-events.cjs", "JavaScript", 0, 75, 0, 0, 0, 0, 0, 0, 13, 88
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/000-TypeAnnonce.cjs", "JavaScript", 0, 35, 0, 0, 0, 0, 0, 0, 7, 42
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/001-regions.cjs", "JavaScript", 0, 29, 0, 0, 0, 0, 0, 0, 3, 32
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/002-villes.cjs", "JavaScript", 0, 39, 0, 0, 0, 0, 0, 0, 3, 42
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/003-categories.cjs", "JavaScript", 0, 114, 0, 0, 0, 0, 0, 0, 5, 119
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/004-roles.cjs", "JavaScript", 0, 23, 0, 0, 0, 0, 0, 0, 3, 26
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/005-users.cjs", "JavaScript", 0, 104, 0, 0, 0, 0, 0, 0, 53, 157
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/006-articles.cjs", "JavaScript", 0, 285, 0, 0, 0, 0, 0, 0, 31, 316
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/007-relations.cjs", "JavaScript", 0, 92, 0, 0, 0, 0, 0, 6, 9, 107
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/008-signalements.cjs", "JavaScript", 0, 20, 0, 0, 0, 0, 0, 0, 3, 23
+"/Users/loucadaviot/Desktop/studentswap/backend/database/seeders/009-notations-demo.cjs", "JavaScript", 0, 138, 0, 0, 0, 0, 0, 0, 6, 144
+"/Users/loucadaviot/Desktop/studentswap/backend/package-lock.json", "JSON", 0, 0, 6257, 0, 0, 0, 0, 0, 1, 6258
+"/Users/loucadaviot/Desktop/studentswap/backend/package.json", "JSON", 0, 0, 49, 0, 0, 0, 0, 0, 1, 50
+"/Users/loucadaviot/Desktop/studentswap/backend/src/app.js", "JavaScript", 0, 93, 0, 0, 0, 0, 0, 48, 36, 177
+"/Users/loucadaviot/Desktop/studentswap/backend/src/chats/conversation.socket.js", "JavaScript", 0, 274, 0, 0, 0, 0, 0, 26, 90, 390
+"/Users/loucadaviot/Desktop/studentswap/backend/src/chats/messages/messages.controller.js", "JavaScript", 0, 18, 0, 0, 0, 0, 0, 0, 4, 22
+"/Users/loucadaviot/Desktop/studentswap/backend/src/chats/messages/messages.routes.js", "JavaScript", 0, 102, 0, 0, 0, 0, 0, 0, 22, 124
+"/Users/loucadaviot/Desktop/studentswap/backend/src/chats/messages/messages.service.js", "JavaScript", 0, 22, 0, 0, 0, 0, 0, 0, 9, 31
+"/Users/loucadaviot/Desktop/studentswap/backend/src/chats/socket.auth.js", "JavaScript", 0, 76, 0, 0, 0, 0, 0, 0, 20, 96
+"/Users/loucadaviot/Desktop/studentswap/backend/src/chats/socket.js", "JavaScript", 0, 26, 0, 0, 0, 0, 0, 12, 12, 50
+"/Users/loucadaviot/Desktop/studentswap/backend/src/config/config.cjs", "JavaScript", 0, 28, 0, 0, 0, 0, 0, 0, 4, 32
+"/Users/loucadaviot/Desktop/studentswap/backend/src/config/cors.js", "JavaScript", 0, 36, 0, 0, 0, 0, 0, 2, 9, 47
+"/Users/loucadaviot/Desktop/studentswap/backend/src/config/database.js", "JavaScript", 0, 29, 0, 0, 0, 0, 0, 1, 5, 35
+"/Users/loucadaviot/Desktop/studentswap/backend/src/middlewares/admin.middlewares.js", "JavaScript", 0, 28, 0, 0, 0, 0, 0, 0, 6, 34
+"/Users/loucadaviot/Desktop/studentswap/backend/src/middlewares/auth.middlewares.js", "JavaScript", 0, 113, 0, 0, 0, 0, 0, 22, 24, 159
+"/Users/loucadaviot/Desktop/studentswap/backend/src/middlewares/error.middlewares.js", "JavaScript", 0, 12, 0, 0, 0, 0, 0, 0, 3, 15
+"/Users/loucadaviot/Desktop/studentswap/backend/src/middlewares/notFound.middlewares.js", "JavaScript", 0, 7, 0, 0, 0, 0, 0, 0, 1, 8
+"/Users/loucadaviot/Desktop/studentswap/backend/src/middlewares/upload.middleware.js", "JavaScript", 0, 82, 0, 0, 0, 0, 0, 0, 21, 103
+"/Users/loucadaviot/Desktop/studentswap/backend/src/middlewares/validation.middlewares.js", "JavaScript", 0, 30, 0, 0, 0, 0, 0, 0, 5, 35
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Abonnement.js", "JavaScript", 0, 31, 0, 0, 0, 0, 0, 0, 6, 37
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Article.js", "JavaScript", 0, 56, 0, 0, 0, 0, 0, 0, 11, 67
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/ArticlePhoto.js", "JavaScript", 0, 41, 0, 0, 0, 0, 0, 0, 6, 47
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/ArticlesVus.js", "JavaScript", 0, 38, 0, 0, 0, 0, 0, 0, 6, 44
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Category.js", "JavaScript", 0, 44, 0, 0, 0, 0, 0, 0, 6, 50
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Conversation.js", "JavaScript", 0, 28, 0, 0, 0, 0, 0, 0, 3, 31
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/ConversationParticipant.js", "JavaScript", 0, 36, 0, 0, 0, 0, 0, 0, 5, 41
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/EtatArticle.js", "JavaScript", 0, 33, 0, 0, 0, 0, 0, 0, 4, 37
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Favorite.js", "JavaScript", 0, 36, 0, 0, 0, 0, 0, 0, 5, 41
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Messages.js", "JavaScript", 0, 53, 0, 0, 0, 0, 0, 0, 7, 60
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Notation.js", "JavaScript", 0, 52, 0, 0, 0, 0, 0, 0, 9, 61
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Notification.js", "JavaScript", 0, 49, 0, 0, 0, 0, 0, 0, 9, 58
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/PropositionTroc.js", "JavaScript", 0, 54, 0, 0, 0, 0, 0, 0, 10, 64
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Region.js", "JavaScript", 0, 32, 0, 0, 0, 0, 0, 0, 4, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Report.js", "JavaScript", 0, 57, 0, 0, 0, 0, 0, 0, 9, 66
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Role.js", "JavaScript", 0, 33, 0, 0, 0, 0, 0, 0, 3, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/SouhaitEchange.js", "JavaScript", 0, 34, 0, 0, 0, 0, 0, 0, 5, 39
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/SubCategory.js", "JavaScript", 0, 50, 0, 0, 0, 0, 0, 0, 7, 57
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Tag.js", "JavaScript", 0, 50, 0, 0, 0, 0, 0, 0, 7, 57
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/TypeAnnonce.js", "JavaScript", 0, 31, 0, 0, 0, 0, 0, 0, 3, 34
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/User.js", "JavaScript", 0, 184, 0, 0, 0, 0, 0, 11, 36, 231
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/UserPhoto.js", "JavaScript", 0, 36, 0, 0, 0, 0, 0, 0, 5, 41
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/Ville.js", "JavaScript", 0, 36, 0, 0, 0, 0, 0, 0, 5, 41
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/analytics.model.js", "JavaScript", 0, 54, 0, 0, 0, 0, 0, 0, 8, 62
+"/Users/loucadaviot/Desktop/studentswap/backend/src/models/index.js", "JavaScript", 0, 316, 0, 0, 0, 0, 0, 73, 91, 480
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/abonnements/abonnements.controller.js", "JavaScript", 0, 47, 0, 0, 0, 0, 0, 0, 7, 54
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/abonnements/abonnements.routes.js", "JavaScript", 0, 29, 0, 0, 0, 0, 0, 0, 7, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/abonnements/abonnements.schema.js", "JavaScript", 0, 4, 0, 0, 0, 0, 0, 0, 2, 6
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/abonnements/abonnements.service.js", "JavaScript", 0, 113, 0, 0, 0, 0, 0, 23, 29, 165
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/auth/auth.controller.js", "JavaScript", 0, 136, 0, 0, 0, 0, 0, 0, 24, 160
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/auth/auth.routes.js", "JavaScript", 0, 63, 0, 0, 0, 0, 0, 0, 24, 87
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/auth/auth.schemas.js", "JavaScript", 0, 74, 0, 0, 0, 0, 0, 0, 21, 95
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/auth/auth.service.js", "JavaScript", 0, 364, 0, 0, 0, 0, 0, 14, 131, 509
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/favoris/fav.controller.js", "JavaScript", 0, 77, 0, 0, 0, 0, 0, 13, 17, 107
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/favoris/fav.routes.js", "JavaScript", 0, 14, 0, 0, 0, 0, 0, 4, 9, 27
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/favoris/fav.service.js", "JavaScript", 0, 124, 0, 0, 0, 0, 0, 27, 29, 180
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notations/notations.controller.js", "JavaScript", 0, 83, 0, 0, 0, 0, 0, 0, 13, 96
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notations/notations.routes.js", "JavaScript", 0, 33, 0, 0, 0, 0, 0, 0, 11, 44
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notations/notations.schema.js", "JavaScript", 0, 12, 0, 0, 0, 0, 0, 0, 3, 15
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notations/notations.service.js", "JavaScript", 0, 240, 0, 0, 0, 0, 0, 35, 58, 333
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notifications/notifications.controller.js", "JavaScript", 0, 112, 0, 0, 0, 0, 0, 15, 15, 142
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notifications/notifications.routes.js", "JavaScript", 0, 41, 0, 0, 0, 0, 0, 28, 10, 79
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notifications/notifications.schema.js", "JavaScript", 0, 4, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notifications/notifications.service.js", "JavaScript", 0, 173, 0, 0, 0, 0, 0, 28, 36, 237
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/reports/reports.controller.js", "JavaScript", 0, 131, 0, 0, 0, 0, 0, 0, 14, 145
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/reports/reports.routes.js", "JavaScript", 0, 39, 0, 0, 0, 0, 0, 16, 11, 66
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/reports/reports.schema.js", "JavaScript", 0, 17, 0, 0, 0, 0, 0, 0, 4, 21
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/reports/reports.service.js", "JavaScript", 0, 240, 0, 0, 0, 0, 0, 0, 55, 295
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/userPhotos/userPhotos.controller.js", "JavaScript", 0, 101, 0, 0, 0, 0, 0, 4, 18, 123
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/userPhotos/userPhotos.routes.js", "JavaScript", 0, 20, 0, 0, 0, 0, 0, 4, 8, 32
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/userPhotos/userPhotos.schema.js", "JavaScript", 0, 4, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/userPhotos/userPhotos.service.js", "JavaScript", 0, 112, 0, 0, 0, 0, 0, 4, 20, 136
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/users/user.controller.js", "JavaScript", 0, 146, 0, 0, 0, 0, 0, 0, 29, 175
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/users/user.schema.js", "JavaScript", 0, 43, 0, 0, 0, 0, 0, 1, 5, 49
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/users/user.service.js", "JavaScript", 0, 449, 0, 0, 0, 0, 0, 0, 36, 485
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/users/users.routes.js", "JavaScript", 0, 53, 0, 0, 0, 0, 0, 6, 12, 71
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.controller.js", "JavaScript", 0, 73, 0, 0, 0, 0, 0, 0, 18, 91
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.routes.js", "JavaScript", 0, 13, 0, 0, 0, 0, 0, 0, 4, 17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/articles/adminArticle.service.js", "JavaScript", 0, 160, 0, 0, 0, 0, 0, 0, 25, 185
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.controller.js", "JavaScript", 0, 175, 0, 0, 0, 0, 0, 0, 26, 201
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.routes.js", "JavaScript", 0, 15, 0, 0, 0, 0, 0, 0, 4, 19
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/categories/adminCategory.service.js", "JavaScript", 0, 142, 0, 0, 0, 0, 0, 0, 43, 185
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/dashboard/adminDashboard.controller.js", "JavaScript", 0, 17, 0, 0, 0, 0, 0, 0, 4, 21
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/dashboard/adminDashboard.routes.js", "JavaScript", 0, 7, 0, 0, 0, 0, 0, 0, 4, 11
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/dashboard/adminDashboard.service.js", "JavaScript", 0, 180, 0, 0, 0, 0, 0, 0, 27, 207
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/moderation/adminModeration.controller.js", "JavaScript", 0, 226, 0, 0, 0, 0, 0, 9, 34, 269
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/moderation/adminModeration.routes.js", "JavaScript", 0, 35, 0, 0, 0, 0, 0, 23, 9, 67
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/moderation/adminModeration.service.js", "JavaScript", 0, 287, 0, 0, 0, 0, 0, 32, 48, 367
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.controller.js", "JavaScript", 0, 73, 0, 0, 0, 0, 0, 0, 19, 92
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.routes.js", "JavaScript", 0, 13, 0, 0, 0, 0, 0, 0, 4, 17
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/reports/adminReport.service.js", "JavaScript", 0, 83, 0, 0, 0, 0, 0, 10, 34, 127
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/roles/roles.controller.js", "JavaScript", 0, 107, 0, 0, 0, 0, 0, 5, 20, 132
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/roles/roles.routes.js", "JavaScript", 0, 17, 0, 0, 0, 0, 0, 12, 11, 40
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/roles/roles.schema.js", "JavaScript", 0, 14, 0, 0, 0, 0, 0, 0, 2, 16
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/roles/roles.service.js", "JavaScript", 0, 106, 0, 0, 0, 0, 0, 5, 20, 131
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/subcategories/adminSubCategory.controller.js", "JavaScript", 0, 181, 0, 0, 0, 0, 0, 0, 26, 207
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/subcategories/adminSubCategory.routes.js", "JavaScript", 0, 15, 0, 0, 0, 0, 0, 0, 4, 19
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/subcategories/adminSubCategory.service.js", "JavaScript", 0, 350, 0, 0, 0, 0, 0, 4, 88, 442
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/tags/adminTag.controller.js", "JavaScript", 0, 172, 0, 0, 0, 0, 0, 0, 26, 198
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/tags/adminTag.routes.js", "JavaScript", 0, 15, 0, 0, 0, 0, 0, 0, 4, 19
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/tags/adminTag.service.js", "JavaScript", 0, 312, 0, 0, 0, 0, 0, 21, 83, 416
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.controller.js", "JavaScript", 0, 94, 0, 0, 0, 0, 0, 12, 12, 118
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.routes.js", "JavaScript", 0, 22, 0, 0, 0, 0, 0, 20, 7, 49
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.schema.js", "JavaScript", 0, 47, 0, 0, 0, 0, 0, 0, 7, 54
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/admin/users/adminUser.service.js", "JavaScript", 0, 313, 0, 0, 0, 0, 0, 32, 47, 392
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/analytics/analytics.controller.js", "JavaScript", 0, 164, 0, 0, 0, 0, 0, 0, 16, 180
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/analytics/analytics.events.js", "JavaScript", 0, 21, 0, 0, 0, 0, 0, 0, 6, 27
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/analytics/analytics.repository.js", "JavaScript", 0, 9, 0, 0, 0, 0, 0, 0, 2, 11
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/analytics/analytics.routes.js", "JavaScript", 0, 40, 0, 0, 0, 0, 0, 0, 10, 50
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/analytics/analytics.service.js", "JavaScript", 0, 600, 0, 0, 0, 0, 0, 0, 112, 712
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/ArticlesVus/articlesVus.controller.js", "JavaScript", 0, 94, 0, 0, 0, 0, 0, 0, 17, 111
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/ArticlesVus/articlesVus.routes.js", "JavaScript", 0, 17, 0, 0, 0, 0, 0, 0, 11, 28
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/ArticlesVus/articlesVus.schema.js", "JavaScript", 0, 6, 0, 0, 0, 0, 0, 0, 1, 7
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/ArticlesVus/articlesVus.service.js", "JavaScript", 0, 95, 0, 0, 0, 0, 0, 3, 16, 114
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/SouhaitEchange/SouhaitEchange.controller.js", "JavaScript", 0, 77, 0, 0, 0, 0, 0, 20, 21, 118
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/SouhaitEchange/SouhaitEchange.routes.js", "JavaScript", 0, 19, 0, 0, 0, 0, 0, 0, 12, 31
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/SouhaitEchange/SouhaitEchange.service.js", "JavaScript", 0, 228, 0, 0, 0, 0, 0, 25, 92, 345
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/TypeArticle/typeArticle.controller.js", "JavaScript", 0, 65, 0, 0, 0, 0, 0, 0, 15, 80
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/TypeArticle/typeArticle.routes.js", "JavaScript", 0, 17, 0, 0, 0, 0, 0, 0, 9, 26
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/TypeArticle/typeArticle.schema.js", "JavaScript", 0, 48, 0, 0, 0, 0, 0, 0, 7, 55
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/TypeArticle/typeArticle.service.js", "JavaScript", 0, 41, 0, 0, 0, 0, 0, 0, 12, 53
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/article/article.controller.js", "JavaScript", 0, 133, 0, 0, 0, 0, 0, 0, 29, 162
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/article/article.routes.js", "JavaScript", 0, 51, 0, 0, 0, 0, 0, 0, 12, 63
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/article/article.schema.js", "JavaScript", 0, 152, 0, 0, 0, 0, 0, 2, 20, 174
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/article/article.service.js", "JavaScript", 0, 843, 0, 0, 0, 0, 0, 55, 196, 1094
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/articlePhoto/articlePhoto.controller.js", "JavaScript", 0, 111, 0, 0, 0, 0, 0, 4, 17, 132
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/articlePhoto/articlePhoto.routes.js", "JavaScript", 0, 20, 0, 0, 0, 0, 0, 4, 9, 33
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/articlePhoto/articlePhoto.schema.js", "JavaScript", 0, 10, 0, 0, 0, 0, 0, 0, 1, 11
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/articlePhoto/articlePhoto.service.js", "JavaScript", 0, 154, 0, 0, 0, 0, 0, 11, 63, 228
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/categories/categories.controller.js", "JavaScript", 0, 107, 0, 0, 0, 0, 0, 5, 20, 132
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/categories/categories.routes.js", "JavaScript", 0, 34, 0, 0, 0, 0, 0, 5, 10, 49
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/categories/categories.schema.js", "JavaScript", 0, 15, 0, 0, 0, 0, 0, 2, 2, 19
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/categories/categories.service.js", "JavaScript", 0, 88, 0, 0, 0, 0, 0, 5, 21, 114
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/etatArticle/etatArticle.controller.js", "JavaScript", 0, 109, 0, 0, 0, 0, 0, 5, 20, 134
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/etatArticle/etatArticle.routes.js", "JavaScript", 0, 34, 0, 0, 0, 0, 0, 0, 2, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/etatArticle/etatArticle.schema.js", "JavaScript", 0, 34, 0, 0, 0, 0, 0, 2, 3, 39
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/etatArticle/etatArticle.service.js", "JavaScript", 0, 88, 0, 0, 0, 0, 0, 5, 21, 114
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/propositionTroc/propositionTroc.controller.js", "JavaScript", 0, 102, 0, 0, 0, 0, 0, 16, 36, 154
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/propositionTroc/propositionTroc.routes.js", "JavaScript", 0, 31, 0, 0, 0, 0, 0, 5, 10, 46
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/propositionTroc/propositionTroc.schema.js", "JavaScript", 0, 37, 0, 0, 0, 0, 0, 2, 7, 46
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/propositionTroc/propositionTroc.service.js", "JavaScript", 0, 523, 0, 0, 0, 0, 0, 61, 104, 688
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/subCategories/subCategories.controller.js", "JavaScript", 0, 107, 0, 0, 0, 0, 0, 5, 20, 132
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/subCategories/subCategories.routes.js", "JavaScript", 0, 34, 0, 0, 0, 0, 0, 5, 9, 48
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/subCategories/subCategories.schema.js", "JavaScript", 0, 23, 0, 0, 0, 0, 0, 2, 4, 29
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/subCategories/subCategories.service.js", "JavaScript", 0, 135, 0, 0, 0, 0, 0, 5, 28, 168
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/tags/tags.controller.js", "JavaScript", 0, 132, 0, 0, 0, 0, 0, 6, 24, 162
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/tags/tags.routes.js", "JavaScript", 0, 38, 0, 0, 0, 0, 0, 6, 12, 56
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/tags/tags.schema.js", "JavaScript", 0, 16, 0, 0, 0, 0, 0, 0, 2, 18
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/tags/tags.service.js", "JavaScript", 0, 146, 0, 0, 0, 0, 0, 6, 26, 178
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/conversations/conversations.controller.js", "JavaScript", 0, 62, 0, 0, 0, 0, 0, 0, 11, 73
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/conversations/conversations.routes.js", "JavaScript", 0, 29, 0, 0, 0, 0, 0, 12, 10, 51
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/conversations/conversations.schema.js", "JavaScript", 0, 17, 0, 0, 0, 0, 0, 0, 3, 20
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/conversations/conversations.service.js", "JavaScript", 0, 308, 0, 0, 0, 0, 0, 0, 100, 408
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/regions/regions.controller.js", "JavaScript", 0, 107, 0, 0, 0, 0, 0, 5, 20, 132
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/regions/regions.routes.js", "JavaScript", 0, 31, 0, 0, 0, 0, 0, 5, 10, 46
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/regions/regions.schema.js", "JavaScript", 0, 14, 0, 0, 0, 0, 0, 0, 2, 16
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/regions/regions.service.js", "JavaScript", 0, 121, 0, 0, 0, 0, 0, 5, 20, 146
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/villes/villes.controller.js", "JavaScript", 0, 132, 0, 0, 0, 0, 0, 6, 24, 162
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/villes/villes.routes.js", "JavaScript", 0, 33, 0, 0, 0, 0, 0, 6, 13, 52
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/villes/villes.schema.js", "JavaScript", 0, 16, 0, 0, 0, 0, 0, 0, 2, 18
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/country/villes/villes.service.js", "JavaScript", 0, 159, 0, 0, 0, 0, 0, 6, 28, 193
+"/Users/loucadaviot/Desktop/studentswap/backend/src/routes/admin.routes.js", "JavaScript", 0, 27, 0, 0, 0, 0, 0, 0, 6, 33
+"/Users/loucadaviot/Desktop/studentswap/backend/src/routes/index.routes.js", "JavaScript", 0, 13, 0, 0, 0, 0, 0, 0, 6, 19
+"/Users/loucadaviot/Desktop/studentswap/backend/src/routes/user.routes.js", "JavaScript", 0, 45, 0, 0, 0, 0, 0, 40, 17, 102
+"/Users/loucadaviot/Desktop/studentswap/backend/src/server.js", "JavaScript", 0, 123, 0, 0, 0, 0, 0, 40, 48, 211
+"/Users/loucadaviot/Desktop/studentswap/backend/src/utils/pagination.utils.js", "JavaScript", 0, 29, 0, 0, 0, 0, 0, 0, 4, 33
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/articlePhoto.test.js", "JavaScript", 0, 12, 0, 0, 0, 0, 0, 0, 3, 15
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/articles.test.js", "JavaScript", 0, 107, 0, 0, 0, 0, 0, 0, 28, 135
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/auth.test.js", "JavaScript", 0, 82, 0, 0, 0, 0, 0, 0, 16, 98
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/categories.test.js", "JavaScript", 0, 39, 0, 0, 0, 0, 0, 0, 11, 50
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/conversation.test.js", "JavaScript", 0, 56, 0, 0, 0, 0, 0, 0, 18, 74
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/etatArticle.test.js", "JavaScript", 0, 38, 0, 0, 0, 0, 0, 0, 11, 49
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/favories.test.js", "JavaScript", 0, 35, 0, 0, 0, 0, 0, 0, 13, 48
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/notations.test.js", "JavaScript", 0, 11, 0, 0, 0, 0, 0, 0, 2, 13
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/notifications.test.js", "JavaScript", 0, 27, 0, 0, 0, 0, 0, 0, 7, 34
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/propositionTroc.test.js", "JavaScript", 0, 41, 0, 0, 0, 0, 0, 0, 12, 53
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/regions.test.js", "JavaScript", 0, 30, 0, 0, 0, 0, 0, 0, 9, 39
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/reports.test.js", "JavaScript", 0, 40, 0, 0, 0, 0, 0, 0, 12, 52
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/roles.test.js", "JavaScript", 0, 27, 0, 0, 0, 0, 0, 0, 7, 34
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/subcategories.test.js", "JavaScript", 0, 36, 0, 0, 0, 0, 0, 0, 11, 47
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/tags.test.js", "JavaScript", 0, 38, 0, 0, 0, 0, 0, 0, 11, 49
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/userPhotos.test.js", "JavaScript", 0, 29, 0, 0, 0, 0, 0, 0, 7, 36
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/users.test.js", "JavaScript", 0, 82, 0, 0, 0, 0, 0, 0, 23, 105
+"/Users/loucadaviot/Desktop/studentswap/backend/tests/villes.test.js", "JavaScript", 0, 30, 0, 0, 0, 0, 0, 0, 9, 39
+"Total", "-", 17298, 19366, 9798, 0, 13, 102, 170, 1400, 7035, 55182

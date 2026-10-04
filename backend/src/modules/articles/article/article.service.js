@@ -13,6 +13,7 @@ import Region from "../../../models/Region.js";
 import SubCategory from "../../../models/SubCategory.js";
 import Category from "../../../models/Category.js";
 import EtatArticle from "../../../models/EtatArticle.js";
+
 import {
   TypeAnnonce,
   SouhaitEchange,
@@ -20,6 +21,7 @@ import {
   Notification,
   Abonnement,
 } from "../../../models/index.js";
+
 import Tag from "../../../models/Tag.js";
 import ArticlesVus from "../../../models/ArticlesVus.js";
 
@@ -27,6 +29,9 @@ import {
   getPagination,
   getPaginationResult,
 } from "../../../utils/pagination.utils.js";
+
+import { trackEvent } from "../../analytics/analytics.service.js";
+import { ANALYTICS_EVENTS } from "../../analytics/analytics.events.js";
 
 /*
  * Include commun pour récupérer les photos d'un article.
@@ -39,8 +44,7 @@ const articlePhotosInclude = {
 };
 
 /*
- * Include commun pour récupérer les souhaits d'échange
- * directement liés à l'article.
+ * Include commun pour récupérer les souhaits d'échange.
  */
 const souhaitsEchangeInclude = {
   model: SouhaitEchange,
@@ -207,20 +211,18 @@ export const getArticlesService = async (query = {}, userId = null) => {
 
     const result = await Article.findAndCountAll({
       where,
-
       limit: limitNumber,
       offset,
-
       distinct: true,
-
       order: [["created_at", "DESC"]],
 
       include: [
         {
           model: User,
           as: "user",
-
           attributes: ["Id_users", "pseudo", "prenom", "nom"],
+
+          where: Object.keys(userWhere).length > 0 ? userWhere : undefined,
 
           include: [
             {
@@ -229,19 +231,11 @@ export const getArticlesService = async (query = {}, userId = null) => {
               attributes: ["Id_usersPhotos", "photo"],
               required: false,
             },
-          ],
-
-          where: Object.keys(userWhere).length > 0 ? userWhere : undefined,
-
-          include: [
             {
               model: Ville,
               as: "ville",
-
               attributes: ["Id_villes", "nom"],
-
               required: Boolean(region),
-
               include: [regionInclude],
             },
           ],
@@ -250,9 +244,7 @@ export const getArticlesService = async (query = {}, userId = null) => {
         {
           model: SubCategory,
           as: "subCategory",
-
           attributes: ["Id_subCategories", "nom"],
-
           required: Boolean(Id_categories || Id_subCategories),
 
           ...(Id_subCategories
@@ -267,9 +259,7 @@ export const getArticlesService = async (query = {}, userId = null) => {
             {
               model: Category,
               as: "category",
-
               attributes: ["Id_categories", "nom"],
-
               required: Boolean(Id_categories),
 
               ...(Id_categories
@@ -286,19 +276,16 @@ export const getArticlesService = async (query = {}, userId = null) => {
         {
           model: EtatArticle,
           as: "etat",
-
           attributes: ["Id_etatArticle", "nom"],
         },
 
         {
           model: TypeAnnonce,
           as: "typeAnnonce",
-
           attributes: ["Id_typeAnnonce", "nom", "actif"],
         },
 
         souhaitsEchangeInclude,
-
         articlePhotosInclude,
       ],
     });
@@ -318,15 +305,18 @@ export const getArticlesService = async (query = {}, userId = null) => {
 
 /*
  * Récupérer un article par son ID.
+ *
+ * userId est optionnel afin de pouvoir
+ * enregistrer ARTICLE_VIEWED lorsque
+ * l'utilisateur est connecté.
  */
-export const getArticleByIdService = async (id) => {
+export const getArticleByIdService = async (id, userId = null) => {
   try {
     const article = await Article.findByPk(id, {
       include: [
         {
           model: User,
           as: "user",
-
           attributes: ["Id_users", "pseudo", "prenom", "nom"],
 
           include: [
@@ -347,6 +337,7 @@ export const getArticleByIdService = async (id) => {
                 "created_at",
               ],
               required: false,
+
               include: [
                 {
                   model: User,
@@ -359,14 +350,12 @@ export const getArticleByIdService = async (id) => {
             {
               model: Ville,
               as: "ville",
-
               attributes: ["Id_villes", "nom"],
 
               include: [
                 {
                   model: Region,
                   as: "region",
-
                   attributes: ["Id_regions", "nom"],
                 },
               ],
@@ -377,14 +366,12 @@ export const getArticleByIdService = async (id) => {
         {
           model: SubCategory,
           as: "subCategory",
-
           attributes: ["Id_subCategories", "nom"],
 
           include: [
             {
               model: Category,
               as: "category",
-
               attributes: ["Id_categories", "nom"],
             },
           ],
@@ -393,19 +380,16 @@ export const getArticleByIdService = async (id) => {
         {
           model: EtatArticle,
           as: "etat",
-
           attributes: ["Id_etatArticle", "nom"],
         },
 
         {
           model: TypeAnnonce,
           as: "typeAnnonce",
-
           attributes: ["Id_typeAnnonce", "nom", "actif"],
         },
 
         souhaitsEchangeInclude,
-
         articlePhotosInclude,
       ],
     });
@@ -416,6 +400,30 @@ export const getArticleByIdService = async (id) => {
       error.statusCode = 404;
 
       throw error;
+    }
+
+    /*
+     * Une consultation est intéressante
+     * uniquement lorsqu'elle vient d'un
+     * utilisateur connecté qui n'est pas
+     * le propriétaire de l'annonce.
+     *
+     * L'échec Analytics ne doit jamais
+     * empêcher l'affichage de l'article.
+     */
+    if (userId && article.Id_users !== userId) {
+      try {
+        await trackEvent({
+          event: ANALYTICS_EVENTS.ARTICLE_VIEWED,
+          userId,
+          articleId: article.Id_articles,
+        });
+      } catch (analyticsError) {
+        console.error(
+          "Erreur analytics consultation article :",
+          analyticsError,
+        );
+      }
     }
 
     return article;
@@ -440,14 +448,12 @@ export const getMyArticlesService = async (id) => {
         {
           model: SubCategory,
           as: "subCategory",
-
           attributes: ["Id_subCategories", "nom"],
 
           include: [
             {
               model: Category,
               as: "category",
-
               attributes: ["Id_categories", "nom"],
             },
           ],
@@ -456,19 +462,16 @@ export const getMyArticlesService = async (id) => {
         {
           model: EtatArticle,
           as: "etat",
-
           attributes: ["Id_etatArticle", "nom"],
         },
 
         {
           model: TypeAnnonce,
           as: "typeAnnonce",
-
           attributes: ["Id_typeAnnonce", "nom", "actif"],
         },
 
         souhaitsEchangeInclude,
-
         articlePhotosInclude,
       ],
 
@@ -611,6 +614,9 @@ export const createArticleService = async ({
       );
     }
 
+    /*
+     * Notification des abonnés.
+     */
     const abonnements = await Abonnement.findAll({
       where: {
         Id_user_suivi: Id_users,
@@ -630,6 +636,29 @@ export const createArticleService = async ({
           updated_at: new Date(),
         })),
       );
+    }
+
+    /*
+     * Analytics :
+     * on enregistre la création
+     * après que l'article existe réellement.
+     *
+     * Une erreur Analytics ne doit pas
+     * faire échouer la création de l'annonce.
+     */
+    try {
+      await trackEvent({
+        event: ANALYTICS_EVENTS.ARTICLE_CREATED,
+        userId: Id_users,
+        articleId: article.Id_articles,
+        metadata: {
+          Id_subCategories: subCategoryId,
+          Id_typeAnnonce,
+          Id_etatArticle,
+        },
+      });
+    } catch (analyticsError) {
+      console.error("Erreur analytics création article :", analyticsError);
     }
 
     return getArticleByIdService(article.Id_articles);
@@ -663,9 +692,6 @@ export const updateArticleService = async (id, userId, data) => {
       throw error;
     }
 
-    /*
-     * Sous-catégorie.
-     */
     let subCategoryId = data.Id_subCategories;
 
     if (subCategoryId !== undefined) {
@@ -682,11 +708,6 @@ export const updateArticleService = async (id, userId, data) => {
       article.Id_subCategories = subCategoryId;
     }
 
-    /*
-     * Si le titre ou la description
-     * change sans sous-catégorie fournie,
-     * on tente une nouvelle détection.
-     */
     if (
       (data.titre !== undefined || data.description !== undefined) &&
       subCategoryId === undefined
@@ -706,9 +727,6 @@ export const updateArticleService = async (id, userId, data) => {
       }
     }
 
-    /*
-     * État.
-     */
     if (data.Id_etatArticle !== undefined) {
       const etatArticle = await EtatArticle.findByPk(data.Id_etatArticle);
 
@@ -723,9 +741,6 @@ export const updateArticleService = async (id, userId, data) => {
       article.Id_etatArticle = data.Id_etatArticle;
     }
 
-    /*
-     * Type d'annonce.
-     */
     if (data.Id_typeAnnonce !== undefined) {
       const typeAnnonce = await TypeAnnonce.findOne({
         where: {
@@ -745,9 +760,6 @@ export const updateArticleService = async (id, userId, data) => {
       article.Id_typeAnnonce = data.Id_typeAnnonce;
     }
 
-    /*
-     * Champs simples.
-     */
     if (data.titre !== undefined) {
       article.titre = data.titre;
     }
@@ -760,9 +772,6 @@ export const updateArticleService = async (id, userId, data) => {
       article.prix = data.prix;
     }
 
-    /*
-     * Gestion des souhaits d'échange.
-     */
     if (data.souhaitsEchange !== undefined) {
       const typeAnnonce = await TypeAnnonce.findByPk(article.Id_typeAnnonce);
 
@@ -783,10 +792,6 @@ export const updateArticleService = async (id, userId, data) => {
           ) === index,
       );
 
-      /*
-       * On valide AVANT de supprimer
-       * les anciens souhaits.
-       */
       if (isExchange && uniqueSouhaits.length === 0) {
         const error = new Error(
           "Un article de type échange doit contenir au moins une possibilité d'échange.",
@@ -797,13 +802,6 @@ export const updateArticleService = async (id, userId, data) => {
         throw error;
       }
 
-      /*
-       * Si ce n'est plus un échange,
-       * les anciens souhaits sont supprimés.
-       *
-       * Si c'est un échange, ils sont
-       * remplacés par les nouveaux.
-       */
       await SouhaitEchange.destroy({
         where: {
           Id_articles: id,
@@ -860,29 +858,62 @@ export const deleteArticleService = async (id, userId) => {
       where: {
         [Op.or]: [
           { Id_articles: id },
-          { Id_article_propose: id },
+          {
+            Id_article_propose: id,
+          },
         ],
       },
       attributes: ["Id_propositions_troc"],
     });
+
     const proposalIds = relatedProposals.map(
       (proposal) => proposal.Id_propositions_troc,
     );
 
     if (proposalIds.length) {
       await Messages.destroy({
-        where: { Id_propositions_troc: proposalIds },
+        where: {
+          Id_propositions_troc: proposalIds,
+        },
       });
+
       await PropositionTroc.destroy({
-        where: { Id_propositions_troc: proposalIds },
+        where: {
+          Id_propositions_troc: proposalIds,
+        },
       });
     }
 
-    await Favorite.destroy({ where: { Id_articles: id } });
-    await ArticlesVus.destroy({ where: { Id_articles: id } });
-    await Report.destroy({ where: { Id_articles: id } });
-    await ArticlePhoto.destroy({ where: { Id_articles: id } });
-    await SouhaitEchange.destroy({ where: { Id_articles: id } });
+    await Favorite.destroy({
+      where: {
+        Id_articles: id,
+      },
+    });
+
+    await ArticlesVus.destroy({
+      where: {
+        Id_articles: id,
+      },
+    });
+
+    await Report.destroy({
+      where: {
+        Id_articles: id,
+      },
+    });
+
+    await ArticlePhoto.destroy({
+      where: {
+        Id_articles: id,
+      },
+    });
+
+    await SouhaitEchange.destroy({
+      where: {
+        Id_articles: id,
+      },
+    });
+
     await article.destroy();
 
     return {
@@ -897,9 +928,6 @@ export const deleteArticleService = async (id, userId) => {
 
 /*
  * Articles du swipe.
- *
- * Les annonces de l'utilisateur
- * connecté sont exclues.
  */
 export const getSwipeArticlesService = async (userId, query = {}) => {
   try {
@@ -907,7 +935,6 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
       where: {
         Id_users: userId,
       },
-
       attributes: ["Id_articles"],
     });
 
@@ -966,14 +993,12 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
 
     const articles = await Article.findAll({
       where,
-
       order: [["created_at", "DESC"]],
 
       include: [
         {
           model: User,
           as: "user",
-
           attributes: ["Id_users", "pseudo", "prenom", "nom"],
 
           where: Id_villes
@@ -986,16 +1011,13 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
             {
               model: Ville,
               as: "ville",
-
               attributes: ["Id_villes", "nom"],
 
               include: [
                 {
                   model: Region,
                   as: "region",
-
                   attributes: ["Id_regions", "nom"],
-
                   required: Boolean(region),
 
                   ...(region
@@ -1016,9 +1038,7 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
         {
           model: SubCategory,
           as: "subCategory",
-
           required: Boolean(Id_categories || Id_subCategories),
-
           attributes: ["Id_subCategories", "nom"],
 
           ...(Id_subCategories
@@ -1033,9 +1053,7 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
             {
               model: Category,
               as: "category",
-
               required: Boolean(Id_categories),
-
               attributes: ["Id_categories", "nom"],
 
               ...(Id_categories
@@ -1052,19 +1070,16 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
         {
           model: EtatArticle,
           as: "etat",
-
           attributes: ["Id_etatArticle", "nom"],
         },
 
         {
           model: TypeAnnonce,
           as: "typeAnnonce",
-
           attributes: ["Id_typeAnnonce", "nom", "actif"],
         },
 
         souhaitsEchangeInclude,
-
         articlePhotosInclude,
       ],
     });

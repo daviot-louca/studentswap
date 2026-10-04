@@ -3,7 +3,7 @@ import {
   ArrowLeftRight,
   MapPin,
 } from "lucide-react";
-
+import { Link } from "react-router-dom";
 import UserRatings from "../../profile/components/UserRatings";
 import { getUserNotations } from "../../profile/api/profile.api";
 
@@ -22,6 +22,7 @@ function ArticleDetailInfo({
   onOpenRatings,
 }) {
   const [fetchedRatings, setFetchedRatings] = useState([]);
+
   const inlineRatings = Array.isArray(ownerRatings)
     ? ownerRatings
     : [];
@@ -30,7 +31,9 @@ function ArticleDetailInfo({
     let cancelled = false;
 
     if (!ownerId || inlineRatings.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFetchedRatings([]);
+
       return () => {
         cancelled = true;
       };
@@ -67,7 +70,7 @@ function ArticleDetailInfo({
     owner?.charAt(0)?.toUpperCase() || "U";
 
   return (
-    <div className="relative z-10 -mt-7 rounded-t-4xl bg-background px-5 pb-6 pt-5 border">
+    <div className="relative z-10 -mt-7 rounded-t-4xl border bg-background px-5 pb-6 pt-5">
       {/* Badges */}
       <div className="flex flex-wrap gap-2">
         {state && (
@@ -106,22 +109,66 @@ function ArticleDetailInfo({
       </h1>
 
       {/* Propriétaire */}
-      <div className="mt-4 flex items-center justify-between rounded-2xl border-2 border-text bg-white p-3 shadow-[3px_4px_0_0_#0E0B1F]">
-        <div className="flex min-w-0 items-center gap-3">
-          {ownerPhoto ? <img src={ownerPhoto} alt={owner} className="h-11 w-11 shrink-0 rounded-full border-2 border-text object-cover" /> : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-text bg-primary text-lg font-black">{ownerInitial}</div>}
+      {ownerId ? (
+        <Link
+          to={`/users/${ownerId}`}
+          className="mt-4 block"
+        >
+          <div className="flex items-center justify-between rounded-2xl border-2 border-text bg-white p-3 shadow-[3px_4px_0_0_#0E0B1F] transition-transform active:translate-y-0.5">
+            <div className="flex min-w-0 items-center gap-3">
+              {ownerPhoto ? (
+                <img
+                  src={ownerPhoto}
+                  alt={owner || "Utilisateur"}
+                  className="h-11 w-11 shrink-0 rounded-full border-2 border-text object-cover"
+                />
+              ) : (
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-text bg-primary text-lg font-black">
+                  {ownerInitial}
+                </div>
+              )}
 
-          <div className="min-w-0">
-            <p className="truncate text-sm font-black text-text">
-              {owner}
-            </p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black text-text">
+                  {owner || "Utilisateur"}
+                </p>
 
-            <p className="text-xs text-muted">
-              Membre StudentSwap
-            </p>
+                <p className="text-xs text-muted">
+                  Membre StudentSwap
+                </p>
+              </div>
+            </div>
+          </div>
+        </Link>
+      ) : (
+        <div className="mt-4 flex items-center justify-between rounded-2xl border-2 border-text bg-white p-3 shadow-[3px_4px_0_0_#0E0B1F]">
+          <div className="flex min-w-0 items-center gap-3">
+            {ownerPhoto ? (
+              <img
+                src={ownerPhoto}
+                alt={owner || "Utilisateur"}
+                className="h-11 w-11 shrink-0 rounded-full border-2 border-text object-cover"
+              />
+            ) : (
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-text bg-primary text-lg font-black">
+                {ownerInitial}
+              </div>
+            )}
+
+            <div className="min-w-0">
+              <p className="truncate text-sm font-black text-text">
+                {owner || "Utilisateur"}
+              </p>
+
+              <p className="text-xs text-muted">
+                Membre StudentSwap
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
+      {/* Avis */}
       <UserRatings
         ratings={ratingsToDisplay}
         title="Avis sur ce membre"

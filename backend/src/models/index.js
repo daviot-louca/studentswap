@@ -14,6 +14,7 @@ import ConversationParticipant from "./ConversationParticipant.js";
 import Notification from "./Notification.js";
 import Notation from "./Notation.js";
 import Abonnement from "./Abonnement.js";
+import UserPushSubscription from "./UserPushSubscription.js";
 import Report from "./Report.js";
 import ArticlePhoto from "./ArticlePhoto.js";
 import PropositionTroc from "./PropositionTroc.js";
@@ -255,6 +256,21 @@ Notification.belongsTo(User, {
 });
 
 /* =========================================================
+   USER <=> PUSH SUBSCRIPTIONS
+========================================================= */
+
+User.hasMany(UserPushSubscription, {
+  foreignKey: "Id_users",
+  as: "pushSubscriptions",
+  onDelete: "CASCADE",
+});
+
+UserPushSubscription.belongsTo(User, {
+  foreignKey: "Id_users",
+  as: "user",
+});
+
+/* =========================================================
    ABONNEMENTS
 ========================================================= */
 
@@ -471,10 +487,11 @@ export {
   Notification,
   Notation,
   Abonnement,
+  UserPushSubscription,
   Report,
   ArticlePhoto,
   PropositionTroc,
   Role,
   TypeAnnonce,
   SouhaitEchange,
-}; 
+};

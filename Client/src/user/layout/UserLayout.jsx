@@ -21,7 +21,9 @@ import ArticleFilters from "../features/articles/components/ArticleFilters";
 
 import client from "../shared/lib/api";
 import { getSocket } from "../shared/lib/socket";
-import { getStoredCurrentUserId } from "../features/conversations/utils/conversations.utils";
+import {
+  getStoredCurrentUserId,
+} from "../features/conversations/utils/conversations.utils";
 
 const navItems = [
   {
@@ -116,8 +118,12 @@ function UserLayout() {
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] =
     useState(false);
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
-  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  const [unreadNotifications, setUnreadNotifications] =
+    useState(0);
+
+  const [unreadMessages, setUnreadMessages] =
+    useState(0);
 
   const handleLogout = () => {
     localStorage.removeItem("studentswap_token");
@@ -261,19 +267,53 @@ function UserLayout() {
     loadFilterData();
   }, []);
 
+  /*
+   * Notifications non lues
+   *
+   * Le backend retourne maintenant directement :
+   *
+   * {
+   *   success: true,
+   *   data: [...],
+   *   unreadCount: 4
+   * }
+   *
+   * On utilise donc unreadCount directement au lieu
+   * de récupérer toutes les notifications puis de les
+   * compter côté frontend.
+   */
   useEffect(() => {
+    let cancelled = false;
+
     const loadUnreadNotifications = async () => {
       try {
-        const response = await client.get("/notifications");
-        const notifications = response.data?.data ?? [];
-        setUnreadNotifications(notifications.filter((notification) => !notification.lu).length);
-      } catch (_error) {
-        console.log(_error)
-        setUnreadNotifications(0);
+        const response = await client.get(
+          "/notifications",
+        );
+
+        const unreadCount =
+          Number(response.data?.unreadCount) || 0;
+
+        if (!cancelled) {
+          setUnreadNotifications(unreadCount);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error(
+            "Erreur récupération notifications :",
+            error,
+          );
+
+          setUnreadNotifications(0);
+        }
       }
     };
 
     loadUnreadNotifications();
+
+    return () => {
+      cancelled = true;
+    };
   }, [location.pathname]);
 
   useEffect(() => {
@@ -281,34 +321,50 @@ function UserLayout() {
 
     const loadUnreadMessages = async () => {
       try {
-        const response = await client.get("/conversations");
-        const conversations = extractArray(response.data, [
-          "conversations",
-        ]);
-        const totalUnread = conversations.reduce(
-          (total, conversation) =>
-            total + (Number(conversation?.unreadCount) || 0),
-          0,
+        const response = await client.get(
+          "/conversations",
         );
+
+        const conversations = extractArray(
+          response.data,
+          [
+            "conversations",
+          ],
+        );
+
+        const totalUnread =
+          conversations.reduce(
+            (total, conversation) =>
+              total +
+              (
+                Number(
+                  conversation?.unreadCount,
+                ) || 0
+              ),
+            0,
+          );
 
         if (!cancelled) {
           setUnreadMessages(totalUnread);
         }
       } catch (_error) {
         if (!cancelled) {
-          console.log(_error)
+          console.log(_error);
           setUnreadMessages(0);
         }
       }
     };
 
-    const refreshDelay = location.pathname.startsWith("/messages/")
-      ? 400
-      : 0;
-    const refreshTimer = window.setTimeout(
-      loadUnreadMessages,
-      refreshDelay,
-    );
+    const refreshDelay =
+      location.pathname.startsWith("/messages/")
+        ? 400
+        : 0;
+
+    const refreshTimer =
+      window.setTimeout(
+        loadUnreadMessages,
+        refreshDelay,
+      );
 
     const socket = getSocket();
 
@@ -320,31 +376,54 @@ function UserLayout() {
     }
 
     const handleNewMessage = (payload) => {
-      const message = payload?.message ?? payload;
-      const senderId = payload?.senderId ?? message?.Id_users;
-      const currentUserId = getStoredCurrentUserId();
+      const message =
+        payload?.message ?? payload;
+
+      const senderId =
+        payload?.senderId ??
+        message?.Id_users;
+
+      const currentUserId =
+        getStoredCurrentUserId();
 
       if (
         senderId &&
         currentUserId &&
-        String(senderId) === String(currentUserId)
+        String(senderId) ===
+        String(currentUserId)
       ) {
         return;
       }
 
-      if (location.pathname.startsWith("/messages/")) {
+      if (
+        location.pathname.startsWith(
+          "/messages/",
+        )
+      ) {
         return;
       }
 
-      setUnreadMessages((current) => current + 1);
+      setUnreadMessages(
+        (current) => current + 1,
+      );
     };
 
-    socket.on("new_message", handleNewMessage);
+    socket.on(
+      "new_message",
+      handleNewMessage,
+    );
 
     return () => {
       cancelled = true;
-      window.clearTimeout(refreshTimer);
-      socket.off("new_message", handleNewMessage);
+
+      window.clearTimeout(
+        refreshTimer,
+      );
+
+      socket.off(
+        "new_message",
+        handleNewMessage,
+      );
     };
   }, [location.pathname]);
 
@@ -368,6 +447,7 @@ function UserLayout() {
       <div className="mx-auto flex h-dvh w-full flex-col overflow-hidden bg-background md:flex-row">
 
         <aside className="hidden h-full shrink-0 border-r border-text/10 bg-white md:flex md:w-23 md:flex-col md:items-center md:px-3 md:py-6 lg:w-64 lg:items-stretch lg:px-5">
+
           <NavLink
             to="/"
             aria-label="Accueil StudentSwap"
@@ -380,12 +460,14 @@ function UserLayout() {
                 className="h-full w-full object-contain"
               />
             </span>
+
             <span className="hidden font-display text-sm font-bold lg:block">
               StudentSwap
             </span>
           </NavLink>
 
           <div className="mt-10 flex flex-1 flex-col gap-2">
+
             {navItems.map((item) => {
               const Icon = item.icon;
 
@@ -395,62 +477,91 @@ function UserLayout() {
                   to={item.to}
                   title={item.label}
                   className={({ isActive }) =>
-                    `group flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold transition lg:justify-start ${
-                      item.isCreate
-                        ? "border-2 border-text bg-rose text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
-                        : isActive
-                          ? "bg-bleu text-white shadow-sm"
-                          : "text-muted hover:bg-background hover:text-text"
+                    `group flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold transition lg:justify-start ${item.isCreate
+                      ? "border-2 border-text bg-rose text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
+                      : isActive
+                        ? "bg-bleu text-white shadow-sm"
+                        : "text-muted hover:bg-background hover:text-text"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      {item.imgActive && item.imgNoActive ? (
+                      {item.imgActive &&
+                        item.imgNoActive ? (
                         <img
-                          src={isActive ? item.imgActive : item.imgNoActive}
+                          src={
+                            isActive
+                              ? item.imgActive
+                              : item.imgNoActive
+                          }
                           alt=""
                           className="h-6 w-6 shrink-0 object-contain"
                         />
                       ) : Icon ? (
                         <span className="relative shrink-0">
-                          <Icon size={22} strokeWidth={2} />
-                          {item.to === "/messages" && unreadMessages > 0 && (
-                            <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-                              {unreadMessages > 99 ? "99+" : unreadMessages}
-                            </span>
-                          )}
+                          <Icon
+                            size={22}
+                            strokeWidth={2}
+                          />
+
+                          {item.to ===
+                            "/messages" &&
+                            unreadMessages > 0 && (
+                              <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                                {unreadMessages >
+                                  99
+                                  ? "99+"
+                                  : unreadMessages}
+                              </span>
+                            )}
                         </span>
                       ) : null}
-                      <span className="hidden truncate lg:block">{item.label}</span>
+
+                      <span className="hidden truncate lg:block">
+                        {item.label}
+                      </span>
                     </>
                   )}
                 </NavLink>
               );
             })}
+
           </div>
 
           <div className="flex flex-col gap-2 border-t border-text/10 pt-4">
+
             <NavLink
               to="/notifications"
               title="Notifications"
               className={({ isActive }) =>
-                `group flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold transition lg:justify-start ${
-                  isActive
-                    ? "bg-background text-text"
-                    : "text-muted hover:bg-background hover:text-text"
+                `group flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold transition lg:justify-start ${isActive
+                  ? "bg-background text-text"
+                  : "text-muted hover:bg-background hover:text-text"
                 }`
               }
             >
               <span className="relative shrink-0">
-                <Bell size={22} strokeWidth={2} />
+
+                <Bell
+                  size={22}
+                  strokeWidth={2}
+                />
+
                 {unreadNotifications > 0 && (
                   <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[9px] font-bold text-text">
-                    {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                    {unreadNotifications >
+                      99
+                      ? "99+"
+                      : unreadNotifications}
                   </span>
                 )}
+
               </span>
-              <span className="hidden lg:block">Notifications</span>
+
+              <span className="hidden lg:block">
+                Notifications
+              </span>
             </NavLink>
 
             <button
@@ -459,166 +570,206 @@ function UserLayout() {
               title="Se déconnecter"
               className="flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold text-muted transition hover:bg-red-50 hover:text-red-500 lg:justify-start"
             >
-              <LogOut size={22} strokeWidth={2} />
-              <span className="hidden lg:block">Se déconnecter</span>
+              <LogOut
+                size={22}
+                strokeWidth={2}
+              />
+
+              <span className="hidden lg:block">
+                Se déconnecter
+              </span>
             </button>
+
           </div>
         </aside>
 
         <div className="flex min-w-0 min-h-0 flex-1 flex-col">
 
-        {/* Header */}
-        {isHome && (
-          <header className="sticky top-0 z-40 shrink-0 bg-background/95 px-4 pt-6 backdrop-blur sm:px-5 lg:px-8">
-            <div className="flex h-5 items-center justify-between gap-3">
+          {isHome && (
+            <header className="sticky top-0 z-40 shrink-0 bg-background/95 px-4 pt-6 backdrop-blur sm:px-5 lg:px-8">
 
-              <NavLink
-                to="/"
-                aria-label="Accueil StudentSwap"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-[1.02] active:scale-95 md:hidden"
-              >
-                <img
-                  src="/images/Mascotte.webp"
-                  alt="mascotte de l'application"
-                  className="h-full w-full object-contain"
-                />
-              </NavLink>
+              <div className="flex h-5 items-center justify-between gap-3">
 
-              <div className="mr-3 flex gap-2 md:ml-auto md:mr-0">
-
-                <div className="relative flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(true)}
-                    aria-label="Ouvrir les filtres"
-                    className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      className="h-5 w-5"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        d="M4 6h16M7 12h10M10 18h4"
-                      />
-                    </svg>
-
-                    <span>Filtres</span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/notifications")}
-                  aria-label="Ouvrir les notifications"
-                  className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
+                <NavLink
+                  to="/"
+                  aria-label="Accueil StudentSwap"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-[1.02] active:scale-95 md:hidden"
                 >
-                  <Bell size={21} strokeWidth={2} />
-
-                  {unreadNotifications > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[9px] font-bold text-text">
-                      {unreadNotifications > 9 ? "9+" : unreadNotifications}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setIsProfileMenuOpen(
-                      (previous) => !previous,
-                    )
-                  }
-                  aria-label="Ouvrir le menu profil"
-                  aria-expanded={isProfileMenuOpen}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
-                >
-                  <UserCircle
-                    size={23}
-                    strokeWidth={2}
+                  <img
+                    src="/images/Mascotte.webp"
+                    alt="mascotte de l'application"
+                    className="h-full w-full object-contain"
                   />
-                </button>
+                </NavLink>
 
-                {isProfileMenuOpen && (
-                  <div className="absolute right-0 top-12 z-50 w-44 overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_8px_30px_rgba(23,25,35,0.15)] ring-1 ring-black/5">
+                <div className="mr-3 flex gap-2 md:ml-auto md:mr-0">
 
-                    <NavLink
-                      to="/profile"
-                      onClick={() =>
-                        setIsProfileMenuOpen(false)
-                      }
-                      className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-text transition hover:bg-background"
-                    >
-                      <User
-                        size={18}
-                        strokeWidth={2}
-                      />
-
-                      <span>Mon profil</span>
-                    </NavLink>
+                  <div className="relative flex shrink-0 items-center gap-2">
 
                     <button
                       type="button"
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-text transition hover:bg-background"
+                      onClick={() =>
+                        setIsOpen(true)
+                      }
+                      aria-label="Ouvrir les filtres"
+                      className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
                     >
-                      <LogOut
-                        size={18}
-                        strokeWidth={2}
-                      />
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        className="h-5 w-5"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          d="M4 6h16M7 12h10M10 18h4"
+                        />
+                      </svg>
 
-                      <span>Se déconnecter</span>
+                      <span>
+                        Filtres
+                      </span>
                     </button>
+
                   </div>
-                )}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        "/notifications",
+                      )
+                    }
+                    aria-label="Ouvrir les notifications"
+                    className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
+                  >
+                    <Bell
+                      size={21}
+                      strokeWidth={2}
+                    />
+
+                    {unreadNotifications > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[9px] font-bold text-text">
+                        {unreadNotifications >
+                          9
+                          ? "9+"
+                          : unreadNotifications}
+                      </span>
+                    )}
+
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setIsProfileMenuOpen(
+                        (previous) =>
+                          !previous,
+                      )
+                    }
+                    aria-label="Ouvrir le menu profil"
+                    aria-expanded={
+                      isProfileMenuOpen
+                    }
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
+                  >
+                    <UserCircle
+                      size={23}
+                      strokeWidth={2}
+                    />
+                  </button>
+
+                  {isProfileMenuOpen && (
+                    <div className="absolute right-0 top-12 z-50 w-44 overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_8px_30px_rgba(23,25,35,0.15)] ring-1 ring-black/5">
+
+                      <NavLink
+                        to="/profile"
+                        onClick={() =>
+                          setIsProfileMenuOpen(
+                            false,
+                          )
+                        }
+                        className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-text transition hover:bg-background"
+                      >
+                        <User
+                          size={18}
+                          strokeWidth={2}
+                        />
+
+                        <span>
+                          Mon profil
+                        </span>
+                      </NavLink>
+
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-text transition hover:bg-background"
+                      >
+                        <LogOut
+                          size={18}
+                          strokeWidth={2}
+                        />
+
+                        <span>
+                          Se déconnecter
+                        </span>
+                      </button>
+
+                    </div>
+                  )}
+
+                </div>
               </div>
-            </div>
-          </header>
-        )}
+            </header>
+          )}
 
-        {/* Filtres */}
-        {isHome && isOpen && (
-          <ArticleFilters
-            isOpen={isOpen}
-            onClose={() => setIsOpen(false)}
-            onApply={handleApply}
-            onReset={handleReset}
-            initialFilters={filters}
-            categories={categories}
-            subCategories={subCategories}
-            etatsArticles={etatsArticles}
-            typesAnnonce={typesAnnonce}
-            regions={regions}
-            villes={villes}
-          />
-        )}
+          {isHome && isOpen && (
+            <ArticleFilters
+              isOpen={isOpen}
+              onClose={() =>
+                setIsOpen(false)
+              }
+              onApply={handleApply}
+              onReset={handleReset}
+              initialFilters={filters}
+              categories={categories}
+              subCategories={subCategories}
+              etatsArticles={etatsArticles}
+              typesAnnonce={typesAnnonce}
+              regions={regions}
+              villes={villes}
+            />
+          )}
 
-        {/* Contenu de la page */}
-        <main
-          className={`min-h-0 flex-1 py-5 sm:px-6 lg:px-8 lg:py-7 ${
-            isHome
+          <main
+            className={`min-h-0 flex-1 py-5 sm:px-6 lg:px-8 lg:py-7 ${isHome
               ? "overflow-hidden px-4"
               : "overflow-y-auto px-3 pb-28 sm:px-5 md:px-7 lg:px-10 lg:pb-10"
-          } ${isDetail ? "px-0" : ""}`}
-        >
-          <div
-            className={
-              isHome || isDetail
-                ? "h-full"
-                : "mx-auto min-h-0 w-full max-w-6xl"
-            }
+              } ${isDetail
+                ? "px-0"
+                : ""
+              }`}
           >
-            <Outlet context={{ filters }} />
-          </div>
-        </main>
+            <div
+              className={
+                isHome || isDetail
+                  ? "h-full"
+                  : "mx-auto min-h-0 w-full max-w-6xl"
+              }
+            >
+              <Outlet
+                context={{ filters }}
+              />
+            </div>
+          </main>
+
         </div>
       </div>
 
-      {/* Navbar */}
       <nav className="fixed inset-x-0 bottom-0 z-50 h-16 border-t border-gray-100 bg-white px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(23,25,35,0.06)] backdrop-blur md:hidden">
+
         <div className="mx-auto flex max-w-2xl items-end justify-around md:max-w-none md:gap-2">
 
           {navItems.map((item) => {
@@ -629,19 +780,18 @@ function UserLayout() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 pt-1 text-[11px] font-medium transition md:min-w-20 md:px-3 md:py-2 ${
-                    item.isCreate
-                      ? "border-2 border-black bg-rose p-0 text-black"
-                      : isActive
-                        ? "border-2 border-black bg-bleu p-0 text-white"
-                        : "text-muted"
+                  `flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 pt-1 text-[11px] font-medium transition md:min-w-20 md:px-3 md:py-2 ${item.isCreate
+                    ? "border-2 border-black bg-rose p-0 text-black"
+                    : isActive
+                      ? "border-2 border-black bg-bleu p-0 text-white"
+                      : "text-muted"
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
                     {item.imgActive &&
-                    item.imgNoActive ? (
+                      item.imgNoActive ? (
                       <img
                         src={
                           isActive
@@ -653,13 +803,23 @@ function UserLayout() {
                       />
                     ) : Icon ? (
                       <span className="relative">
-                        <Icon size={24} strokeWidth={2} />
 
-                        {item.to === "/messages" && unreadMessages > 0 && (
-                          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm">
-                            {unreadMessages > 99 ? "99+" : unreadMessages}
-                          </span>
-                        )}
+                        <Icon
+                          size={24}
+                          strokeWidth={2}
+                        />
+
+                        {item.to ===
+                          "/messages" &&
+                          unreadMessages > 0 && (
+                            <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm">
+                              {unreadMessages >
+                                99
+                                ? "99+"
+                                : unreadMessages}
+                            </span>
+                          )}
+
                       </span>
                     ) : null}
 
@@ -671,6 +831,7 @@ function UserLayout() {
               </NavLink>
             );
           })}
+
         </div>
       </nav>
     </div>

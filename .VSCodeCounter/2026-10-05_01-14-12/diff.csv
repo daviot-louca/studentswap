@@ -1,0 +1,8 @@
+"filename", "language", "HTML", "JSON", "JavaScript", "XML", "JavaScript JSX", "comment", "blank", "total"
+"/Users/loucadaviot/Desktop/studentswap/Client/index.html", "HTML", 8, 0, 0, 0, 0, 0, 4, 12
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/icons/icons-192.svg", "XML", 0, 0, 0, 15, 0, 0, 1, 16
+"/Users/loucadaviot/Desktop/studentswap/Client/public/images/icons/icons-512.svg", "XML", 0, 0, 0, 15, 0, 0, 1, 16
+"/Users/loucadaviot/Desktop/studentswap/Client/public/manifest.webmanifest", "JSON", 0, 26, 0, 0, 0, 0, 0, 26
+"/Users/loucadaviot/Desktop/studentswap/Client/public/sw.js", "JavaScript", 0, 0, 219, 0, 0, 0, 51, 270
+"/Users/loucadaviot/Desktop/studentswap/Client/src/app/main.jsx", "JavaScript JSX", 0, 0, 0, 0, 37, 1, 5, 43
+"Total", "-", 8, 26, 219, 30, 37, 1, 62, 383

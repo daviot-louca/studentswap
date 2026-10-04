@@ -1,48 +1,106 @@
-import { Abonnement, User } from "../../../models/index.js";
+import {
+  Abonnement,
+  User,
+} from "../../../models/index.js";
+
+import {
+  createNotification,
+} from "../notifications/notifications.service.js";
 
 const getUserOrThrow = async (userId) => {
   const user = await User.findByPk(userId, {
-    attributes: ["Id_users", "pseudo", "prenom", "nom"],
+    attributes: [
+      "Id_users",
+      "pseudo",
+      "prenom",
+      "nom",
+    ],
   });
 
   if (!user) {
-    const error = new Error("Utilisateur introuvable");
+    const error = new Error(
+      "Utilisateur introuvable",
+    );
+
     error.statusCode = 404;
+
     throw error;
   }
 
   return user;
 };
 
-export const getAbonnementStatus = async (subscriberId, followedUserId) => {
+// ============================================================
+// Vérifier si un utilisateur suit un autre utilisateur
+// ============================================================
+
+export const getAbonnementStatus = async (
+  subscriberId,
+  followedUserId,
+) => {
   await getUserOrThrow(followedUserId);
 
-  const abonnement = await Abonnement.findOne({
-    where: {
-      Id_user_abonne: subscriberId,
-      Id_user_suivi: followedUserId,
-    },
-  });
+  const abonnement =
+    await Abonnement.findOne({
+      where: {
+        Id_user_abonne: subscriberId,
+        Id_user_suivi: followedUserId,
+      },
+    });
 
   return {
     following: Boolean(abonnement),
   };
 };
 
-export const createAbonnement = async (subscriberId, followedUserId) => {
-  if (String(subscriberId) === String(followedUserId)) {
-    const error = new Error("Vous ne pouvez pas vous abonner à vous-même");
+// ============================================================
+// Créer un abonnement
+// ============================================================
+
+export const createAbonnement = async (
+  subscriberId,
+  followedUserId,
+) => {
+  // --------------------------------------------------------
+  // Impossible de s'abonner à soi-même
+  // --------------------------------------------------------
+
+  if (
+    String(subscriberId) ===
+    String(followedUserId)
+  ) {
+    const error = new Error(
+      "Vous ne pouvez pas vous abonner à vous-même",
+    );
+
     error.statusCode = 400;
+
     throw error;
   }
 
-  await getUserOrThrow(followedUserId);
+  // --------------------------------------------------------
+  // Vérifier que les utilisateurs existent
+  // --------------------------------------------------------
 
-  const [abonnement] = await Abonnement.findOrCreate({
+  const followedUser =
+    await getUserOrThrow(followedUserId);
+
+  const subscriber =
+    await getUserOrThrow(subscriberId);
+
+  // --------------------------------------------------------
+  // Créer l'abonnement uniquement s'il n'existe pas
+  // --------------------------------------------------------
+
+  const [
+    abonnement,
+    created,
+  ] = await Abonnement.findOrCreate({
     where: {
       Id_user_abonne: subscriberId,
       Id_user_suivi: followedUserId,
     },
+
     defaults: {
       Id_user_abonne: subscriberId,
       Id_user_suivi: followedUserId,
@@ -50,13 +108,48 @@ export const createAbonnement = async (subscriberId, followedUserId) => {
     },
   });
 
+  // --------------------------------------------------------
+  // Notification du nouvel abonnement
+  // --------------------------------------------------------
+
+  if (created) {
+    const subscriberName =
+      subscriber.pseudo ||
+      [subscriber.prenom, subscriber.nom]
+        .filter(Boolean)
+        .join(" ") ||
+      "Un utilisateur";
+
+    try {
+      await createNotification({
+        userId: followedUser.Id_users,
+        type: "abonnement",
+        contenu: `${subscriberName} s'est abonné à votre profil.`,
+      });
+    } catch (notificationError) {
+      // Une erreur de notification ne doit pas
+      // empêcher la création de l'abonnement.
+      console.error(
+        "Erreur création notification abonnement :",
+        notificationError,
+      );
+    }
+  }
+
   return {
     following: true,
     abonnement,
   };
 };
 
-export const deleteAbonnement = async (subscriberId, followedUserId) => {
+// ============================================================
+// Supprimer un abonnement
+// ============================================================
+
+export const deleteAbonnement = async (
+  subscriberId,
+  followedUserId,
+) => {
   await getUserOrThrow(followedUserId);
 
   await Abonnement.destroy({

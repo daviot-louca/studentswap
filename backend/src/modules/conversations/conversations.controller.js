@@ -9,7 +9,7 @@ export const allConversations = async (req, res, next) => {
   try {
     const conversations = await getUserConversations(req.user.id);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: conversations,
     });
@@ -22,7 +22,7 @@ export const conversation = async (req, res, next) => {
   try {
     const result = await getConversationById(req.params.id, req.user.id);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: result,
     });
@@ -40,7 +40,7 @@ export const conversationMessages = async (req, res, next) => {
       req.query.limit,
     );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       ...result,
     });
@@ -51,12 +51,18 @@ export const conversationMessages = async (req, res, next) => {
 
 export const createNewConversation = async (req, res, next) => {
   try {
-    const result = await createConversation(
-      req.user.id,
-      req.body.participantId,
-    );
+    const { participantId } = req.body;
 
-    res.status(201).json({
+    if (!participantId) {
+      return res.status(400).json({
+        success: false,
+        error: "participantId est requis.",
+      });
+    }
+
+    const result = await createConversation(req.user.id, participantId);
+
+    return res.status(201).json({
       success: true,
       data: result,
     });

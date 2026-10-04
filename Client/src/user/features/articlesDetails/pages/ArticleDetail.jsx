@@ -4,15 +4,21 @@ import {
   useParams,
 } from "react-router-dom";
 
-import client from "../../../shared/lib/api"
+import client from "../../../shared/lib/api";
 
 import {
   getFavorite,
   addFavorite,
   removeFavorite,
 } from "../../favorites/api/favorites.api";
-import { createConversation } from "../../conversations/api/conversations.api";
-import { getUserNotations } from "../../profile/api/profile.api";
+
+import {
+  createConversation,
+} from "../../conversations/api/conversations.api";
+
+import {
+  getUserNotations,
+} from "../../profile/api/profile.api";
 
 import ArticleDetailHeader from "../components/ArticleDetailHeader";
 import ArticleDetailGallery from "../components/ArticleDetailGallery";
@@ -95,6 +101,29 @@ function getArticleOwnerUser(article) {
     article?.utilisateur ||
     article?.Utilisateur ||
     article?.vendeur ||
+    article?.seller ||
+    null
+  );
+}
+
+/*
+ * Récupère l'ID du propriétaire de manière centralisée.
+ *
+ * L'API peut éventuellement renvoyer l'utilisateur
+ * imbriqué ou directement Id_users sur l'article.
+ */
+function getArticleOwnerId(article) {
+  const ownerUser =
+    getArticleOwnerUser(article);
+
+  return (
+    ownerUser?.Id_users ||
+    ownerUser?.id ||
+    ownerUser?.Id_user ||
+    article?.Id_users ||
+    article?.id_users ||
+    article?.userId ||
+    article?.user_id ||
     null
   );
 }
@@ -132,8 +161,10 @@ function ArticleDetail() {
   const [article, setArticle] =
     useState(null);
 
-  const [loadedOwnerRatings, setLoadedOwnerRatings] =
-    useState([]);
+  const [
+    loadedOwnerRatings,
+    setLoadedOwnerRatings,
+  ] = useState([]);
 
   const [isLoading, setIsLoading] =
     useState(true);
@@ -196,35 +227,70 @@ function ArticleDetail() {
           return;
         }
 
-        setArticle(loadedArticle);
-        const inlineRatings = Array.isArray(loadedArticle?.user?.notations)
-          ? loadedArticle.user.notations
-          : Array.isArray(loadedArticle?.notations)
-            ? loadedArticle.notations
-            : [];
-        setLoadedOwnerRatings(inlineRatings);
+        setArticle(
+          loadedArticle,
+        );
 
-        const loadedOwnerUser = getArticleOwnerUser(loadedArticle);
+        /*
+         * Avis éventuellement déjà présents
+         * dans la réponse de l'article.
+         */
+        const inlineRatings =
+          Array.isArray(
+            loadedArticle?.user
+              ?.notations,
+          )
+            ? loadedArticle.user
+              .notations
+            : Array.isArray(
+              loadedArticle?.notations,
+            )
+              ? loadedArticle.notations
+              : [];
+
+        setLoadedOwnerRatings(
+          inlineRatings,
+        );
+
+        /*
+         * Récupération centralisée du propriétaire.
+         */
         const ownerId =
-          loadedOwnerUser?.Id_users ||
-          loadedOwnerUser?.id ||
-          loadedOwnerUser?.Id_user ||
-          loadedArticle?.Id_users ||
-          null;
+          getArticleOwnerId(
+            loadedArticle,
+          );
 
+        /*
+         * Récupération des avis du propriétaire.
+         */
         if (ownerId) {
           try {
-            const fetchedRatings = await getUserNotations(ownerId);
+            const fetchedRatings =
+              await getUserNotations(
+                ownerId,
+              );
 
-            if (!cancelled && Array.isArray(fetchedRatings)) {
-              setLoadedOwnerRatings(fetchedRatings);
+            if (
+              !cancelled &&
+              Array.isArray(
+                fetchedRatings,
+              )
+            ) {
+              setLoadedOwnerRatings(
+                fetchedRatings,
+              );
             }
-          } catch (error) {
-            // Les informations de l'article restent disponibles si les avis ne sont pas accessibles.
-            console.log(error)
+          } catch (ratingsError) {
+            console.error(
+              "Erreur récupération avis du propriétaire :",
+              ratingsError,
+            );
           }
         }
 
+        /*
+         * Récupération du favori.
+         */
         try {
           const favorite =
             await getFavorite(id);
@@ -295,9 +361,11 @@ function ArticleDetail() {
       try {
         if (isFavorite) {
           await removeFavorite(id);
+
           setIsFavorite(false);
         } else {
           await addFavorite(id);
+
           setIsFavorite(true);
         }
       } catch (requestError) {
@@ -306,22 +374,51 @@ function ArticleDetail() {
           requestError,
         );
       } finally {
-        setIsFavoriteLoading(false);
+        setIsFavoriteLoading(
+          false,
+        );
       }
-  };
+    };
 
-  const handleMessage = async () => {
-    const ownerId = article?.user?.Id_users;
-    if (!ownerId) return;
+  const handleMessage =
+    async () => {
+      const ownerId =
+        getArticleOwnerId(
+          article,
+        );
 
-    try {
-      const conversation = await createConversation(ownerId);
-      const conversationId = conversation?.Id_conversations;
-      if (conversationId) navigate(`/messages/${conversationId}`);
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || requestError.response?.data?.error || "Impossible d'ouvrir la conversation.");
-    }
-  };
+      if (!ownerId) {
+        setError(
+          "Impossible de trouver le propriétaire de cette annonce.",
+        );
+
+        return;
+      }
+
+      try {
+        const conversation =
+          await createConversation(
+            ownerId,
+          );
+
+        const conversationId =
+          conversation?.Id_conversations;
+
+        if (conversationId) {
+          navigate(
+            `/messages/${conversationId}`,
+          );
+        }
+      } catch (requestError) {
+        setError(
+          requestError.response?.data
+            ?.message ||
+          requestError.response?.data
+            ?.error ||
+          "Impossible d'ouvrir la conversation.",
+        );
+      }
+    };
 
   if (isLoading) {
     return (
@@ -333,7 +430,9 @@ function ArticleDetail() {
     return (
       <ArticleDetailError
         message={error}
-        onBack={() => navigate(-1)}
+        onBack={() =>
+          navigate(-1)
+        }
       />
     );
   }
@@ -357,13 +456,19 @@ function ArticleDetail() {
     getArticleTitle(article);
 
   const description =
-    getArticleDescription(article);
+    getArticleDescription(
+      article,
+    );
 
   const category =
-    getArticleCategory(article);
+    getArticleCategory(
+      article,
+    );
 
   const subCategory =
-    getArticleSubCategory(article);
+    getArticleSubCategory(
+      article,
+    );
 
   const state =
     getArticleState(article);
@@ -374,39 +479,77 @@ function ArticleDetail() {
   const owner =
     getArticleOwner(article);
 
-  const ownerUser = getArticleOwnerUser(article);
-  const inlineOwnerRatings = Array.isArray(ownerUser?.notations)
-    ? ownerUser.notations
-    : Array.isArray(article?.notations)
-      ? article.notations
-      : [];
-  const ownerRatings = loadedOwnerRatings.length > 0
-    ? loadedOwnerRatings
-    : inlineOwnerRatings;
+  const ownerUser =
+    getArticleOwnerUser(
+      article,
+    );
+
+  /*
+   * ID UNIQUE du propriétaire.
+   * C'est celui utilisé :
+   * - pour les avis
+   * - pour le profil
+   * - pour la conversation
+   */
   const ownerId =
-    ownerUser?.Id_users ||
-    ownerUser?.id ||
-    ownerUser?.Id_user ||
-    article?.Id_users ||
+    getArticleOwnerId(
+      article,
+    );
+
+  const inlineOwnerRatings =
+    Array.isArray(
+      ownerUser?.notations,
+    )
+      ? ownerUser.notations
+      : Array.isArray(
+        article?.notations,
+      )
+        ? article.notations
+        : [];
+
+  const ownerRatings =
+    loadedOwnerRatings.length > 0
+      ? loadedOwnerRatings
+      : inlineOwnerRatings;
+
+  const ownerPhotoValue =
+    ownerUser?.photos?.[0]
+      ?.photo ||
+    ownerUser?.photos?.[0]
+      ?.photo_url ||
+    ownerUser?.photos?.[0]
+      ?.url ||
     null;
-  const ownerPhotoValue = ownerUser?.photos?.[0]?.photo;
-  const ownerPhoto = ownerPhotoValue
-    ? normalizePhotoUrl(ownerPhotoValue)
-    : "";
+
+  const ownerPhoto =
+    ownerPhotoValue
+      ? normalizePhotoUrl(
+        ownerPhotoValue,
+      )
+      : "";
 
   const exchangeItems =
-    getArticleExchangeItems(article);
+    getArticleExchangeItems(
+      article,
+    );
 
   const isNew =
     isArticleNew(article);
 
-  const isDonation = ["don", "donation"].includes(
-    article?.typeAnnonce?.nom?.trim()?.toLowerCase(),
+  const isDonation = [
+    "don",
+    "donation",
+  ].includes(
+    article?.typeAnnonce?.nom
+      ?.trim()
+      ?.toLowerCase(),
   );
 
   const handlePreviousPhoto =
     () => {
-      if (photoUrls.length <= 1) {
+      if (
+        photoUrls.length <= 1
+      ) {
         return;
       }
 
@@ -420,7 +563,9 @@ function ArticleDetail() {
 
   const handleNextPhoto =
     () => {
-      if (photoUrls.length <= 1) {
+      if (
+        photoUrls.length <= 1
+      ) {
         return;
       }
 
@@ -435,7 +580,9 @@ function ArticleDetail() {
       <div className="relative mx-auto w-full max-w-2xl pb-2 lg:max-w-4xl">
         <section className="relative overflow-hidden bg-background">
           <ArticleDetailHeader
-            isFavorite={isFavorite}
+            isFavorite={
+              isFavorite
+            }
             isFavoriteLoading={
               isFavoriteLoading
             }
@@ -448,7 +595,9 @@ function ArticleDetail() {
           />
 
           <ArticleDetailGallery
-            photoUrls={photoUrls}
+            photoUrls={
+              photoUrls
+            }
             currentPhoto={
               currentPhoto
             }
@@ -470,31 +619,51 @@ function ArticleDetail() {
             description={
               description
             }
-            category={category}
+            category={
+              category
+            }
             subCategory={
               subCategory
             }
             state={state}
             owner={owner}
-            ownerId={ownerId}
-            ownerPhoto={ownerPhoto}
+            ownerId={
+              ownerId
+            }
+            ownerPhoto={
+              ownerPhoto
+            }
             city={city}
             exchangeItems={
               exchangeItems
             }
-            ownerRatings={ownerRatings}
+            ownerRatings={
+              ownerRatings
+            }
             onOpenRatings={() => {
-              if (ownerId) {
-                navigate(`/users/${ownerId}/ratings`);
+              if (!ownerId) {
+                return;
               }
+
+              navigate(
+                `/users/${ownerId}/ratings`,
+              );
             }}
           />
         </section>
 
-          <ArticleDetailActions
-          onMessage={handleMessage}
-          onReport={() => navigate(`/articles/${id}/report`)}
-          isDonation={isDonation}
+        <ArticleDetailActions
+          onMessage={
+            handleMessage
+          }
+          onReport={() =>
+            navigate(
+              `/articles/${id}/report`,
+            )
+          }
+          isDonation={
+            isDonation
+          }
           onProposal={() =>
             navigate(
               `/articles/${id}/proposer`,

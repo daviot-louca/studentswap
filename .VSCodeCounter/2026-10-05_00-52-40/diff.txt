@@ -1,0 +1,70 @@
+Date : 2026-10-05 00:52:40
+Directory : /Users/loucadaviot/Desktop/studentswap
+Total : 19 files,  829 codes, -73 comments, 200 blanks, all 956 lines
+
+Languages
++----------------+------------+------------+------------+------------+------------+
+| language       | files      | code       | comment    | blank      | total      |
++----------------+------------+------------+------------+------------+------------+
+| JavaScript     |         16 |        609 |        -76 |        156 |        689 |
+| JavaScript JSX |          3 |        220 |          3 |         44 |        267 |
++----------------+------------+------------+------------+------------+------------+
+
+Directories
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                                    | files      | code       | comment    | blank      | total      |
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                                       |         19 |        829 |        -73 |        200 |        956 |
+| Client                                                                                                                  |          7 |        514 |          5 |        123 |        642 |
+| Client/public                                                                                                           |          1 |         99 |          0 |         21 |        120 |
+| Client/src                                                                                                              |          6 |        415 |          5 |        102 |        522 |
+| Client/src/app                                                                                                          |          3 |         84 |          5 |         24 |        113 |
+| Client/src/app (Files)                                                                                                  |          1 |         81 |          3 |         24 |        108 |
+| Client/src/app/api                                                                                                      |          1 |          1 |          2 |          0 |          3 |
+| Client/src/app/router                                                                                                   |          1 |          2 |          0 |          0 |          2 |
+| Client/src/service                                                                                                      |          1 |        172 |          0 |         58 |        230 |
+| Client/src/user                                                                                                         |          2 |        159 |          0 |         20 |        179 |
+| Client/src/user/features                                                                                                |          1 |        137 |          0 |         20 |        157 |
+| Client/src/user/features/onboarding                                                                                     |          1 |        137 |          0 |         20 |        157 |
+| Client/src/user/features/onboarding/pages                                                                               |          1 |        137 |          0 |         20 |        157 |
+| Client/src/user/shared                                                                                                  |          1 |         22 |          0 |          0 |         22 |
+| Client/src/user/shared/lib                                                                                              |          1 |         22 |          0 |          0 |         22 |
+| backend                                                                                                                 |         12 |        315 |        -78 |         77 |        314 |
+| backend/database                                                                                                        |          1 |          2 |          0 |          2 |          4 |
+| backend/database/migrations                                                                                             |          1 |          2 |          0 |          2 |          4 |
+| backend/src                                                                                                             |         11 |        313 |        -78 |         75 |        310 |
+| backend/src (Files)                                                                                                     |          2 |          8 |        -88 |        -21 |       -101 |
+| backend/src/chats                                                                                                       |          2 |        133 |        -12 |         35 |        156 |
+| backend/src/config                                                                                                      |          1 |         -1 |         -2 |          1 |         -2 |
+| backend/src/middlewares                                                                                                 |          1 |         -1 |        -15 |         -3 |        -19 |
+| backend/src/modules                                                                                                     |          5 |        174 |         39 |         63 |        276 |
+| backend/src/modules/aboutUsers                                                                                          |          5 |        174 |         39 |         63 |        276 |
+| backend/src/modules/aboutUsers/notifications                                                                            |          1 |         10 |         15 |         19 |         44 |
+| backend/src/modules/aboutUsers/pushSubscriptions                                                                        |          4 |        164 |         24 |         44 |        232 |
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-------------------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| filename                                                                                                                | language       | code       | comment    | blank      | total      |
++-------------------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| /Users/loucadaviot/Desktop/studentswap/Client/public/sw.js                                                              | JavaScript     |         99 |          0 |         21 |        120 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/app/api/api.js                                                        | JavaScript     |          1 |          2 |          0 |          3 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/app/main.jsx                                                          | JavaScript JSX |         81 |          3 |         24 |        108 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/app/router/UserRoutes.jsx                                             | JavaScript JSX |          2 |          0 |          0 |          2 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/service/pushNotifications.js                                          | JavaScript     |        172 |          0 |         58 |        230 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/user/features/onboarding/pages/Onboarding4.jsx                        | JavaScript JSX |        137 |          0 |         20 |        157 |
+| /Users/loucadaviot/Desktop/studentswap/Client/src/user/shared/lib/socket.js                                             | JavaScript     |         22 |          0 |          0 |         22 |
+| /Users/loucadaviot/Desktop/studentswap/backend/database/migrations/032-create-user-push-subscriptions.cjs               | JavaScript     |          2 |          0 |          2 |          4 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/app.js                                                               | JavaScript     |         10 |        -48 |        -11 |        -49 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/chats/socket.auth.js                                                 | JavaScript     |         36 |          0 |          9 |         45 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/chats/socket.js                                                      | JavaScript     |         97 |        -12 |         26 |        111 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/config/cors.js                                                       | JavaScript     |         -1 |         -2 |          1 |         -2 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/middlewares/auth.middlewares.js                                      | JavaScript     |         -1 |        -15 |         -3 |        -19 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notifications/notifications.service.js            | JavaScript     |         10 |         15 |         19 |         44 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.controller.js | JavaScript     |         67 |          0 |         18 |         85 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.routes.js     | JavaScript     |         18 |         24 |          4 |         46 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.schema.js     | JavaScript     |         14 |          0 |          2 |         16 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/pushSubscriptions/pushSubscriptions.service.js    | JavaScript     |         65 |          0 |         20 |         85 |
+| /Users/loucadaviot/Desktop/studentswap/backend/src/server.js                                                            | JavaScript     |         -2 |        -40 |        -10 |        -52 |
+| Total                                                                                                                   |                |        829 |        -73 |        200 |        956 |
++-------------------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+

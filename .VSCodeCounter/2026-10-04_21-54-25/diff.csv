@@ -1,0 +1,11 @@
+"filename", "language", "JSON", "JavaScript JSX", "JavaScript", "comment", "blank", "total"
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/features/notifications/pages/Notifications.jsx", "JavaScript JSX", 0, 382, 0, 8, 86, 476
+"/Users/loucadaviot/Desktop/studentswap/Client/src/user/layout/UserLayout.jsx", "JavaScript JSX", 0, -5, 0, 0, 0, -5
+"/Users/loucadaviot/Desktop/studentswap/backend/package-lock.json", "JSON", 84, 0, 0, 0, 0, 84
+"/Users/loucadaviot/Desktop/studentswap/backend/package.json", "JSON", 1, 0, 0, 0, 0, 1
+"/Users/loucadaviot/Desktop/studentswap/backend/src/chats/conversation.socket.js", "JavaScript", 0, 0, 13, 26, 0, 39
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/abonnements/abonnements.service.js", "JavaScript", 0, 0, 54, 23, 15, 92
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notations/notations.service.js", "JavaScript", 0, 0, 81, 35, 27, 143
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/aboutUsers/notifications/notifications.service.js", "JavaScript", 0, 0, 57, 0, 14, 71
+"/Users/loucadaviot/Desktop/studentswap/backend/src/modules/articles/propositionTroc/propositionTroc.service.js", "JavaScript", 0, 0, 131, -11, -59, 61
+"Total", "-", 85, 377, 336, 81, 83, 962

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { validate } from "../../../middlewares/validation.middlewares.js";
-import adminUpdateUserSchema from "./adminUser.schema.js"
+import adminUpdateUserSchema from "./adminUser.schema.js";
+
 import {
   getAdminUsersController,
   getAdminUserByIdController,
@@ -9,6 +10,7 @@ import {
 } from "./adminUser.controller.js";
 
 const router = Router();
+
 /**
  * Liste des utilisateurs
  *

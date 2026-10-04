@@ -47,7 +47,7 @@ const SwipeStack = forwardRef(function SwipeStack(
 
     try {
       if (article.Id_articles) {
-        await addArticleVu(article.Id_articles);
+        await addArticleVu(article.Id_articles, direction);
       }
     } catch (error) {
       console.error(

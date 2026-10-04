@@ -5,7 +5,20 @@ import {
   getMeService,
 } from "./auth.service.js";
 
-// Inscription
+const getSafeErrorResponse = (error) => {
+  const statusCode = Number.isInteger(error?.statusCode)
+    ? error.statusCode
+    : 500;
+
+  return {
+    statusCode,
+    message:
+      statusCode >= 500
+        ? "Erreur interne du serveur."
+        : error?.message || "Une erreur est survenue.",
+  };
+};
+
 export const registerController = async (req, res) => {
   try {
     const {
@@ -38,21 +51,19 @@ export const registerController = async (req, res) => {
       user,
     });
   } catch (error) {
-    console.error("Erreur inscription :", error);
+    if (!error?.statusCode || error.statusCode >= 500) {
+      console.error("Erreur inscription :", error?.message || error);
+    }
 
-    const statusCode = error.statusCode || 500;
+    const { statusCode, message } = getSafeErrorResponse(error);
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: message,
     });
   }
 };
 
-// Connexion
 export const loginController = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -67,23 +78,28 @@ export const loginController = async (req, res) => {
       ...result,
     });
   } catch (error) {
-    console.error("Erreur connexion :", error);
+    if (!error?.statusCode || error.statusCode >= 500) {
+      console.error("Erreur connexion :", error?.message || error);
+    }
 
-    const statusCode = error.statusCode || 500;
+    const { statusCode, message } = getSafeErrorResponse(error);
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: message,
     });
   }
 };
 
-// Modification du mot de passe
 export const modifierMotDePasseController = async (req, res) => {
   try {
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        error: "Authentification requise.",
+      });
+    }
+
     const { oldPassword, newPassword } = req.body;
 
     const result = await modifierMotDePasseService({
@@ -97,23 +113,31 @@ export const modifierMotDePasseController = async (req, res) => {
       ...result,
     });
   } catch (error) {
-    console.error("Erreur modification mot de passe :", error);
+    if (!error?.statusCode || error.statusCode >= 500) {
+      console.error(
+        "Erreur modification mot de passe :",
+        error?.message || error,
+      );
+    }
 
-    const statusCode = error.statusCode || 500;
+    const { statusCode, message } = getSafeErrorResponse(error);
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: message,
     });
   }
 };
 
-// Récupération de l'utilisateur connecté
 export const getMeController = async (req, res) => {
   try {
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        error: "Authentification requise.",
+      });
+    }
+
     const user = await getMeService(req.user.id);
 
     return res.status(200).json({
@@ -121,16 +145,15 @@ export const getMeController = async (req, res) => {
       user,
     });
   } catch (error) {
-    console.error("Erreur récupération profil :", error);
+    if (!error?.statusCode || error.statusCode >= 500) {
+      console.error("Erreur récupération profil :", error?.message || error);
+    }
 
-    const statusCode = error.statusCode || 500;
+    const { statusCode, message } = getSafeErrorResponse(error);
 
     return res.status(statusCode).json({
       success: false,
-      error:
-        statusCode === 500
-          ? "Erreur interne du serveur"
-          : error.message,
+      error: message,
     });
   }
 };

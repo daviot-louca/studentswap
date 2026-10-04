@@ -8,15 +8,19 @@ export const getAdminSubCategoriesService = async ({
   limit = 20,
   search = "",
   categoryId,
-}) => {
-  const pageNumber = Math.max(Number(page) || 1, 1);
+} = {}) => {
+  const pageNumber = Math.max(
+    Number(page) || 1,
+    1,
+  );
 
   const limitNumber = Math.min(
     Math.max(Number(limit) || 20, 1),
-    100
+    100,
   );
 
-  const offset = (pageNumber - 1) * limitNumber;
+  const offset =
+    (pageNumber - 1) * limitNumber;
 
   const where = {};
 
@@ -26,154 +30,413 @@ export const getAdminSubCategoriesService = async ({
     };
   }
 
-  if (categoryId) {
-    where.Id_categories = categoryId;
+  /*
+   * Les IDs sont des UUID.
+   * On les conserve donc sous forme de string.
+   */
+  if (
+    categoryId !== undefined &&
+    categoryId !== null &&
+    categoryId !== ""
+  ) {
+    where.Id_categories =
+      String(categoryId);
   }
 
-  const { rows, count } = await SubCategory.findAndCountAll({
-    where,
-    limit: limitNumber,
-    offset,
-    order: [["nom", "ASC"]],
-    include: [
-      {
-        model: Category,
-        attributes: [
-          "Id_categories",
-          "nom",
-        ],
-      },
-    ],
-  });
+  const { rows, count } =
+    await SubCategory.findAndCountAll({
+      where,
+
+      attributes: [
+        "Id_subCategories",
+        "nom",
+        "Id_categories",
+      ],
+
+      include: [
+        {
+          model: Category,
+          as: "category",
+
+          attributes: [
+            "Id_categories",
+            "nom",
+          ],
+        },
+      ],
+
+      order: [["nom", "ASC"]],
+
+      limit: limitNumber,
+      offset,
+    });
+
+  const subCategories = rows.map(
+    (subCategory) => {
+      const data =
+        typeof subCategory.toJSON ===
+        "function"
+          ? subCategory.toJSON()
+          : subCategory;
+
+      return {
+        Id_subCategories:
+          data.Id_subCategories
+            ? String(
+                data.Id_subCategories,
+              )
+            : null,
+
+        nom: data.nom || "",
+
+        Id_categories:
+          data.Id_categories
+            ? String(
+                data.Id_categories,
+              )
+            : null,
+
+        category:
+          data.category
+            ? {
+                Id_categories:
+                  data.category
+                    .Id_categories
+                    ? String(
+                        data.category
+                          .Id_categories,
+                      )
+                    : null,
+
+                nom:
+                  data.category.nom ||
+                  "",
+              }
+            : null,
+      };
+    },
+  );
 
   return {
-    subCategories: rows,
+    subCategories,
+
     pagination: {
       page: pageNumber,
       limit: limitNumber,
       total: count,
-      totalPages: Math.ceil(count / limitNumber),
+      totalPages:
+        Math.ceil(
+          count / limitNumber,
+        ),
     },
   };
 };
 
-export const getAdminSubCategoryByIdService = async (id) => {
-  return await SubCategory.findByPk(id, {
-    include: [
-      {
-        model: Category,
-        attributes: [
-          "Id_categories",
-          "nom",
-        ],
-      },
-    ],
-  });
-};
+export const getAdminSubCategoryByIdService =
+  async (id) => {
+    const subCategoryId =
+      String(id || "").trim();
 
-export const createAdminSubCategoryService = async ({
-  nom,
-  Id_categories,
-}) => {
-  if (!nom?.trim()) {
-    const error = new Error(
-      "Le nom de la sous-catégorie est obligatoire."
-    );
+    if (!subCategoryId) {
+      const error = new Error(
+        "Identifiant de sous-catégorie invalide.",
+      );
 
-    error.status = 400;
+      error.status = 400;
 
-    throw error;
-  }
+      throw error;
+    }
 
-  if (!Id_categories) {
-    const error = new Error(
-      "La catégorie est obligatoire."
-    );
+    const subCategory =
+      await SubCategory.findByPk(
+        subCategoryId,
+        {
+          attributes: [
+            "Id_subCategories",
+            "nom",
+            "Id_categories",
+          ],
 
-    error.status = 400;
+          include: [
+            {
+              model: Category,
+              as: "category",
 
-    throw error;
-  }
+              attributes: [
+                "Id_categories",
+                "nom",
+              ],
+            },
+          ],
+        },
+      );
 
-  const category = await Category.findByPk(Id_categories);
+    if (!subCategory) {
+      return null;
+    }
 
-  if (!category) {
-    const error = new Error(
-      "La catégorie indiquée n'existe pas."
-    );
+    const data =
+      typeof subCategory.toJSON ===
+      "function"
+        ? subCategory.toJSON()
+        : subCategory;
 
-    error.status = 404;
+    return {
+      Id_subCategories:
+        String(
+          data.Id_subCategories,
+        ),
 
-    throw error;
-  }
+      nom: data.nom || "",
 
-  return await SubCategory.create({
-    nom: nom.trim(),
-    Id_categories,
-  });
-};
+      Id_categories:
+        String(
+          data.Id_categories,
+        ),
 
-export const updateAdminSubCategoryService = async (
-  id,
-  {
+      category:
+        data.category
+          ? {
+              Id_categories:
+                String(
+                  data.category
+                    .Id_categories,
+                ),
+
+              nom:
+                data.category.nom ||
+                "",
+            }
+          : null,
+    };
+  };
+
+export const createAdminSubCategoryService =
+  async ({
     nom,
     Id_categories,
-  }
-) => {
-  const subCategory = await SubCategory.findByPk(id);
+  }) => {
+    const categoryId =
+      String(
+        Id_categories || "",
+      ).trim();
 
-  if (!subCategory) {
-    return null;
-  }
+    const cleanedName =
+      nom?.trim();
 
-  if (!nom?.trim()) {
-    const error = new Error(
-      "Le nom de la sous-catégorie est obligatoire."
-    );
+    if (!cleanedName) {
+      const error = new Error(
+        "Le nom de la sous-catégorie est obligatoire.",
+      );
 
-    error.status = 400;
+      error.status = 400;
 
-    throw error;
-  }
+      throw error;
+    }
 
-  if (!Id_categories) {
-    const error = new Error(
-      "La catégorie est obligatoire."
-    );
+    if (!categoryId) {
+      const error = new Error(
+        "La catégorie est obligatoire.",
+      );
 
-    error.status = 400;
+      error.status = 400;
 
-    throw error;
-  }
+      throw error;
+    }
 
-  const category = await Category.findByPk(Id_categories);
+    const category =
+      await Category.findByPk(
+        categoryId,
+      );
 
-  if (!category) {
-    const error = new Error(
-      "La catégorie indiquée n'existe pas."
-    );
+    if (!category) {
+      const error = new Error(
+        "La catégorie indiquée n'existe pas.",
+      );
 
-    error.status = 404;
+      error.status = 404;
 
-    throw error;
-  }
+      throw error;
+    }
 
-  await subCategory.update({
-    nom: nom.trim(),
-    Id_categories,
-  });
+    const subCategory =
+      await SubCategory.create({
+        nom: cleanedName,
+        Id_categories:
+          categoryId,
+      });
 
-  return await getAdminSubCategoryByIdService(id);
-};
+    return {
+      Id_subCategories:
+        String(
+          subCategory.Id_subCategories,
+        ),
 
-export const deleteAdminSubCategoryService = async (id) => {
-  const subCategory = await SubCategory.findByPk(id);
+      nom: subCategory.nom,
 
-  if (!subCategory) {
-    return false;
-  }
+      Id_categories:
+        String(
+          subCategory.Id_categories,
+        ),
 
-  await subCategory.destroy();
+      category: {
+        Id_categories:
+          String(
+            category.Id_categories,
+          ),
 
-  return true;
-};
+        nom: category.nom,
+      },
+    };
+  };
+
+export const updateAdminSubCategoryService =
+  async (
+    id,
+    {
+      nom,
+      Id_categories,
+    },
+  ) => {
+    const subCategoryId =
+      String(id || "").trim();
+
+    if (!subCategoryId) {
+      const error = new Error(
+        "Identifiant de sous-catégorie invalide.",
+      );
+
+      error.status = 400;
+
+      throw error;
+    }
+
+    const subCategory =
+      await SubCategory.findByPk(
+        subCategoryId,
+      );
+
+    if (!subCategory) {
+      return null;
+    }
+
+    const cleanedName =
+      nom?.trim();
+
+    if (!cleanedName) {
+      const error = new Error(
+        "Le nom de la sous-catégorie est obligatoire.",
+      );
+
+      error.status = 400;
+
+      throw error;
+    }
+
+    const categoryId =
+      String(
+        Id_categories || "",
+      ).trim();
+
+    if (!categoryId) {
+      const error = new Error(
+        "La catégorie est obligatoire.",
+      );
+
+      error.status = 400;
+
+      throw error;
+    }
+
+    const category =
+      await Category.findByPk(
+        categoryId,
+      );
+
+    if (!category) {
+      const error = new Error(
+        "La catégorie indiquée n'existe pas.",
+      );
+
+      error.status = 404;
+
+      throw error;
+    }
+
+    await subCategory.update({
+      nom: cleanedName,
+      Id_categories:
+        categoryId,
+      updated_at: new Date(),
+    });
+
+    return {
+      Id_subCategories:
+        String(
+          subCategory.Id_subCategories,
+        ),
+
+      nom: subCategory.nom,
+
+      Id_categories:
+        String(
+          subCategory.Id_categories,
+        ),
+
+      category: {
+        Id_categories:
+          String(
+            category.Id_categories,
+          ),
+
+        nom: category.nom,
+      },
+    };
+  };
+
+export const deleteAdminSubCategoryService =
+  async (id) => {
+    const subCategoryId =
+      String(id || "").trim();
+
+    if (!subCategoryId) {
+      const error = new Error(
+        "Identifiant de sous-catégorie invalide.",
+      );
+
+      error.status = 400;
+
+      throw error;
+    }
+
+    const subCategory =
+      await SubCategory.findByPk(
+        subCategoryId,
+      );
+
+    if (!subCategory) {
+      return false;
+    }
+
+    try {
+      await subCategory.destroy();
+
+      return true;
+    } catch (error) {
+      if (
+        error.name ===
+        "SequelizeForeignKeyConstraintError"
+      ) {
+        const customError =
+          new Error(
+            "Cette sous-catégorie ne peut pas être supprimée car elle possède encore des données associées.",
+          );
+
+        customError.status = 409;
+
+        throw customError;
+      }
+
+      throw error;
+    }
+  };

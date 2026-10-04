@@ -7,24 +7,43 @@ import {
   readAllNotifications,
   removeNotification,
 } from "./notifications.controller.js";
+
 import { notificationIdSchema } from "./notifications.schema.js";
+
 import authMiddleware from "../../../middlewares/auth.middlewares.js";
 import { validate } from "../../../middlewares/validation.middlewares.js";
 
 const router = Router();
 
-/*
- * Récupérer toutes les notifications
+/**
+ * GET /api/notifications
+ *
+ * Récupère les notifications de l'utilisateur connecté.
  */
-router.get("/", authMiddleware, allNotifications);
+router.get(
+  "/",
+  authMiddleware,
+  allNotifications,
+);
 
-/*
- * Marquer toutes les notifications comme lues
+/**
+ * PATCH /api/notifications/read-all
+ *
+ * Marque toutes les notifications comme lues.
+ *
+ * IMPORTANT :
+ * Cette route doit être placée avant /:id.
  */
-router.patch("/read-all", authMiddleware, readAllNotifications);
+router.patch(
+  "/read-all",
+  authMiddleware,
+  readAllNotifications,
+);
 
-/*
- * Récupérer une notification
+/**
+ * GET /api/notifications/:id
+ *
+ * Récupère une notification précise.
  */
 router.get(
   "/:id",
@@ -33,8 +52,10 @@ router.get(
   notification,
 );
 
-/*
- * Marquer une notification comme lue
+/**
+ * PATCH /api/notifications/:id/read
+ *
+ * Marque une notification précise comme lue.
  */
 router.patch(
   "/:id/read",
@@ -43,8 +64,10 @@ router.patch(
   readNotification,
 );
 
-/*
- * Supprimer une notification
+/**
+ * DELETE /api/notifications/:id
+ *
+ * Supprime une notification.
  */
 router.delete(
   "/:id",
