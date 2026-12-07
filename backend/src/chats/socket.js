@@ -1,6 +1,7 @@
 import "dotenv/config";
 import http from "http";
 import { Server } from "socket.io";
+import { allowedOrigins } from "../config/origins.js";
 
 import app from "../app.js";
 import { connectDatabase } from "../config/database.js";
@@ -10,17 +11,7 @@ import conversationSocket from "./conversation.socket.js";
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 
-const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "http://192.168.1.34:5173",
-]
-  .flatMap((value) => (value ? value.split(",") : []))
-  .map((origin) => origin.trim().replace(/\/$/, ""))
-  .filter(Boolean);
-
-const uniqueAllowedOrigins = [...new Set(allowedOrigins)];
+const uniqueAllowedOrigins = allowedOrigins;
 
 console.log(
   "🌐 Origines Socket.IO autorisées :",

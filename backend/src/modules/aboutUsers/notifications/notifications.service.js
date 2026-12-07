@@ -47,7 +47,7 @@ const sendPushNotification = async ({ userId, notification }) => {
   }
 
   const payload = JSON.stringify({
-    title: "StudentSwap",
+    title: "Swapply",
     body: notification.contenu,
     type: notification.type,
     notificationId: notification.Id_notifications,

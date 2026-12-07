@@ -3,6 +3,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import path from "path";
 import corsMiddleware from "./config/cors.js";
+import { isAllowedOrigin } from "./config/origins.js";
 
 import routes from "./routes/index.routes.js";
 
@@ -55,17 +56,7 @@ app.use(
   (req, res, next) => {
     const origin = req.headers.origin;
 
-    const allowedOrigins = [
-      process.env.FRONTEND_URL,
-      "http://localhost:5173",
-      "http://127.0.0.1:5173",
-      "http://192.168.1.34:5173",
-    ]
-      .flatMap((value) => (value ? value.split(",") : []))
-      .map((value) => value.trim().replace(/\/$/, ""))
-      .filter(Boolean);
-
-    if (origin && allowedOrigins.includes(origin)) {
+    if (isAllowedOrigin(origin)) {
       res.setHeader(
         "Access-Control-Allow-Origin",
         origin,
@@ -114,7 +105,7 @@ app.use("/api", (req, res, next) => {
 app.get("/api/health", (req, res) => {
   return res.status(200).json({
     success: true,
-    message: "StudentSwap API fonctionne",
+    message: "Swapply API fonctionne",
     timestamp: new Date().toISOString(),
   });
 });

@@ -49,7 +49,7 @@ export const registerSchema = z.object({
     }),
 
     ageConfirmed: z.literal(true, {
-      error: "StudentSwap est réservé aux personnes âgées d'au moins 15 ans",
+      error: "Swapply est réservé aux personnes âgées d'au moins 15 ans",
     }),
   }),
 

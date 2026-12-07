@@ -1,12 +1,5 @@
 import cors from "cors";
-import "dotenv/config";
-
-const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "http://192.168.1.34:5173",
-].filter(Boolean);
+import { isAllowedOrigin } from "./origins.js";
 
 const corsOptions = {
   origin: (origin, callback) => {
@@ -14,7 +7,7 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    if (allowedOrigins.includes(origin)) {
+    if (isAllowedOrigin(origin)) {
       return callback(null, true);
     }
 
