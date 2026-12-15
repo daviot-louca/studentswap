@@ -66,7 +66,7 @@ function ReportEditModal({
         }
       }}
     >
-      <div className="w-full max-w-2xl rounded-2xl border-2 border-text bg-white p-6 shadow-[6px_6px_0_rgba(14,11,31,0.8)]">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-text bg-white p-5 sm:p-6 shadow-[6px_6px_0_rgba(14,11,31,0.8)]">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h2

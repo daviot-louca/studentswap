@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { ArrowUp, ImagePlus, Loader2, X } from "lucide-react";
 
 function MessageInput({
   onSend,
@@ -21,7 +22,8 @@ function MessageInput({
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    // La photo est réduite avant l'envoi : seule une image énorme est ignorée
+    if (file.size > 30 * 1024 * 1024) {
       event.target.value = "";
       return;
     }
@@ -65,32 +67,34 @@ function MessageInput({
     removeImage();
   };
 
+  const canSend = Boolean(message.trim() || selectedImage) && !isSending;
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="sticky bottom-0 z-10 border-t border-gray-100 bg-white p-3 safe-area-bottom sm:px-5 lg:px-8"
+      className="relative z-10 shrink-0 border-t-2 border-text/10 bg-white px-3 pt-3 safe-area-bottom sm:px-5"
     >
       {imagePreview && (
-        <div className="relative mb-3 w-fit">
+        <div className="relative mb-3 ml-1 w-fit">
           <img
             src={imagePreview}
             alt="Aperçu de la photo"
-            className="h-24 w-24 rounded-2xl object-cover"
+            className="h-20 w-20 rounded-2xl border-2 border-text object-cover"
           />
 
           <button
             type="button"
             onClick={removeImage}
             disabled={isSending}
-            className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black text-sm text-white shadow disabled:opacity-50"
+            className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-text text-white shadow disabled:opacity-50"
             aria-label="Supprimer la photo"
           >
-            ×
+            <X size={14} />
           </button>
         </div>
       )}
 
-      <div className="flex items-end gap-2 sm:gap-3">
+      <div className="flex items-end gap-2 rounded-[1.75rem] border-2 border-text/15 bg-background p-1.5 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
         <input
           ref={fileInputRef}
           type="file"
@@ -103,11 +107,11 @@ function MessageInput({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isSending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background text-lg text-text transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-white hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
           aria-label="Ajouter une photo"
           title="Ajouter une photo"
         >
-          📷
+          <ImagePlus size={21} />
         </button>
 
         <textarea
@@ -118,7 +122,8 @@ function MessageInput({
           onKeyDown={(event) => {
             if (
               event.key === "Enter" &&
-              !event.shiftKey
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing
             ) {
               event.preventDefault();
               handleSubmit(event);
@@ -127,19 +132,21 @@ function MessageInput({
           rows={1}
           placeholder="Écrire un message..."
           disabled={isSending}
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-gray-200 bg-background px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
+          enterKeyHint="send"
+          className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2.5 text-[16px] leading-5 text-text outline-none placeholder:text-muted disabled:opacity-60 md:text-sm"
         />
 
         <button
           type="submit"
-          disabled={
-            (!message.trim() && !selectedImage) ||
-            isSending
-          }
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-lg text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={!canSend}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-text bg-primary text-white shadow-[2px_2px_0_rgba(14,11,31,0.85)] transition hover:-translate-y-px active:translate-y-px active:shadow-none disabled:cursor-not-allowed disabled:border-transparent disabled:bg-text/10 disabled:text-muted disabled:shadow-none"
           aria-label="Envoyer"
         >
-          {isSending ? "…" : "↑"}
+          {isSending ? (
+            <Loader2 size={18} className="animate-spin" />
+          ) : (
+            <ArrowUp size={19} strokeWidth={2.5} />
+          )}
         </button>
       </div>
     </form>

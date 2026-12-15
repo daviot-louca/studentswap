@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowLeftRight } from "lucide-react";
 
+import { formatDistance } from "../../../shared/location/location";
+
 const API_URL =
   import.meta.env.VITE_API_URL ||
   "http://localhost:3000";
@@ -310,7 +312,7 @@ function ArticleCard({ article }) {
       className="relative mx-auto w-full max-w-77.5 cursor-pointer select-none overflow-hidden rounded-2xl bg-white shadow-[5px_6px_0_5px_rgba(23,25,35,0.80)] transition active:scale-[0.98] md:max-w-[34rem] lg:max-w-[38rem]"
     >
       {/* Photo */}
-      <div className="relative h-72 w-full overflow-hidden bg-black md:h-[25rem] lg:h-[28rem]">
+      <div className="relative h-[clamp(7rem,32dvh,18rem)] w-full [@media(max-height:700px)]:h-[22dvh] overflow-hidden bg-black md:h-[min(25rem,40dvh)] lg:h-[min(28rem,45dvh)]">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -319,6 +321,7 @@ function ArticleCard({ article }) {
               "Photo de l'article"
             }
             className="h-full w-full object-cover"
+            draggable={false}
           />
         ) : (
           <div className="flex h-full items-center justify-center text-5xl">
@@ -326,9 +329,11 @@ function ArticleCard({ article }) {
           </div>
         )}
 
-        {/* Ville en haut à droite */}
-        <div className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-text shadow-sm backdrop-blur-sm">
-          {villeName}
+        {/* Ville (et distance si position connue) en haut à droite */}
+        <div className="absolute right-3 top-3 max-w-[60%] truncate rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-text shadow-sm backdrop-blur-sm">
+          {data?.distanceKm != null
+            ? `📍 ${formatDistance(data.distanceKm)} · ${villeName}`
+            : villeName}
         </div>
         <div className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-text shadow-sm backdrop-blur-sm">
           {timeAgo}
@@ -336,8 +341,8 @@ function ArticleCard({ article }) {
       </div>
 
       {/* Informations */}
-      <div className="p-4">
-        <h2 className="text-xl font-bold text-text md:text-2xl">
+      <div className="p-4 [@media(max-height:700px)]:p-3">
+        <h2 className="line-clamp-2 text-xl font-bold text-text md:text-2xl">
           {data?.titre ||
             "Article sans titre"}
         </h2>

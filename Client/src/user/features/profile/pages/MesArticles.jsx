@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import ProfileArticleCard from "../components/ProfilArticleCard";
 import { getMyArticles } from "../api/profile.api";
+import { useSocketEvent } from "../../../shared/hooks/useSocketEvent";
 
 function MesArticles() {
   const navigate = useNavigate();
@@ -11,10 +12,20 @@ function MesArticles() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [reloadToken, setReloadToken] = useState(0);
+
+  // Proposition acceptée : l'article passe en "vendu" sans recharger
+  useSocketEvent("proposition:updated", () => {
+    setReloadToken((token) => token + 1);
+  });
+
   useEffect(() => {
     const loadArticles = async () => {
       try {
-        setLoading(true);
+        // Rechargement en direct : pas de chargement plein écran
+        if (reloadToken === 0) {
+          setLoading(true);
+        }
         setError("");
 
         const data = await getMyArticles();
@@ -37,10 +48,10 @@ function MesArticles() {
     };
 
     loadArticles();
-  }, []);
+  }, [reloadToken]);
 
   return (
-    <section className="min-h-full overflow-y-auto overflow-x-hidden overscroll-none pb-6">
+    <section className="min-h-full overflow-y-auto overflow-x-hidden overscroll-none pb-6 px-1.5 pt-1">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
@@ -65,7 +76,7 @@ function MesArticles() {
         <button
           type="button"
           onClick={() => navigate("/create")}
-          className="rounded-xl border-2 border-text bg-primary px-3 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)]"
+          className="rounded-xl border-2 border-text bg-jaune px-3 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)]"
         >
           + Ajouter
         </button>
@@ -102,7 +113,7 @@ function MesArticles() {
           <button
             type="button"
             onClick={() => navigate("/create")}
-            className="mt-5 rounded-xl border-2 border-text bg-primary px-5 py-3 text-sm font-bold text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
+            className="mt-5 rounded-xl border-2 border-text bg-jaune px-5 py-3 text-sm font-bold text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
           >
             Ajouter un article
           </button>

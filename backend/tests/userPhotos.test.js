@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 import app from "../src/app.js";
 
 const login = async () => {
@@ -10,7 +11,7 @@ const login = async () => {
       password: "StudentSwap123!",
     });
 
-  return response.body.token;
+  return getAuthToken(response);
 };
 
 describe("PHOTOS UTILISATEURS", () => {

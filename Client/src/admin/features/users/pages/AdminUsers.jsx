@@ -196,7 +196,7 @@ function AdminUsers() {
     <div>
       <AdminPageHeader
         title="Utilisateurs"
-        description="Gérez les comptes utilisateurs de StudentSwap."
+        description="Gérez les comptes utilisateurs de Swapply."
       />
 
       <div className="mb-5">

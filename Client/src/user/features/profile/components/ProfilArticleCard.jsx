@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { Pencil, Trash2 } from "lucide-react";
 
 import { deleteArticle } from "../../articles/api/articles.api";
 
@@ -11,7 +12,7 @@ function ProfilArticleCard({ article, onDeleted, showActions = true }) {
   const getCurrentUserId = () => {
     try {
       const storedUser = localStorage.getItem(
-        "studentswap_user",
+        "swapply_user",
       );
 
       if (!storedUser) {
@@ -130,20 +131,29 @@ function ProfilArticleCard({ article, onDeleted, showActions = true }) {
     );
   };
 
+  // Proposition acceptée sur cet article
+  const isSold = Boolean(article?.est_vendu);
+
   return (
-    <article className="min-w-0 overflow-hidden rounded-2xl border-2 border-text bg-white shadow-[4px_4px_0_rgba(14,11,31,0.8)]">
+    <article className={`min-w-0 overflow-hidden rounded-2xl border-2 border-text shadow-[4px_4px_0_rgba(14,11,31,0.8)] ${isSold ? "bg-vert" : "bg-white"}`}>
       <NavLink
         to={`/articles/${article.Id_articles}`}
         className="block"
       >
-        <div className="flex aspect-[4/3] min-h-24 items-center justify-center overflow-hidden bg-primary/30 sm:max-h-40">
+        <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border-b-2 border-text bg-primary/30">
+          {isSold && (
+            <span className="absolute left-2 top-2 z-10 rounded-full border-2 border-text bg-vert px-2.5 py-0.5 text-xs font-black uppercase tracking-wide text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)]">
+              Vendu
+            </span>
+          )}
+
           {photoUrl ? (
             <img
               src={photoUrl}
               alt={
                 article.titre || "Article"
               }
-              className="h-full w-full object-cover"
+              className={`h-full w-full object-cover object-center ${isSold ? "opacity-70" : ""}`}
             />
           ) : (
             <span className="text-4xl">
@@ -173,25 +183,36 @@ function ProfilArticleCard({ article, onDeleted, showActions = true }) {
         </div>
       </NavLink>
 
+      {/* Mobile : icônes seules, texte à partir de sm */}
       {isOwner && showActions && (
-        <div className="flex gap-2 border-t-2 border-text p-3">
+        <div className="flex gap-2 border-t-2 border-text p-2 sm:p-3">
+          {!isSold && (
           <button
             type="button"
             onClick={handleEdit}
-            className="flex-1 rounded-xl border-2 border-text bg-jaune px-3 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            aria-label="Modifier l'article"
+            title="Modifier"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-text bg-jaune px-2 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:px-3"
           >
-            Modifier
+            <Pencil size={16} strokeWidth={2.5} />
+            <span className="hidden sm:inline">Modifier</span>
           </button>
+          )}
 
           <button
             type="button"
             onClick={handleDelete}
             disabled={deleting}
-            className="flex-1 rounded-xl border-2 border-text bg-rose px-3 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)] transition disabled:cursor-not-allowed disabled:opacity-60 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            aria-label="Supprimer l'article"
+            title="Supprimer"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-text bg-rose px-2 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)] transition disabled:cursor-not-allowed disabled:opacity-60 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:px-3"
           >
-            {deleting
-              ? "Suppression..."
-              : "Supprimer"}
+            <Trash2 size={16} strokeWidth={2.5} />
+            <span className="hidden sm:inline">
+              {deleting
+                ? "Suppression..."
+                : "Supprimer"}
+            </span>
           </button>
         </div>
       )}

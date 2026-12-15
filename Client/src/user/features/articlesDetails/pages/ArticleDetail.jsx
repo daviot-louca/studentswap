@@ -5,16 +5,13 @@ import {
 } from "react-router-dom";
 
 import client from "../../../shared/lib/api";
+import { useAuth } from "../../../../app/providers/useAuth";
 
 import {
   getFavorite,
   addFavorite,
   removeFavorite,
 } from "../../favorites/api/favorites.api";
-
-import {
-  createConversation,
-} from "../../conversations/api/conversations.api";
 
 import {
   getUserNotations,
@@ -27,6 +24,7 @@ import ArticleDetailActions from "../components/ArticleDetailActions";
 import ArticleDetailLoading from "../components/ArticleDetailLoading";
 import ArticleDetailError from "../components/ArticleDetailError";
 
+import { useLoginPrompt } from "../../../../app/providers/useLoginPrompt";
 import {
   getArticlePhotos,
   getArticleTitle,
@@ -112,6 +110,22 @@ function getArticleOwnerUser(article) {
  * L'API peut éventuellement renvoyer l'utilisateur
  * imbriqué ou directement Id_users sur l'article.
  */
+function getStoredUserId() {
+  try {
+    const storedUser = JSON.parse(
+      localStorage.getItem("swapply_user") || "null",
+    );
+
+    return (
+      storedUser?.Id_users ??
+      storedUser?.id ??
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
 function getArticleOwnerId(article) {
   const ownerUser =
     getArticleOwnerUser(article);
@@ -157,6 +171,10 @@ function isArticleNew(article) {
 function ArticleDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  // Sans compte : l'annonce est visible, les actions demandent une connexion
+  const { isAuthenticated, requireAuth } = useLoginPrompt();
+  const { user: authUser } = useAuth();
 
   const [article, setArticle] =
     useState(null);
@@ -263,7 +281,8 @@ function ArticleDetail() {
         /*
          * Récupération des avis du propriétaire.
          */
-        if (ownerId) {
+        // Visiteur sans compte : avis déjà inclus dans l'article
+        if (ownerId && isAuthenticated) {
           try {
             const fetchedRatings =
               await getUserNotations(
@@ -289,11 +308,12 @@ function ArticleDetail() {
         }
 
         /*
-         * Récupération du favori.
+         * Récupération du favori (seulement si connecté).
          */
         try {
-          const favorite =
-            await getFavorite(id);
+          const favorite = isAuthenticated
+            ? await getFavorite(id)
+            : null;
 
           if (!cancelled) {
             setIsFavorite(
@@ -345,10 +365,14 @@ function ArticleDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, isAuthenticated]);
 
   const handleFavorite =
     async () => {
+      if (!requireAuth("Crée un compte ou connecte-toi pour ajouter des favoris.")) {
+        return;
+      }
+
       if (
         !id ||
         isFavoriteLoading
@@ -376,46 +400,6 @@ function ArticleDetail() {
       } finally {
         setIsFavoriteLoading(
           false,
-        );
-      }
-    };
-
-  const handleMessage =
-    async () => {
-      const ownerId =
-        getArticleOwnerId(
-          article,
-        );
-
-      if (!ownerId) {
-        setError(
-          "Impossible de trouver le propriétaire de cette annonce.",
-        );
-
-        return;
-      }
-
-      try {
-        const conversation =
-          await createConversation(
-            ownerId,
-          );
-
-        const conversationId =
-          conversation?.Id_conversations;
-
-        if (conversationId) {
-          navigate(
-            `/messages/${conversationId}`,
-          );
-        }
-      } catch (requestError) {
-        setError(
-          requestError.response?.data
-            ?.message ||
-          requestError.response?.data
-            ?.error ||
-          "Impossible d'ouvrir la conversation.",
         );
       }
     };
@@ -454,6 +438,34 @@ function ArticleDetail() {
 
   const title =
     getArticleTitle(article);
+
+  /*
+   * Partage natif (mobile) ; sinon WhatsApp en secours.
+   * L'aperçu (photo, titre) vient des balises Open Graph
+   * générées par le serveur pour /articles/:id.
+   */
+  const handleShare = async () => {
+    const url = `${window.location.origin}/articles/${id}`;
+    const text = `${title} – à récupérer sur Swapply`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (shareError) {
+        // Partage fermé par l'utilisateur : rien à faire
+        if (shareError?.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
 
   const description =
     getArticleDescription(
@@ -495,6 +507,20 @@ function ArticleDetail() {
     getArticleOwnerId(
       article,
     );
+
+  /*
+   * Article de l'utilisateur connecté :
+   * pas de favori ni de proposition sur sa propre annonce.
+   */
+  const currentUserId =
+    authUser?.Id_users ??
+    getStoredUserId();
+
+  const isOwner =
+    Boolean(ownerId) &&
+    Boolean(currentUserId) &&
+    String(ownerId) ===
+      String(currentUserId);
 
   const inlineOwnerRatings =
     Array.isArray(
@@ -592,6 +618,8 @@ function ArticleDetail() {
             onFavorite={
               handleFavorite
             }
+            onShare={handleShare}
+            showFavorite={!isOwner}
           />
 
           <ArticleDetailGallery
@@ -653,18 +681,30 @@ function ArticleDetail() {
         </section>
 
         <ArticleDetailActions
-          onMessage={
-            handleMessage
-          }
-          onReport={() =>
+          isSold={Boolean(article?.est_vendu)}
+          isOwner={isOwner}
+          onEdit={() =>
             navigate(
-              `/articles/${id}/report`,
+              `/articles/${id}/edit`,
             )
           }
+          onReport={() => {
+            if (!requireAuth("Crée un compte ou connecte-toi pour signaler une annonce.")) {
+              return;
+            }
+
+            navigate(
+              `/articles/${id}/report`,
+            );
+          }}
           isDonation={
             isDonation
           }
-          onProposal={() =>
+          onProposal={() => {
+            if (!requireAuth("Crée un compte ou connecte-toi pour proposer un échange.")) {
+              return;
+            }
+
             navigate(
               `/articles/${id}/proposer`,
               {
@@ -672,8 +712,8 @@ function ArticleDetail() {
                   article,
                 },
               },
-            )
-          }
+            );
+          }}
         />
       </div>
     </main>

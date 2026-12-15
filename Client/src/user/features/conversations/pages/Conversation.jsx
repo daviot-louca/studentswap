@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import {
@@ -6,7 +6,10 @@ import {
   getConversationMessages,
 } from "../api/conversations.api";
 
-import { updateProposal } from "../../proposals/api/proposals.api";
+import {
+  confirmReception,
+  updateProposal,
+} from "../../proposals/api/proposals.api";
 
 import ConversationHeader from "../components/ConversationHeader";
 import UserReportModal from "../components/UserReportModal";
@@ -14,11 +17,35 @@ import MessageList from "../components/MessageList";
 import MessageBubble from "../components/MessageBubble";
 import MessageInput from "../components/MessageInput";
 import ProposalsMessage from "../../proposals/pages/ProposalsMessage";
+import ReceptionCheckMessage from "../../proposals/components/ReceptionCheckMessage";
 
 import { getSocket } from "../../../shared/lib/socket";
+import { useSocketEvent } from "../../../shared/hooks/useSocketEvent";
 import client from "../../../shared/lib/api";
+import { compressImage } from "../../../shared/lib/compressImage";
 import { reportUser } from "../../profile/api/profile.api";
 import { getConversationUser } from "../utils/conversations.utils";
+
+// Les messages arrivent sous plusieurs formes selon la réponse de l'API
+function extractMessages(messagesData) {
+  if (Array.isArray(messagesData)) {
+    return messagesData;
+  }
+
+  if (Array.isArray(messagesData?.data)) {
+    return messagesData.data;
+  }
+
+  if (Array.isArray(messagesData?.messages)) {
+    return messagesData.messages;
+  }
+
+  if (Array.isArray(messagesData?.data?.messages)) {
+    return messagesData.data.messages;
+  }
+
+  return [];
+}
 
 function Conversation() {
   const { id } = useParams();
@@ -30,6 +57,11 @@ function Conversation() {
   const [updatingProposalId, setUpdatingProposalId] = useState(null);
   const [error, setError] = useState("");
   const [isReportOpen, setIsReportOpen] = useState(false);
+
+  // Zone des messages : on la garde collée au dernier message
+  const shellRef = useRef(null);
+  const scrollRef = useRef(null);
+  const stickToBottomRef = useRef(true);
   const [reportState, setReportState] = useState({
     isSubmitting: false,
     error: "",
@@ -62,20 +94,7 @@ function Conversation() {
 
         setConversation(conversationData);
 
-        let loadedMessages = [];
-
-        if (Array.isArray(messagesData)) {
-          loadedMessages = messagesData;
-        } else if (Array.isArray(messagesData?.data)) {
-          loadedMessages = messagesData.data;
-        } else if (Array.isArray(messagesData?.messages)) {
-          loadedMessages = messagesData.messages;
-        } else if (
-          Array.isArray(messagesData?.data?.messages)
-        ) {
-          loadedMessages =
-            messagesData.data.messages;
-        }
+        const loadedMessages = extractMessages(messagesData);
 
         console.log(
           "📨 Messages chargés depuis l'API :",
@@ -302,6 +321,36 @@ function Conversation() {
     };
   }, [id]);
 
+  /*
+   * Proposition de cette conversation modifiée par l'autre personne
+   * (acceptée, réception confirmée...) : on recharge les messages pour
+   * afficher son nouvel état sans rafraîchir la page.
+   */
+  useSocketEvent("proposition:updated", async (payload) => {
+    const propositionId = payload?.propositionId;
+
+    const isInConversation = messages.some(
+      (message) =>
+        String(message?.proposition?.Id_propositions_troc) ===
+        String(propositionId),
+    );
+
+    if (!id || !propositionId || !isInConversation) {
+      return;
+    }
+
+    try {
+      const messagesData = await getConversationMessages(id);
+
+      setMessages(extractMessages(messagesData));
+    } catch (requestError) {
+      console.error(
+        "Erreur rechargement des messages :",
+        requestError,
+      );
+    }
+  });
+
   const currentUser =
     conversation?.currentUser ??
     conversation?.me ??
@@ -356,6 +405,9 @@ function Conversation() {
     contenu = "",
     photo = null,
   }) => {
+    // Son propre message : toujours visible
+    stickToBottomRef.current = true;
+
     console.log(
       "========================================",
     );
@@ -464,9 +516,10 @@ function Conversation() {
 
         const formData = new FormData();
 
+        // Photo de téléphone trop lourde pour le serveur : on la réduit
         formData.append(
           "photo",
-          photo,
+          await compressImage(photo),
         );
 
         console.log(
@@ -502,15 +555,6 @@ function Conversation() {
           `${import.meta.env.VITE_API_URL ||
           "http://localhost:3000"
           }/api/messages/photo`,
-        );
-
-        console.log(
-          "🔑 Token présent :",
-          Boolean(
-            localStorage.getItem(
-              "studentswap_token",
-            ),
-          ),
         );
 
         console.log(
@@ -724,6 +768,10 @@ function Conversation() {
       );
 
       setError(
+        // 413 : refusé par nginx avant d'atteindre l'API (photo trop lourde)
+        (requestError.response?.status === 413
+          ? "Photo trop lourde. Choisis une image plus petite."
+          : null) ||
         requestError.response?.data?.message ||
         requestError.response?.data?.error ||
         requestError.message ||
@@ -812,6 +860,137 @@ function Conversation() {
     }
   };
 
+  const handleReception = async (
+    proposalId,
+    resultat,
+    description,
+  ) => {
+    if (!proposalId || updatingProposalId) {
+      return;
+    }
+
+    try {
+      setUpdatingProposalId(proposalId);
+      setError("");
+
+      const updatedProposal = await confirmReception(
+        proposalId,
+        resultat,
+        description,
+      );
+
+      setMessages((currentMessages) =>
+        currentMessages.map((message) => {
+          if (
+            String(message?.proposition?.Id_propositions_troc) !==
+            String(proposalId)
+          ) {
+            return message;
+          }
+
+          return {
+            ...message,
+            proposition: {
+              ...message.proposition,
+              reception_demandeur:
+                updatedProposal?.reception_demandeur ??
+                message.proposition.reception_demandeur,
+              reception_proprietaire:
+                updatedProposal?.reception_proprietaire ??
+                message.proposition.reception_proprietaire,
+            },
+          };
+        }),
+      );
+    } catch (requestError) {
+      console.error(
+        "Erreur confirmation réception :",
+        requestError,
+      );
+
+      setError(
+        requestError.response?.data?.message ||
+        requestError.response?.data?.error ||
+        requestError.message ||
+        "Impossible d'enregistrer ta réponse.",
+      );
+    } finally {
+      setUpdatingProposalId(null);
+    }
+  };
+
+  // Ouverture et nouveau message : on descend au dernier message,
+  // sauf si l'utilisateur est remonté lire l'historique
+  const lastMessageId =
+    messages[messages.length - 1]?.Id_messages ?? messages.length;
+
+  useLayoutEffect(() => {
+    const element = scrollRef.current;
+
+    if (element && stickToBottomRef.current) {
+      element.scrollTop = element.scrollHeight;
+    }
+  }, [lastMessageId, isLoading]);
+
+  const hasMessages = messages.length > 0;
+
+  // Photos et panneaux chargés après coup agrandissent la liste :
+  // on reste en bas tant que l'utilisateur n'est pas remonté
+  useEffect(() => {
+    const element = scrollRef.current;
+    const content = element?.firstElementChild;
+
+    if (!element || !content || typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (stickToBottomRef.current) {
+        element.scrollTop = element.scrollHeight;
+      }
+    });
+
+    observer.observe(content);
+
+    return () => observer.disconnect();
+  }, [isLoading, hasMessages]);
+
+  // Mobile : la conversation suit la zone visible (clavier ouvert compris)
+  // pour que l'en-tête et la barre de saisie ne bougent jamais
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const element = shellRef.current;
+
+    if (!viewport || !element) {
+      return undefined;
+    }
+
+    const update = () => {
+      element.style.setProperty("--chat-vh", `${viewport.height}px`);
+      element.style.setProperty("--chat-offset", `${viewport.offsetTop}px`);
+
+      if (stickToBottomRef.current && scrollRef.current) {
+        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      }
+    };
+
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  const handleMessagesScroll = (event) => {
+    const element = event.currentTarget;
+
+    stickToBottomRef.current =
+      element.scrollHeight - element.scrollTop - element.clientHeight < 120;
+  };
+
   if (error && !conversation) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-4 text-text">
@@ -833,7 +1012,9 @@ function Conversation() {
   }
 
   return (
-    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-text">
+    <main
+      ref={shellRef}
+      className="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-none bg-background text-text max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-30 max-md:h-[var(--chat-vh,100dvh)] max-md:translate-y-[var(--chat-offset,0px)] md:rounded-3xl md:border-2 md:border-text md:shadow-[4px_5px_0_rgba(14,11,31,0.85)]">
       {conversation && (
         <ConversationHeader
           conversation={conversation}
@@ -844,7 +1025,11 @@ function Conversation() {
         />
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-3 sm:px-5 lg:px-8">
+      <div
+        ref={scrollRef}
+        onScroll={handleMessagesScroll}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 sm:px-5 lg:px-8"
+      >
         {isLoading ? (
           <MessageList
             messages={[]}
@@ -873,15 +1058,36 @@ function Conversation() {
               const proposal =
                 message?.proposition;
 
-              console.log(
-                "🖼️ Rendu message Conversation :",
-                {
-                  id: message?.Id_messages,
-                  contenu: message?.contenu,
-                  photo_url: message?.photo_url,
-                  message,
-                },
-              );
+              if (
+                proposal &&
+                message?.type === "reception_check"
+              ) {
+                const proposalId =
+                  proposal?.Id_propositions_troc;
+
+                return (
+                  <div
+                    key={message?.Id_messages}
+                    className="flex w-full justify-center"
+                  >
+                    <ReceptionCheckMessage
+                      message={message}
+                      currentUserId={currentUserId}
+                      isUpdating={
+                        String(updatingProposalId) ===
+                        String(proposalId)
+                      }
+                      onConfirm={(resultat, description) =>
+                        handleReception(
+                          proposalId,
+                          resultat,
+                          description,
+                        )
+                      }
+                    />
+                  </div>
+                );
+              }
 
               if (proposal) {
                 const proposalId =
@@ -893,7 +1099,11 @@ function Conversation() {
                       message?.Id_messages ||
                       proposalId
                     }
-                    className="flex w-full justify-start"
+                    className={`flex w-full ${
+                      String(message?.Id_users) === String(currentUserId)
+                        ? "justify-end"
+                        : "justify-start"
+                    }`}
                   >
                     <ProposalsMessage
                       message={message}

@@ -42,7 +42,7 @@ function MesFavoris() {
   }, []);
 
   return (
-    <section className="min-h-full overflow-y-auto overflow-x-hidden overscroll-none pb-6">
+    <section className="min-h-full overflow-y-auto overflow-x-hidden overscroll-none pb-6 px-1.5 pt-1">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -94,7 +94,7 @@ function MesFavoris() {
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="mt-5 rounded-xl border-2 border-text bg-primary px-5 py-3 text-sm font-bold text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
+            className="mt-5 rounded-xl border-2 border-text bg-jaune px-5 py-3 text-sm font-bold text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
           >
             Découvrir des objets
           </button>

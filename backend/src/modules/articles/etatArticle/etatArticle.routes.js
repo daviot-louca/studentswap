@@ -7,14 +7,14 @@ import {
   updateEtat,
   deleteEtat,
 } from "./etatArticle.controller.js";
-import authMiddleware from "../../../middlewares/auth.middlewares.js";
+import authMiddleware, { optionalAuth } from "../../../middlewares/auth.middlewares.js";
 import adminMiddleware from "../../../middlewares/admin.middlewares.js";
 import { validate } from "../../../middlewares/validation.middlewares.js";
 import {
   createEtatArticleSchema,
   updateEtatArticleSchema,
 } from "./etatArticle.schema.js";
-router.get("/", authMiddleware, allEtat);
+router.get("/", optionalAuth, allEtat);
 router.post(
   "/",
   authMiddleware,
@@ -22,7 +22,7 @@ router.post(
   validate(createEtatArticleSchema),
   createEtat,
 );
-router.get("/:id", authMiddleware, etat);
+router.get("/:id", optionalAuth, etat);
 router.patch(
   "/:id",
   authMiddleware,

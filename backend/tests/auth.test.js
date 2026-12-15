@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 
 import app from "../src/app.js";
 
@@ -16,6 +17,9 @@ describe("AUTH - Authentification", () => {
         email,
         password: "StudentSwap123!",
         Id_villes: "11111111-1111-4111-8111-111111111111",
+        termsAccepted: true,
+        privacyAccepted: true,
+        ageConfirmed: true,
       });
 
     expect(response.status).toBe(201);
@@ -48,8 +52,8 @@ describe("AUTH - Authentification", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
-    expect(response.body.token).toBeDefined();
-expect(typeof response.body.token).toBe("string");
+    expect(getAuthToken(response)).toBeDefined();
+expect(typeof getAuthToken(response)).toBe("string");
   });
 
   it("doit refuser une connexion avec un mauvais mot de passe", async () => {

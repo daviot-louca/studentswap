@@ -49,8 +49,11 @@ export const registerSchema = z.object({
     }),
 
     ageConfirmed: z.literal(true, {
-      error: "StudentSwap est réservé aux personnes âgées d'au moins 15 ans",
+      error: "Swapply est réservé aux personnes âgées d'au moins 15 ans",
     }),
+
+    // Consentement facultatif, jamais pré-coché
+    newsletterOptin: z.boolean().optional().default(false),
   }),
 
   query: z.object({}).optional(),
@@ -92,3 +95,44 @@ export const modifierMotDePasseSchema = z.object({
 
   params: z.object({}).optional(),
 });
+
+
+export const forgotPasswordSchema = z.object({
+  body: z.object({
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("L'adresse email est invalide")
+      .max(255, "L'email ne peut pas dépasser 255 caractères"),
+  }),
+
+  query: z.object({}).optional(),
+
+  params: z.object({}).optional(),
+});
+
+export const resetPasswordSchema = z.object({
+  body: z.object({
+    token: z.string().min(1, "Lien invalide").max(2000, "Lien invalide"),
+
+    newPassword: passwordSchema,
+  }),
+
+  query: z.object({}).optional(),
+
+  params: z.object({}).optional(),
+});
+
+export const verifyEmailSchema = z.object({
+  body: z.object({
+    token: z.string().min(1, "Lien invalide").max(2000, "Lien invalide"),
+  }),
+
+  query: z.object({}).optional(),
+
+  params: z.object({}).optional(),
+});
+
+// Même forme que le mot de passe oublié : une adresse email
+export const resendVerificationSchema = forgotPasswordSchema;

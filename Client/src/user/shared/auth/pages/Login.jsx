@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { login as loginRequest } from "../api/auth.api";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { login as loginRequest, resendVerification } from "../api/auth.api";
 import { useAuth } from "../../../../app/providers/useAuth";
-
-const TOKEN_KEY = "studentswap_token";
-const USER_KEY = "studentswap_user";
-const AUTH_KEY = "studentswap_auth";
+import { LEGAL_LINKS } from "../../legal/legal.constants";
 
 function Login() {
   const navigate = useNavigate();
+  // Page d'origine si on arrive depuis la fenêtre "connecte-toi"
+  const location = useLocation();
+  const from = location.state?.from;
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -18,6 +18,22 @@ function Login() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Compte pas encore confirmé : propose de renvoyer l'email
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
+
+  const handleResendVerification = async () => {
+    try {
+      const data = await resendVerification(formData.email);
+      setResendMessage(data?.message || "Email renvoyé.");
+    } catch (requestError) {
+      setResendMessage(
+        requestError.response?.data?.error ||
+          requestError.response?.data?.message ||
+          "Impossible d'envoyer l'email pour le moment.",
+      );
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -46,50 +62,50 @@ function Login() {
     try {
       setLoading(true);
 
-      const data = await loginRequest(formData);
+      const response = await loginRequest(formData);
 
-      if (!data?.token) {
-        throw new Error("Le serveur n'a pas retourné de token.");
-      }
+      const user = response?.user ?? null;
 
-      const user = data.user ?? null;
+      /*
+       * Le jeton est dans le cookie HttpOnly posé par le serveur :
+       * on garde seulement le profil dans le contexte d'authentification.
+       */
+      login(user);
 
-      // Stockage du token
-      localStorage.setItem(TOKEN_KEY, data.token);
-
-      // Stockage des informations utilisateur
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
-
-      // Stockage de la session complète
-      localStorage.setItem(
-        AUTH_KEY,
-        JSON.stringify({
-          token: data.token,
-          user,
-        }),
-      );
-
-      // Mise à jour du contexte d'authentification
-      login(data.token, user);
-
-      // Redirection administrateur
+      /*
+       * Redirection administrateur
+       */
       if (user?.role?.nom === "admin") {
         navigate("/admin");
         return;
       }
 
-      // Première connexion utilisateur : onboarding
-      // Connexions suivantes : accueil
+      /*
+       * Première connexion utilisateur :
+       * onboarding
+       *
+       * Connexions suivantes :
+       * accueil
+       */
       if (user?.nbrConnexion === 1) {
         navigate("/onboarding1");
       } else {
-        navigate("/");
+        navigate(from || "/home", { replace: true });
       }
     } catch (error) {
-      console.error("Erreur de connexion :", error);
+      console.error(
+        "Erreur de connexion :",
+        error,
+      );
+
+      setNeedsVerification(
+        error.response?.data?.code === "EMAIL_NOT_VERIFIED",
+      );
+      setResendMessage("");
 
       setError(
         error.response?.data?.message ||
+        error.response?.data?.error ||
         error.message ||
         "Une erreur est survenue lors de la connexion.",
       );
@@ -107,7 +123,7 @@ function Login() {
           </h1>
 
           <p className="mt-2 text-small text-muted">
-            Connectez-vous à votre compte StudentSwap.
+            Connectez-vous à votre compte Swapply.
           </p>
         </div>
 
@@ -156,6 +172,13 @@ function Login() {
               required
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-body text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
+
+            <Link
+              to="/forgot-password"
+              className="self-end text-small font-semibold text-primary hover:text-primary-dark"
+            >
+              Mot de passe oublié ?
+            </Link>
           </div>
 
           {error && (
@@ -167,12 +190,32 @@ function Login() {
             </p>
           )}
 
+          {needsVerification && (
+            <div className="flex flex-col gap-2 text-center">
+              <button
+                type="button"
+                onClick={handleResendVerification}
+                className="text-small font-semibold text-primary underline"
+              >
+                Renvoyer l'email de confirmation
+              </button>
+
+              {resendMessage && (
+                <p role="status" className="text-small text-muted">
+                  {resendMessage}
+                </p>
+              )}
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-primary px-4 py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-rose px-4 py-3 font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Connexion..." : "Se connecter"}
+            {loading
+              ? "Connexion..."
+              : "Se connecter"}
           </button>
         </form>
 
@@ -180,11 +223,33 @@ function Login() {
           Vous n&apos;avez pas encore de compte ?{" "}
           <Link
             to="/register"
-            className="font-semibold text-primary hover:text-primary-dark"
+            state={location.state}
+            className="whitespace-nowrap font-semibold text-primary hover:text-primary-dark"
           >
             Créer un compte
           </Link>
         </p>
+
+        <p className="mt-3 text-center text-small">
+          <Link
+            to="/home"
+            className="font-semibold text-muted hover:text-text"
+          >
+            Voir les annonces sans compte
+          </Link>
+        </p>
+
+        <nav className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-muted">
+          {LEGAL_LINKS.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="underline hover:text-text"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </main>
   );

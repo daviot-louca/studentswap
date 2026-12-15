@@ -1,6 +1,8 @@
 import {
   Abonnement,
   User,
+  UserPhoto,
+  Ville,
 } from "../../../models/index.js";
 
 import {
@@ -28,6 +30,43 @@ const getUserOrThrow = async (userId) => {
   }
 
   return user;
+};
+
+// ============================================================
+// Liste des utilisateurs suivis par l'utilisateur connecté
+// ============================================================
+
+export const getMyAbonnements = async (subscriberId) => {
+  const abonnements = await Abonnement.findAll({
+    where: {
+      Id_user_abonne: subscriberId,
+    },
+    include: [
+      {
+        model: User,
+        as: "suivi",
+        required: true,
+        attributes: ["Id_users", "pseudo"],
+        include: [
+          {
+            model: UserPhoto,
+            as: "photos",
+            required: false,
+            attributes: ["Id_usersPhotos", "photo"],
+          },
+          {
+            model: Ville,
+            as: "ville",
+            required: false,
+            attributes: ["Id_villes", "nom"],
+          },
+        ],
+      },
+    ],
+    order: [["created_at", "DESC"]],
+  });
+
+  return abonnements.map((abonnement) => abonnement.suivi);
 };
 
 // ============================================================

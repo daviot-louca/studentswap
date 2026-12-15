@@ -8,9 +8,10 @@ import {
   updateArticle,
   deleteArticle,
   getSwipeArticles,
+  detectSubCategory,
 } from "./article.controller.js";
 
-import AuthMiddleware from "../../../middlewares/auth.middlewares.js";
+import AuthMiddleware, { optionalAuth } from "../../../middlewares/auth.middlewares.js";
 import {
   createArticleSchema,
   updateArticleSchema,
@@ -24,7 +25,7 @@ router.get("/", AuthMiddleware, allArticle);
 
 router.get(
   "/swipe",
-  AuthMiddleware,
+  optionalAuth,
   getSwipeArticles,
 );
 
@@ -32,6 +33,13 @@ router.get(
   "/mine",
   AuthMiddleware,
   myArticles,
+);
+
+// Sous-catégorie proposée pendant la saisie (avant /:id)
+router.get(
+  "/detect-subcategory",
+  AuthMiddleware,
+  detectSubCategory,
 );
 
 router.post(
@@ -43,7 +51,7 @@ router.post(
 
 router.get(
   "/:id",
-  AuthMiddleware,
+  optionalAuth,
   article,
 );
 

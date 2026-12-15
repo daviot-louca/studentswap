@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Infos perso (mentions légales) et config de prod
+.env.production

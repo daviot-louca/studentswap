@@ -7,8 +7,14 @@ import {
   Settings,
 } from "lucide-react";
 
-import { getMyArticles, getMyProfile } from "../api/profile.api";
+import {
+  getMyArticles,
+  getMyProfile,
+  getMySubscriptions,
+} from "../api/profile.api";
 import ProfilArticleCard from "../components/ProfilArticleCard";
+import { getFavorites } from "../../favorites/api/favorites.api";
+import UserAvatar from "../../../shared/components/UserAvatar";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -41,13 +47,13 @@ function formatMemberSince(user) {
   const dateValue = user?.createdAt || user?.created_at;
 
   if (!dateValue) {
-    return "Membre StudentSwap";
+    return "Membre Swapply";
   }
 
   const date = new Date(dateValue);
 
   if (Number.isNaN(date.getTime())) {
-    return "Membre StudentSwap";
+    return "Membre Swapply";
   }
 
   return `Membre depuis ${new Intl.DateTimeFormat("fr-FR", {
@@ -60,6 +66,8 @@ function AccueilProfil() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [articles, setArticles] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [articlesLoading, setArticlesLoading] = useState(true);
   const [error, setError] = useState("");
@@ -73,10 +81,13 @@ function AccueilProfil() {
         setArticlesLoading(true);
         setError("");
 
-        const [profileData, articlesData] = await Promise.all([
-          getMyProfile(),
-          getMyArticles(),
-        ]);
+        const [profileData, articlesData, favoritesData, subscriptionsData] =
+          await Promise.all([
+            getMyProfile(),
+            getMyArticles(),
+            getFavorites().catch(() => []),
+            getMySubscriptions().catch(() => []),
+          ]);
 
         if (cancelled) {
           return;
@@ -87,6 +98,14 @@ function AccueilProfil() {
           Array.isArray(articlesData)
             ? articlesData
             : articlesData?.rows || articlesData?.articles || [],
+        );
+        setFavorites(
+          (Array.isArray(favoritesData) ? favoritesData : [])
+            .map((favorite) => favorite?.article || favorite?.Article || favorite)
+            .filter((article) => article?.Id_articles),
+        );
+        setSubscriptions(
+          Array.isArray(subscriptionsData) ? subscriptionsData : [],
         );
       } catch (requestError) {
         if (!cancelled) {
@@ -149,7 +168,7 @@ function AccueilProfil() {
   }
 
   return (
-    <section className="min-h-full overflow-y-auto overflow-x-hidden pb-8">
+    <section className="min-h-full overflow-y-auto overflow-x-hidden pb-8 px-1.5 pt-1">
       <div className="mx-auto w-full max-w-5xl">
         <header className="flex items-center justify-between gap-4">
           <div>
@@ -175,17 +194,12 @@ function AccueilProfil() {
         <section className="relative mt-4 overflow-visible rounded-[2rem] border-2 border-text bg-bleu px-4 pb-8 pt-5 text-white shadow-[5px_5px_0_rgba(14,11,31,0.85)] sm:px-6 sm:pt-6">
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="relative shrink-0">
-              {photoUrl ? (
-                <img
-                  src={photoUrl}
-                  alt={displayName}
-                  className="h-20 w-20 rounded-full border-4 border-text object-cover shadow-[3px_3px_0_rgba(14,11,31,0.9)] sm:h-24 sm:w-24"
-                />
-              ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-text bg-rose text-3xl font-bold text-text shadow-[3px_3px_0_rgba(14,11,31,0.9)] sm:h-24 sm:w-24">
-                  {getInitials(profile)}
-                </div>
-              )}
+              <UserAvatar
+                src={photoUrl}
+                name={getInitials(profile)}
+                alt={displayName}
+                className="h-20 w-20 border-4 border-text text-3xl shadow-[3px_3px_0_rgba(14,11,31,0.9)] sm:h-24 sm:w-24"
+              />
             </div>
 
             <div className="min-w-0">
@@ -254,7 +268,7 @@ function AccueilProfil() {
 
             <NavLink
               to="/create"
-              className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-text bg-primary px-3 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+              className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-text bg-jaune px-3 py-2 text-xs font-bold text-text shadow-[2px_2px_0_rgba(14,11,31,0.8)] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             >
               <Plus size={15} strokeWidth={2.6} />
               Ajouter
@@ -281,7 +295,13 @@ function AccueilProfil() {
                   <ProfilArticleCard
                     key={article.Id_articles}
                     article={article}
-                    showActions={false}
+                    onDeleted={(deletedId) =>
+                      setArticles((current) =>
+                        current.filter(
+                          (item) => item.Id_articles !== deletedId,
+                        ),
+                      )
+                    }
                   />
                 ))}
               </div>
@@ -296,6 +316,114 @@ function AccueilProfil() {
                 </NavLink>
               )}
             </>
+          )}
+        </section>
+
+        <section className="mt-8">
+          <div>
+            <h2 className="font-display text-xl font-bold text-text sm:text-2xl">
+              Mes favoris
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Les objets que tu as enregistrés
+            </p>
+          </div>
+
+          {articlesLoading ? (
+            <div className="mt-5 rounded-2xl border-2 border-text bg-white p-6 text-center text-sm text-muted">
+              Chargement des favoris...
+            </div>
+          ) : favorites.length === 0 ? (
+            <div className="mt-5 rounded-2xl border-2 border-dashed border-text bg-white p-7 text-center">
+              <p className="font-display text-base font-bold text-text">
+                Aucun favori
+              </p>
+              <p className="mt-2 text-sm text-muted">
+                Les objets que tu apprécies apparaîtront ici.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+                {favorites.slice(0, 4).map((article) => (
+                  <ProfilArticleCard
+                    key={article.Id_articles}
+                    article={article}
+                    showActions={false}
+                  />
+                ))}
+              </div>
+
+              {favorites.length > 4 && (
+                <NavLink
+                  to="/profile/favorites"
+                  className="mt-5 flex items-center justify-center gap-1 text-sm font-bold text-primary"
+                >
+                  Voir tous mes favoris
+                  <ChevronRight size={17} />
+                </NavLink>
+              )}
+            </>
+          )}
+        </section>
+
+        <section className="mt-8">
+          <div>
+            <h2 className="font-display text-xl font-bold text-text sm:text-2xl">
+              Mes abonnements
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Les membres que tu suis
+            </p>
+          </div>
+
+          {articlesLoading ? (
+            <div className="mt-5 rounded-2xl border-2 border-text bg-white p-6 text-center text-sm text-muted">
+              Chargement des abonnements...
+            </div>
+          ) : subscriptions.length === 0 ? (
+            <div className="mt-5 rounded-2xl border-2 border-dashed border-text bg-white p-7 text-center">
+              <p className="font-display text-base font-bold text-text">
+                Aucun abonnement
+              </p>
+              <p className="mt-2 text-sm text-muted">
+                Suis des membres depuis leur profil pour les retrouver ici.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-5 overflow-hidden rounded-2xl border-2 border-text bg-white shadow-[4px_4px_0_rgba(14,11,31,0.8)]">
+              {subscriptions.map((member, index) => (
+                <li
+                  key={member.Id_users}
+                  className={index > 0 ? "border-t-2 border-text" : ""}
+                >
+                  <NavLink
+                    to={`/users/${member.Id_users}`}
+                    className="flex items-center gap-3 p-3 transition hover:bg-background"
+                  >
+                    <UserAvatar
+                      src={resolvePhotoUrl(member.photos?.[0])}
+                      name={member.pseudo}
+                      className="h-11 w-11 border-2 border-text text-lg"
+                    />
+
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold text-text">
+                        {member.pseudo}
+                      </span>
+                      <span className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+                        <MapPin size={12} strokeWidth={2.4} />
+                        <span className="truncate">
+                          {member.ville?.nom || "Ville non renseignée"}
+                        </span>
+                      </span>
+                    </span>
+
+                    <ChevronRight size={18} className="shrink-0 text-muted" />
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       </div>

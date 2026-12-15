@@ -25,8 +25,9 @@ const normalizeSubCategory = (subCategory) => {
 
     // On garantit que l'interface dispose toujours
     // de la propriété utilisée par AdminTags.
+    // Les IDs sont des UUID : on ne fait PAS de Number().
     Id_subCategories: id !== undefined && id !== null
-      ? Number(id)
+      ? String(id)
       : null,
   };
 };

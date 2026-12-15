@@ -5,6 +5,7 @@ function ArticleCategoryFields({
     categoryId,
     subCategoryId,
     etatId,
+    isSubCategoryAuto = false,
     onCategoryChange,
     onSubCategoryChange,
     onEtatChange,
@@ -93,6 +94,12 @@ function ArticleCategoryFields({
               );
             })}
           </select>
+
+          {isSubCategoryAuto && subCategoryId && (
+            <p className="mt-2 text-xs text-muted">
+              Choisie automatiquement d'après ton titre. Tu peux la modifier.
+            </p>
+          )}
         </div>
   
         <div>

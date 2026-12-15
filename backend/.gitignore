@@ -1,2 +1,7 @@
 .env
 /node_modules
+# Fichiers envoyés par les utilisateurs (données personnelles)
+/uploads/
+
+# Copies de sauvegarde locales
+*.avant-*

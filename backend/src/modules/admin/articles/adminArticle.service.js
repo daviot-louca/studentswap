@@ -1,3 +1,4 @@
+import { informUserOfModeration } from "../moderation/adminModeration.service.js";
 import { Op } from "sequelize";
 
 import Article from "../../../models/Article.js";
@@ -172,14 +173,23 @@ export const updateAdminArticleService = async (id, data) => {
   return await getAdminArticleByIdService(id);
 };
 
-export const deleteAdminArticleService = async (id) => {
+export const deleteAdminArticleService = async (id, reason = null) => {
   const article = await Article.findByPk(id);
 
   if (!article) {
     return false;
   }
 
+  const owner = await User.findByPk(article.Id_users);
+
   await article.destroy();
+
+  // Exposé des motifs (DSA, art. 17)
+  await informUserOfModeration({
+    user: owner,
+    decision: `suppression de ton annonce « ${article.titre} »`,
+    reason,
+  });
 
   return true;
 };

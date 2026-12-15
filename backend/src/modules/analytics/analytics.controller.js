@@ -1,3 +1,4 @@
+import { getAnalyticsInsightsService } from "./insights.service.js";
 import {
   getAnalyticsOverviewService,
   getAnalyticsActivityService,
@@ -178,3 +179,15 @@ export const getAnalyticsReportsController =
       );
     }
   };
+export const getAnalyticsInsightsController = async (req, res) => {
+  try {
+    const data = await getAnalyticsInsightsService(req.query);
+
+    return res.status(200).json({
+      success: true,
+      data,
+    });
+  } catch (error) {
+    return sendAnalyticsError(res, error, "insights");
+  }
+};

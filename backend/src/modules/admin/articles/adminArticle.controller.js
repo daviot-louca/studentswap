@@ -70,7 +70,7 @@ export const deleteAdminArticleController = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const deleted = await deleteAdminArticleService(id);
+    const deleted = await deleteAdminArticleService(id, req.body?.reason);
 
     if (!deleted) {
       return res.status(404).json({

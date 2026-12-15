@@ -37,9 +37,9 @@ function MessageBubble({
         }`}
     >
       <div
-        className={`max-w-[80%] overflow-hidden rounded-2xl px-4 py-3 ${isMine
+        className={`max-w-[85%] overflow-hidden rounded-3xl px-4 py-2.5 sm:max-w-[75%] lg:max-w-[60%] ${isMine
             ? "rounded-br-md bg-primary text-white"
-            : "rounded-bl-md bg-white text-text shadow-sm"
+            : "rounded-bl-md bg-white text-text ring-1 ring-text/5"
           }`}
       >
         {photoUrl && (
@@ -63,14 +63,19 @@ function MessageBubble({
         )}
 
         {content && (
-          <p className="whitespace-pre-wrap wrap-break-word text-sm leading-5">
+          <p
+            className={`whitespace-pre-wrap break-words text-sm leading-5 ${isMine
+                ? "text-white"
+                : "text-gray-900"
+              }`}
+          >
             {content}
           </p>
         )}
 
         {date && (
           <p
-            className={`mt-1 text-[10px] ${isMine
+            className={`mt-0.5 text-right text-[10px] tabular-nums ${isMine
                 ? "text-white/70"
                 : "text-muted"
               }`}

@@ -10,6 +10,7 @@ import adminModeration from "../modules/admin/moderation/adminModeration.routes.
 import adminDashboard from "../modules/admin/dashboard/adminDashboard.routes.js";
 import adminAnalytics from "../modules/analytics/analytics.routes.js";
 import adminRoles from "../modules/admin/roles/roles.routes.js";
+import adminPointsSwap from "../modules/admin/pointsSwap/adminPointSwap.routes.js";
 
 import AuthMiddleware from "../middlewares/auth.middlewares.js";
 import adminMiddleware from "../middlewares/admin.middlewares.js";
@@ -29,5 +30,6 @@ router.use("/moderation", adminModeration);
 router.use("/dashboard", adminDashboard);
 router.use("/analytics", adminAnalytics);
 router.use("/roles", adminRoles);
+router.use("/points-swap", adminPointsSwap);
 
 export default router;

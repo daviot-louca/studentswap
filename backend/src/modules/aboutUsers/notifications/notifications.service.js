@@ -1,6 +1,17 @@
 import webpush from "web-push";
 
-import { Notification, UserPushSubscription } from "../../../models/index.js";
+import { Op } from "sequelize";
+
+import { emitToUsers } from "../../../chats/io.js";
+
+import {
+  Notification,
+  UserPushSubscription,
+  ConversationParticipant,
+  Messages,
+  PropositionTroc,
+  Article,
+} from "../../../models/index.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -47,7 +58,7 @@ const sendPushNotification = async ({ userId, notification }) => {
   }
 
   const payload = JSON.stringify({
-    title: "StudentSwap",
+    title: "Swapply",
     body: notification.contenu,
     type: notification.type,
     notificationId: notification.Id_notifications,
@@ -123,6 +134,58 @@ export const getUserNotifications = async (userId, options = {}) => {
     notifications,
     unreadCount,
   };
+};
+
+/**
+ * Compteurs des pastilles (notifications, messages non lus et
+ * matchs en attente) en une seule requête légère, sans renvoyer
+ * les listes.
+ */
+export const getUnreadCounts = async (userId) => {
+  const participations = await ConversationParticipant.findAll({
+    where: { Id_users: userId },
+    attributes: ["Id_conversations"],
+    raw: true,
+  });
+
+  const conversationIds = participations.map(
+    (participation) => participation.Id_conversations,
+  );
+
+  const [notifications, messages, matchs] = await Promise.all([
+    Notification.count({
+      where: { Id_users: userId, lu: false },
+    }),
+
+    conversationIds.length
+      ? Messages.count({
+          where: {
+            Id_conversations: { [Op.in]: conversationIds },
+            Id_users: { [Op.ne]: userId },
+            lu: false,
+          },
+        })
+      : 0,
+
+    // Matchs : demandes reçues en attente sur mes articles
+    PropositionTroc.count({
+      where: {
+        statut: "en_attente",
+        Id_users: { [Op.ne]: userId },
+      },
+      include: [
+        {
+          model: Article,
+          as: "article",
+          attributes: [],
+          where: { Id_users: userId },
+          required: true,
+        },
+      ],
+    }),
+  ]);
+
+  return { notifications, messages, matchs };
 };
 
 /**
@@ -262,6 +325,9 @@ export const createNotification = async ({
     updated_at: new Date(),
   });
 
+  // Affichage immédiat dans l'app (pastilles, liste des notifications)
+  emitToUsers([userId], "notification:new", notification);
+
   /*
    * Une erreur Web Push ne doit jamais
    * empêcher la création de la notification
@@ -277,4 +343,28 @@ export const createNotification = async ({
   }
 
   return notification;
+};
+
+/**
+ * Envoie la même notification (base + push) à plusieurs utilisateurs.
+ * Les doublons sont ignorés ; une erreur sur un destinataire
+ * n'empêche pas les autres envois.
+ */
+export const notifyUsers = async (
+  userIds,
+  { type, contenu, articleId = null },
+) => {
+  const uniqueIds = [...new Set(userIds.filter(isValidUuid))];
+
+  const results = await Promise.allSettled(
+    uniqueIds.map((userId) =>
+      createNotification({ userId, type, contenu, articleId }),
+    ),
+  );
+
+  results
+    .filter((result) => result.status === "rejected")
+    .forEach((result) =>
+      console.error("Erreur envoi notification :", result.reason),
+    );
 };

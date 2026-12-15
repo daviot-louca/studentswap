@@ -1,5 +1,5 @@
 {
-  "name": "studentswap",
+  "name": "swapply",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "vite build && rsync -az --delete dist/ louca@192.168.1.200:/tmp/studentswap-dist/ && ssh -t louca@192.168.1.200 'sudo rsync -a /tmp/studentswap-dist/ /var/www/studentswap/ && sudo systemctl reload nginx'",
+    "deploy:local": "vite build && sudo rm -rf /var/www/studentswap/* && sudo cp -r dist/* /var/www/studentswap/ && sudo systemctl reload nginx"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

@@ -8,7 +8,7 @@ import {
   deletesubCategories,
 } from "./subCategories.controller.js";
 
-import authMiddleware from "../../../middlewares/auth.middlewares.js";
+import authMiddleware, { optionalAuth } from "../../../middlewares/auth.middlewares.js";
 import adminMiddleware from "../../../middlewares/admin.middlewares.js";
 import { validate } from "../../../middlewares/validation.middlewares.js";
 import {
@@ -18,7 +18,7 @@ import {
 const router = Router();
 
 // Récupérer toutes les sous-catégories
-router.get("/", authMiddleware, allsubCategories);
+router.get("/", optionalAuth, allsubCategories);
 
 // Ajouter une sous-catégorie - admin uniquement
 router.post(
@@ -30,7 +30,7 @@ router.post(
 );
 
 // Récupérer une sous-catégorie
-router.get("/:id", authMiddleware, addonesubCategories);
+router.get("/:id", optionalAuth, addonesubCategories);
 
 // Modifier une sous-catégorie - admin uniquement
 router.patch(

@@ -62,7 +62,7 @@ function UserEditModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 p-4">
-      <div className="w-full max-w-xl rounded-2xl border-2 border-text bg-white shadow-[6px_6px_0_rgba(14,11,31,0.8)]">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border-2 border-text bg-white shadow-[6px_6px_0_rgba(14,11,31,0.8)]">
         <div className="flex items-center justify-between border-b-2 border-text px-6 py-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-text bg-jaune font-bold">

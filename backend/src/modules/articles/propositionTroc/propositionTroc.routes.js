@@ -6,12 +6,14 @@ import {
   createPropositionTroc,
   updatePropositionTroc,
   deletePropositionTroc,
+  confirmReception,
 } from "./propositionTroc.controller.js";
 
 import authMiddleware from "../../../middlewares/auth.middlewares.js";
 import {
   createPropositionTrocSchema,
   updatePropositionTrocSchema,
+  confirmReceptionSchema,
 } from "./propositionTroc.schema.js";
 
 import { validate } from "../../../middlewares/validation.middlewares.js";
@@ -37,6 +39,14 @@ router.patch(
   authMiddleware,
   validate(updatePropositionTrocSchema),
   updatePropositionTroc,
+);
+
+// Confirmer la réception ou signaler un problème
+router.post(
+  "/:id/reception",
+  authMiddleware,
+  validate(confirmReceptionSchema),
+  confirmReception,
 );
 
 // Supprimer / annuler une proposition

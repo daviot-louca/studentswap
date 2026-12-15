@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 import app from "../src/app.js";
 
 const ARTICLE_ID = "90000000-0000-4000-8000-000000000001";
@@ -10,7 +11,7 @@ const login = async () => {
     password: "StudentSwap123!",
   });
 
-  return response.body.token;
+  return getAuthToken(response);
 };
 
 describe("FAVORIS", () => {

@@ -56,6 +56,24 @@ export async function getSwipeArticles(filters = {}) {
     params.Id_villes = filters.Id_villes;
   }
 
+  // Autour de moi : rayon en km (position du profil ou du navigateur)
+  if (filters.rayon) {
+    params.rayon = filters.rayon;
+  }
+
+  if (filters.lat && filters.lng) {
+    params.lat = filters.lat;
+    params.lng = filters.lng;
+  }
+
+  if (filters.includeSeen) {
+    params.includeSeen = "true";
+  }
+
+  if (filters.offset) {
+    params.offset = filters.offset;
+  }
+
   const response = await client.get("/articles/swipe", {
     params,
   });

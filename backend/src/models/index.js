@@ -19,7 +19,9 @@ import Report from "./Report.js";
 import ArticlePhoto from "./ArticlePhoto.js";
 import PropositionTroc from "./PropositionTroc.js";
 import Role from "./Role.js";
-import Messages from "./messages.js";
+import Messages from "./Messages.js";
+import PointSwap from "./PointSwap.js";
+import RendezVous from "./RendezVous.js";
 import TypeAnnonceModel from "./TypeAnnonce.js";
 import SouhaitEchangeModel from "./SouhaitEchange.js";
 
@@ -466,6 +468,41 @@ SouhaitEchange.belongsTo(Article, {
 });
 
 /* =========================================================
+   POINTS SWAP <=> RENDEZ-VOUS
+========================================================= */
+
+Ville.hasMany(PointSwap, {
+  foreignKey: "Id_villes",
+  as: "pointsSwap",
+});
+
+PointSwap.belongsTo(Ville, {
+  foreignKey: "Id_villes",
+  as: "ville",
+});
+
+PointSwap.hasMany(RendezVous, {
+  foreignKey: "Id_points_swap",
+  as: "rendezVous",
+});
+
+RendezVous.belongsTo(PointSwap, {
+  foreignKey: "Id_points_swap",
+  as: "pointSwap",
+});
+
+PropositionTroc.hasMany(RendezVous, {
+  foreignKey: "Id_propositions_troc",
+  as: "rendezVous",
+  onDelete: "CASCADE",
+});
+
+RendezVous.belongsTo(PropositionTroc, {
+  foreignKey: "Id_propositions_troc",
+  as: "proposition",
+});
+
+/* =========================================================
    EXPORTS
 ========================================================= */
 
@@ -494,4 +531,6 @@ export {
   Role,
   TypeAnnonce,
   SouhaitEchange,
+  PointSwap,
+  RendezVous,
 };

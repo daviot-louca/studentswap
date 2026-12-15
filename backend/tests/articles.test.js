@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 import app from "../src/app.js";
 
 const USER_ID = "80000000-0000-4000-8000-000000000001";
@@ -14,7 +15,7 @@ const login = async () => {
   });
 
   return {
-    token: response.body.token,
+    token: getAuthToken(response),
     user: response.body.user,
   };
 };
@@ -68,6 +69,11 @@ describe("ARTICLES - Articles", () => {
   it("doit permettre à un utilisateur authentifié de créer un article", async () => {
     const { token } = await login();
 
+    // Les ids des types d'annonce sont générés par le seeder
+    const types = await request(app).get("/api/typeAnnonce");
+    const typeList = types.body.data ?? types.body.typesAnnonce ?? types.body;
+    const Id_typeAnnonce = (Array.isArray(typeList) ? typeList : [])[0]?.Id_typeAnnonce;
+
     const response = await request(app)
       .post("/api/articles")
       .set("Authorization", `Bearer ${token}`)
@@ -76,6 +82,7 @@ describe("ARTICLES - Articles", () => {
         description: "Article créé automatiquement pendant les tests.",
         Id_subCategories: SUBCATEGORY_ID,
         Id_etatArticle: ETAT_ID,
+        Id_typeAnnonce,
       });
 
     expect(response.status).toBe(201);

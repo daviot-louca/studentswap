@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 import app from "../src/app.js";
 
 const INVALID_ID = "99999999-9999-4999-8999-999999999999";
@@ -12,7 +13,7 @@ const login = async () => {
       password: "StudentSwap123!",
     });
 
-  return response.body.token;
+  return getAuthToken(response);
 };
 
 describe("TAGS", () => {

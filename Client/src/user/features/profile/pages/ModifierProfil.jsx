@@ -9,11 +9,30 @@ import {
   uploadMyPhoto,
   updateMyProfile,
 } from "../api/profile.api";
+import UserAvatar from "../../../shared/components/UserAvatar";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://swapply.loucadaviot.fr";
 
+/**
+ * Construit l'URL de la photo.
+ *
+ * Le backend peut renvoyer :
+ * - une URL complète
+ * - /uploads/photo.jpg
+ * - uploads/photo.jpg
+ * - photo.jpg
+ */
 function resolvePhotoUrl(value) {
   if (!value) return "";
+
+  // Si ce n'est pas une chaîne, on évite une erreur avec startsWith()
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  // URL déjà complète ou preview locale
   if (
     value.startsWith("http://") ||
     value.startsWith("https://") ||
@@ -22,14 +41,21 @@ function resolvePhotoUrl(value) {
     return value;
   }
 
-  return `${API_URL}${value.startsWith("/") ? "" : "/"}${value}`;
+  // Le backend renvoie déjà un chemin complet
+  if (value.startsWith("/uploads/")) {
+    return `${API_URL}${value}`;
+  }
+
+  if (value.startsWith("uploads/")) {
+    return `${API_URL}/${value}`;
+  }
+
+  // Si le backend renvoie uniquement le nom du fichier
+  return `${API_URL}/uploads/${value}`;
 }
 
 function getInitials(user) {
-  return (
-    user?.pseudo?.[0]?.toUpperCase() ||
-    "U"
-  );
+  return user?.pseudo?.[0]?.toUpperCase() || "U";
 }
 
 function ModifierProfil() {
@@ -37,6 +63,7 @@ function ModifierProfil() {
   const fileInputRef = useRef(null);
 
   const [profile, setProfile] = useState(null);
+
   const [form, setForm] = useState({
     prenom: "",
     nom: "",
@@ -46,16 +73,34 @@ function ModifierProfil() {
   });
 
   const [villes, setVilles] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [photoLoading, setPhotoLoading] = useState(false);
+
   const [preview, setPreview] = useState("");
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const photo = profile?.photos?.[0]?.photo || "";
+  /*
+   * Récupération de la photo depuis le profil.
+   *
+   * On accepte plusieurs structures possibles afin d'éviter
+   * que l'affichage casse si le backend change légèrement.
+   */
+  const photo =
+    profile?.photos?.[0]?.photo ||
+    profile?.photos?.[0]?.url ||
+    profile?.photos?.[0]?.path ||
+    profile?.photo ||
+    "";
+
   const photoUrl = preview || resolvePhotoUrl(photo);
 
+  /*
+   * Chargement du profil et des villes.
+   */
   useEffect(() => {
     const loadProfile = async () => {
       try {
@@ -68,6 +113,7 @@ function ModifierProfil() {
         ]);
 
         setProfile(user);
+
         setForm({
           prenom: user?.prenom || "",
           nom: user?.nom || "",
@@ -83,9 +129,9 @@ function ModifierProfil() {
           Array.isArray(villesData)
             ? villesData
             : villesData?.rows ||
-              villesData?.data ||
-              villesData?.villes ||
-              [],
+            villesData?.data ||
+            villesData?.villes ||
+            [],
         );
       } catch (err) {
         console.error("Erreur chargement profil :", err);
@@ -94,7 +140,7 @@ function ModifierProfil() {
           "Réponse backend complète :",
           JSON.stringify(err.response?.data, null, 2),
         );
-        
+
         console.error(
           "Détails validation :",
           JSON.stringify(err.response?.data?.details, null, 2),
@@ -102,8 +148,8 @@ function ModifierProfil() {
 
         setError(
           err.response?.data?.message ||
-            err.response?.data?.error ||
-            "Impossible de charger votre profil.",
+          err.response?.data?.error ||
+          "Impossible de charger votre profil.",
         );
       } finally {
         setLoading(false);
@@ -113,75 +159,156 @@ function ModifierProfil() {
     loadProfile();
   }, []);
 
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
+  /*
+   * Nettoyage des previews temporaires.
+   */
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
   }, [preview]);
 
+  /*
+   * Upload d'une nouvelle photo.
+   */
   const handlePhotoChange = async (event) => {
     const file = event.target.files?.[0];
+
+    // Permet de sélectionner à nouveau le même fichier
     event.target.value = "";
+
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
       setError("Choisissez une image JPG, PNG ou WebP.");
+      setSuccess("");
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError("La photo ne doit pas dépasser 5 Mo.");
+    // La photo est réduite avant l'envoi : seule une image énorme est refusée
+    if (file.size > 30 * 1024 * 1024) {
+      setError("La photo ne doit pas dépasser 30 Mo.");
+      setSuccess("");
       return;
     }
 
     const nextPreview = URL.createObjectURL(file);
+
     setPreview(nextPreview);
     setError("");
     setSuccess("");
 
     try {
       setPhotoLoading(true);
-      const uploadedPhoto = await uploadMyPhoto(file);
-      setProfile((current) => ({
-        ...current,
-        photos: uploadedPhoto ? [uploadedPhoto] : current?.photos,
-      }));
+
+      /*
+       * Upload vers le backend.
+       */
+      await uploadMyPhoto(file);
+
+      /*
+       * On recharge le profil depuis le backend.
+       *
+       * C'est volontaire : cela garantit que profile.photos
+       * possède exactement la même structure que celle utilisée
+       * par GET /users/me.
+       */
+      const updatedProfile = await getMyProfile();
+      console.log("PROFIL APRÈS UPLOAD :", updatedProfile);
+
+      console.log("PHOTOS :", updatedProfile?.photos);
+      
+      console.log("PHOTO :", updatedProfile?.photos?.[0]);
+      setProfile(updatedProfile);
+
       setSuccess("Photo de profil mise à jour.");
+
       URL.revokeObjectURL(nextPreview);
       setPreview("");
     } catch (requestError) {
+      console.error(
+        "Erreur upload photo :",
+        requestError,
+      );
+
+      console.error(
+        "Statut :",
+        requestError.response?.status,
+      );
+
+      console.error(
+        "Réponse backend :",
+        requestError.response?.data,
+      );
+
       URL.revokeObjectURL(nextPreview);
       setPreview("");
+
       setError(
         requestError.response?.data?.message ||
-          requestError.response?.data?.error ||
-          "Impossible d'envoyer la photo.",
+        requestError.response?.data?.error ||
+        "Impossible d'envoyer la photo.",
       );
     } finally {
       setPhotoLoading(false);
     }
   };
 
+  /*
+   * Suppression de la photo.
+   */
   const handlePhotoDelete = async () => {
-    const photoId = profile?.photos?.[0]?.Id_usersPhotos;
+    const photoId =
+      profile?.photos?.[0]?.Id_usersPhotos ||
+      profile?.photos?.[0]?.id;
+
     if (!photoId || photoLoading) return;
-    if (!window.confirm("Supprimer votre photo de profil ?")) return;
+
+    if (
+      !window.confirm(
+        "Supprimer votre photo de profil ?",
+      )
+    ) {
+      return;
+    }
 
     try {
       setPhotoLoading(true);
-      await deleteMyPhoto(photoId);
-      setProfile((current) => ({ ...current, photos: [] }));
-      setSuccess("Photo de profil supprimée.");
       setError("");
+      setSuccess("");
+
+      await deleteMyPhoto(photoId);
+
+      /*
+       * On recharge le profil pour être certain d'avoir
+       * l'état réel retourné par le backend.
+       */
+      const updatedProfile = await getMyProfile();
+
+      setProfile(updatedProfile);
+
+      setSuccess("Photo de profil supprimée.");
     } catch (requestError) {
+      console.error(
+        "Erreur suppression photo :",
+        requestError,
+      );
+
       setError(
         requestError.response?.data?.message ||
-          requestError.response?.data?.error ||
-          "Impossible de supprimer la photo.",
+        requestError.response?.data?.error ||
+        "Impossible de supprimer la photo.",
       );
     } finally {
       setPhotoLoading(false);
     }
   };
 
+  /*
+   * Gestion des champs du formulaire.
+   */
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -194,6 +321,9 @@ function ModifierProfil() {
     setSuccess("");
   };
 
+  /*
+   * Enregistrement du profil.
+   */
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -224,10 +354,12 @@ function ModifierProfil() {
         "Erreur modification profil :",
         err,
       );
+
       console.error(
         "Statut :",
         err.response?.status,
       );
+
       console.error(
         "Réponse backend :",
         err.response?.data,
@@ -235,14 +367,17 @@ function ModifierProfil() {
 
       setError(
         err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Impossible de modifier votre profil.",
+        err.response?.data?.error ||
+        "Impossible de modifier votre profil.",
       );
     } finally {
       setSaving(false);
     }
   };
 
+  /*
+   * Gestion d'une image qui ne peut pas être chargée.
+   */
   if (loading) {
     return (
       <section className="flex h-full items-center justify-center">
@@ -254,8 +389,8 @@ function ModifierProfil() {
   }
 
   return (
-    <section className="h-full overflow-y-auto pb-6">
-      <div className="rounded-4xl bg-text p-5 shadow-[5px_5px_0_rgba(14,11,31,0.85)]">
+    <section className="h-full overflow-y-auto pb-6 px-1.5 pt-1">
+      <div className="rounded-4xl bg-bleu p-5 shadow-[5px_5px_0_rgba(14,11,31,0.85)]">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -274,28 +409,29 @@ function ModifierProfil() {
 
         <div className="mt-6 flex flex-col items-center">
           <div className="relative">
-            {photoUrl ? (
-              <img
-                src={photoUrl}
-                alt={form.pseudo || "Ma photo de profil"}
-                className="h-24 w-24 rounded-full border-4 border-text object-cover shadow-[4px_4px_0_rgba(14,11,31,0.9)]"
-              />
-            ) : (
-              <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-text bg-rose text-3xl font-bold shadow-[4px_4px_0_rgba(14,11,31,0.9)]">
-                {getInitials(profile || form)}
-              </div>
-            )}
+            <UserAvatar
+              src={photoUrl}
+              name={getInitials(profile || form)}
+              alt={form.pseudo || "Ma photo de profil"}
+              className="h-24 w-24 border-4 border-text text-3xl shadow-[4px_4px_0_rgba(14,11,31,0.9)]"
+            />
 
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() =>
+                fileInputRef.current?.click()
+              }
               disabled={photoLoading}
-              className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-text bg-primary text-text shadow-[2px_2px_0_rgba(14,11,31,0.9)] disabled:opacity-50"
+              className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-text shadow-[2px_2px_0_rgba(14,11,31,0.9)] disabled:opacity-50"
               aria-label="Changer la photo"
               title="Changer la photo"
             >
-              <Camera size={16} />
+              <Camera
+                size={16}
+                color="white"
+              />
             </button>
+
             <input
               ref={fileInputRef}
               type="file"
@@ -376,11 +512,16 @@ function ModifierProfil() {
 
             {villes.map((ville) => {
               const id =
-                ville.Id_villes ?? ville.id;
+                ville.Id_villes ??
+                ville.id;
 
               return (
-                <option key={id} value={id}>
-                  {ville.nom ?? ville.name}
+                <option
+                  key={id}
+                  value={id}
+                >
+                  {ville.nom ??
+                    ville.name}
                 </option>
               );
             })}

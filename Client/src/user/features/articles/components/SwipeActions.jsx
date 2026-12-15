@@ -5,7 +5,7 @@ function SwipeActions({
   isFavorite = false,
 }) {
   return (
-    <div className="flex justify-center gap-8">
+    <div className="flex shrink-0 justify-center gap-6 pb-1 min-[360px]:gap-8">
       {/* Passer */}
       <button
         type="button"
@@ -54,7 +54,7 @@ function SwipeActions({
           alt={
             isFavorite
               ? "Article liké"
-              : "Article non liké"
+              : "Article passé"
           }
           className="h-15 w-15"
         />

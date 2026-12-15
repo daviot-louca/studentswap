@@ -24,12 +24,13 @@ const Onboarding4 = ({ onNext}) => {
     try {
       await subscribeToPushNotifications();
       onNext?.();
+      navigate("/home")
     } catch (err) {
       console.error("Erreur activation notifications :", err);
 
       setError(
         err?.message ||
-        "Impossible d'activer les notifications. Vous pourrez réessayer plus tard.",
+        "Impossible d'activer les notifications. Tu pourras réessayer plus tard.",
       );
     } finally {
       setLoading(false);
@@ -37,7 +38,7 @@ const Onboarding4 = ({ onNext}) => {
   };
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-background px-5 py-8">
+    <main className="flex min-h-screen w-full items-center justify-center bg-background px-5 pb-10">
       <div className="w-full max-w-md text-center">
         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
           <Bell
@@ -47,7 +48,7 @@ const Onboarding4 = ({ onNext}) => {
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Reste informé sur StudentSwap
+          Reste informé sur Swapply
         </h1>
 
         <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
@@ -143,7 +144,7 @@ const Onboarding4 = ({ onNext}) => {
 
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/home")}
           disabled={loading}
           className="mt-3 w-full px-5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
         >

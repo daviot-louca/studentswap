@@ -14,7 +14,8 @@ const sequelize = new Sequelize(
     logging: false,
 
     pool: {
-      max: 10,
+      // 2 instances PM2 x 20 = 40 connexions (Postgres : 100 par défaut)
+      max: 20,
       min: 0,
       acquire: 30000,
       idle: 10000,

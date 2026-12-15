@@ -1,4 +1,5 @@
 import { Op } from "sequelize";
+import { clearAuthCache } from "../../../middlewares/auth.middlewares.js";
 
 import User from "../../../models/User.js";
 import Role from "../../../models/Role.js";
@@ -365,6 +366,7 @@ export const updateAdminUserService = async ({
   user.updated_at = new Date();
 
   await user.save();
+  clearAuthCache(user.Id_users);
 
   return getAdminUserByIdService(id);
 };
@@ -385,6 +387,7 @@ export const deleteAdminUserService = async (
   }
 
   await user.destroy();
+  clearAuthCache(user.Id_users);
 
   return {
     message: "Utilisateur supprimé avec succès.",

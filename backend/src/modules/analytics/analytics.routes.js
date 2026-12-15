@@ -8,9 +8,13 @@ import {
   getAnalyticsSwipesController,
   getAnalyticsPropositionsController,
   getAnalyticsReportsController,
+  getAnalyticsInsightsController,
 } from "./analytics.controller.js";
 
 const router = Router();
+
+// Statistiques complètes calculées sur les tables réelles
+router.get("/insights", getAnalyticsInsightsController);
 
 router.get(
   "/overview",

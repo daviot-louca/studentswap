@@ -164,6 +164,18 @@ const User = sequelize.define(
       allowNull: false,
     },
 
+    // Fin d'une suspension temporaire : le compte redevient actif
+    suspended_until: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    // null = email pas encore confirmé (connexion refusée)
+    email_verified_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
     created_at: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -195,10 +207,43 @@ const User = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
+
+    newsletter_optin: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+
+    newsletter_optin_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    // Position GPS (navigateur) pour la recherche « autour de moi ».
+    // Donnée privée : jamais renvoyée aux autres utilisateurs.
+    latitude: {
+      type: DataTypes.DOUBLE,
+      allowNull: true,
+    },
+
+    longitude: {
+      type: DataTypes.DOUBLE,
+      allowNull: true,
+    },
+
+    localisation_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
 
   {
     tableName: "users",
+
+    // La position exacte n'est jamais chargée par défaut
+    defaultScope: {
+      attributes: { exclude: ["latitude", "longitude", "localisation_at"] },
+    },
 
     timestamps: false,
 

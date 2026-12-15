@@ -104,16 +104,13 @@ export const createArticlePhotoService = async (
       throw error;
     }
 
-    const protocol = req.headers["x-forwarded-proto"] || req.protocol;
-
-    const host = req.get("host");
-
     const createdPhotos = [];
 
     for (let index = 0; index < files.length; index += 1) {
       const file = files[index];
 
-      const url = `${protocol}://${host}/uploads/articles/${file.filename}`;
+      // Chemin relatif : survit à un changement de nom de domaine
+      const url = `/uploads/articles/${file.filename}`;
 
       const photo = await ArticlePhoto.create({
         Id_articles: articleId,
@@ -195,7 +192,8 @@ async function deleteFileFromUrl(url) {
       return;
     }
 
-    const pathname = new URL(url).pathname;
+    // Accepte une URL absolue (anciennes photos) ou un chemin relatif
+    const pathname = new URL(url, "http://localhost").pathname;
 
     const uploadsPrefix = "/uploads/articles/";
 

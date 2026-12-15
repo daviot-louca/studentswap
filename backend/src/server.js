@@ -1,11 +1,16 @@
 import "dotenv/config";
 import http from "http";
 import { Server } from "socket.io";
+import { createAdapter } from "@socket.io/postgres-adapter";
+import pg from "pg";
 
 import app from "./app.js";
 import { connectDatabase } from "./config/database.js";
 import socketAuth from "./chats/socket.auth.js";
 import conversationSocket from "./chats/conversation.socket.js";
+import { setIO, userRoom } from "./chats/io.js";
+import { startDataRetentionJob } from "./jobs/dataRetention.job.js";
+import { startRendezVousJob } from "./jobs/rendezVous.job.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
@@ -15,6 +20,7 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://192.168.1.34:5173",
+  "https://swapply.loucadaviot.fr"
 ]
   .flatMap((value) => (value ? value.split(",") : []))
   .map((origin) => origin.trim().replace(/\/$/, ""))
@@ -43,6 +49,28 @@ const io = new Server(httpServer, {
   maxHttpBufferSize: 1e6,
 });
 
+/*
+ * Mode cluster (PM2, une instance par CPU) : l'adaptateur Postgres relaie
+ * les événements Socket.IO entre les instances (LISTEN/NOTIFY), pour qu'un
+ * message émis par une instance atteigne les clients connectés à l'autre.
+ */
+const adapterPool = new pg.Pool({
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: Number(process.env.DB_PORT),
+  max: 2,
+});
+
+adapterPool.on("error", (error) => {
+  console.error("❌ Erreur Postgres (adaptateur Socket.IO) :", error?.message || error);
+});
+
+io.adapter(createAdapter(adapterPool));
+
+setIO(io);
+
 io.use(socketAuth);
 
 io.on("connection", (socket) => {
@@ -55,7 +83,9 @@ io.on("connection", (socket) => {
 
   console.log("🔌 Socket.IO connecté :", socket.id);
 
-  socket.onAny((event) => {
+  // Middleware de paquets : contrairement à onAny, il bloque réellement
+  // l'événement (le gestionnaire n'est pas appelé sans next()).
+  socket.use(([event], next) => {
     const now = Date.now();
 
     if (now - windowStartedAt >= RATE_WINDOW_MS) {
@@ -75,13 +105,20 @@ io.on("connection", (socket) => {
         );
       }
 
+      // Événement ignoré
       return;
     }
 
     if (process.env.NODE_ENV !== "production") {
       console.log(`📡 Événement Socket.IO : ${event}`);
     }
+
+    next();
   });
+
+  // Room personnelle : notifications, messages et échanges en temps réel,
+  // rejointe à chaque (re)connexion
+  socket.join(userRoom(socket.user.id));
 
   conversationSocket(io, socket);
 
@@ -96,16 +133,31 @@ const startServer = async () => {
   try {
     await connectDatabase();
 
+    await adapterPool.query(`
+      CREATE TABLE IF NOT EXISTS socket_io_attachments (
+        id          bigserial UNIQUE,
+        created_at  timestamptz DEFAULT NOW(),
+        payload     bytea
+      );
+    `);
+
+    // Durées de conservation RGPD
+    // En cluster, la tâche ne tourne que sur la première instance
+    if (!process.env.NODE_APP_INSTANCE || process.env.NODE_APP_INSTANCE === "0") {
+      startDataRetentionJob();
+      startRendezVousJob();
+    }
+
     httpServer.listen(PORT, HOST, () => {
       console.log(
-        `🚀 StudentSwap API démarrée sur ${HOST}:${PORT}`,
+        `🚀 Swapply API démarrée sur ${HOST}:${PORT}`,
       );
 
       console.log("🔌 Socket.IO actif");
     });
   } catch (error) {
     console.error(
-      "❌ Impossible de démarrer StudentSwap :",
+      "❌ Impossible de démarrer Swapply :",
       error?.message || error,
     );
 

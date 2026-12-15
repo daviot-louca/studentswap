@@ -7,6 +7,7 @@ import {
   deleteUserPhoto,
 } from "./userPhotos.controller.js";
 
+import stripImageMetadata from "../../../middlewares/stripImageMetadata.middleware.js";
 import authMiddleware from "../../../middlewares/auth.middlewares.js";
 import { uploadProfilePhoto } from "../../../middlewares/upload.middleware.js";
 const router = Router();
@@ -22,6 +23,7 @@ router.post(
   "/",
   authMiddleware,
   uploadProfilePhoto,
+  stripImageMetadata,
   createUserPhoto,
 );
 

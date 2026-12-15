@@ -18,8 +18,12 @@ export const getPushPublicKey = () => {
 
 export const getUserPushSubscriptions = async (userId) => {
   if (!userId) {
-    const error = new Error("Utilisateur non authentifié.");
+    const error = new Error(
+      "Utilisateur non authentifié.",
+    );
+
     error.statusCode = 401;
+
     throw error;
   }
 
@@ -44,8 +48,12 @@ export const getPushSubscriptionById = async ({
   subscriptionId,
 }) => {
   if (!userId) {
-    const error = new Error("Utilisateur non authentifié.");
+    const error = new Error(
+      "Utilisateur non authentifié.",
+    );
+
     error.statusCode = 401;
+
     throw error;
   }
 
@@ -76,8 +84,12 @@ export const savePushSubscription = async ({
   auth,
 }) => {
   if (!userId) {
-    const error = new Error("Utilisateur non authentifié.");
+    const error = new Error(
+      "Utilisateur non authentifié.",
+    );
+
     error.statusCode = 401;
+
     throw error;
   }
 
@@ -124,8 +136,12 @@ export const deletePushSubscription = async ({
   endpoint,
 }) => {
   if (!userId) {
-    const error = new Error("Utilisateur non authentifié.");
+    const error = new Error(
+      "Utilisateur non authentifié.",
+    );
+
     error.statusCode = 401;
+
     throw error;
   }
 
@@ -154,8 +170,12 @@ export const deletePushSubscriptionById = async ({
   subscriptionId,
 }) => {
   if (!userId) {
-    const error = new Error("Utilisateur non authentifié.");
+    const error = new Error(
+      "Utilisateur non authentifié.",
+    );
+
     error.statusCode = 401;
+
     throw error;
   }
 

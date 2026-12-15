@@ -8,7 +8,7 @@ import {
   deleteRegion,
 } from "./regions.controller.js";
 
-import authMiddleware from "../../../middlewares/auth.middlewares.js";
+import authMiddleware, { optionalAuth } from "../../../middlewares/auth.middlewares.js";
 import adminMiddleware from "../../../middlewares/admin.middlewares.js";
 import { createRegionSchema, updateRegionSchema } from "./regions.schema.js";
 
@@ -16,10 +16,10 @@ import { validate } from "../../../middlewares/validation.middlewares.js";
 const router = Router();
 
 // Récupérer toutes les régions
-router.get("/", authMiddleware, allRegions);
+router.get("/", optionalAuth, allRegions);
 
 // Récupérer une région
-router.get("/:id", authMiddleware, region);
+router.get("/:id", optionalAuth, region);
 
 // Créer une région
 router.post(

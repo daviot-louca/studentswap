@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flag, MoreVertical, UserRound } from "lucide-react";
+import { ArrowLeft, Flag, MoreVertical, UserRound } from "lucide-react";
 
 import {
   getConversationTitle,
   getConversationUser,
   getUserAvatar,
 } from "../utils/conversations.utils";
+import UserAvatar from "../../../shared/components/UserAvatar";
 
 function ConversationHeader({ conversation, onReport }) {
   const navigate = useNavigate();
@@ -40,31 +41,25 @@ function ConversationHeader({ conversation, onReport }) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-16 items-center gap-2 border-b border-gray-100 bg-white px-3 py-3 sm:gap-3 sm:px-5 lg:px-8">
+    <header className="relative z-20 flex min-h-16 shrink-0 items-center gap-2 border-b-2 border-text/10 bg-white px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:gap-3 sm:px-5 md:pt-3">
       <button
         type="button"
         onClick={() => navigate("/messages")}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background text-xl transition hover:scale-105"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background text-text transition hover:bg-primary/10 active:scale-95"
         aria-label="Retour aux conversations"
       >
-        ←
+        <ArrowLeft size={20} />
       </button>
 
-      {avatar ? (
-        <img
-          src={avatar}
-          alt={title}
-          className="h-10 w-10 rounded-full object-cover"
-        />
-      ) : (
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">
-          {title.charAt(0).toUpperCase()}
-        </div>
-      )}
+      <UserAvatar
+        src={avatar}
+        name={title}
+        className="h-10 w-10"
+      />
 
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-sm font-bold text-text sm:text-base">{title}</h1>
-        <p className="text-xs text-muted">StudentSwap</p>
+        <p className="truncate text-xs text-muted">Conversation Swapply</p>
       </div>
 
       <div ref={menuRef} className="relative shrink-0">

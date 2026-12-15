@@ -2,7 +2,32 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
+// Gestion globale de l'installation PWA.
+window.__swapplyInstallPrompt =
+  window.__swapplyInstallPrompt || null;
 
+window.__swapplyInstallPromptListeners =
+  window.__swapplyInstallPromptListeners || new Set();
+
+// Capturer l'événement dès qu'il est émis.
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+
+  window.__swapplyInstallPrompt = event;
+
+  window.__swapplyInstallPromptListeners.forEach((listener) => {
+    listener(event);
+  });
+});
+
+// Détecter l'installation terminée.
+window.addEventListener("appinstalled", () => {
+  window.__swapplyInstallPrompt = null;
+
+  window.__swapplyInstallPromptListeners.forEach((listener) => {
+    listener(null);
+  });
+});
 const registerServiceWorker = async () => {
   if (!("serviceWorker" in navigator)) {
     console.warn(
@@ -146,8 +171,30 @@ const registerServiceWorker = async () => {
   }
 };
 
-const startApp = async () => {
-  await registerServiceWorker();
+/*
+ * Après un déploiement, une page restée ouverte (ou la PWA) réclame
+ * des fichiers JS qui n'existent plus : sans ça, page blanche.
+ * On recharge une seule fois pour récupérer la nouvelle version.
+ */
+const RELOAD_KEY = "swapply-chunk-reload";
+
+window.addEventListener("vite:preloadError", (event) => {
+  if (sessionStorage.getItem(RELOAD_KEY)) {
+    return;
+  }
+
+  event.preventDefault();
+  sessionStorage.setItem(RELOAD_KEY, "1");
+  window.location.reload();
+});
+
+window.addEventListener("load", () => {
+  window.setTimeout(() => sessionStorage.removeItem(RELOAD_KEY), 10000);
+});
+
+const startApp = () => {
+  // Le Service Worker s'enregistre en arrière-plan : l'affichage n'attend pas
+  registerServiceWorker();
 
   createRoot(
     document.getElementById("root"),

@@ -13,6 +13,8 @@ const SwipeStack = forwardRef(function SwipeStack(
     articles = [],
     onSwipe,
     onArticleChange,
+    // false pour un visiteur sans compte : rien n'est enregistré côté serveur
+    trackSeen = true,
   },
   ref,
 ) {
@@ -21,6 +23,8 @@ const SwipeStack = forwardRef(function SwipeStack(
   const [isDragging, setIsDragging] = useState(false);
 
   const startX = useRef(0);
+  // Vrai glissement (> 5 px) : distingue un swipe d'un simple clic
+  const hasMovedRef = useRef(false);
   const currentArticle = articles[currentIndex];
 
   useEffect(() => {
@@ -46,7 +50,7 @@ const SwipeStack = forwardRef(function SwipeStack(
     }
 
     try {
-      if (article.Id_articles) {
+      if (trackSeen && article.Id_articles) {
         await addArticleVu(article.Id_articles, direction);
       }
     } catch (error) {
@@ -81,8 +85,8 @@ const SwipeStack = forwardRef(function SwipeStack(
 
   const handlePointerDown = (event) => {
     startX.current = event.clientX;
+    hasMovedRef.current = false;
     setIsDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handlePointerMove = (event) => {
@@ -91,7 +95,27 @@ const SwipeStack = forwardRef(function SwipeStack(
     }
 
     const distance = event.clientX - startX.current;
+
+    /*
+     * On ne capture le pointeur qu'une fois le glissement commencé :
+     * capturé dès l'appui, le navigateur (à la souris) envoie le clic
+     * au conteneur au lieu de la carte, qui ne s'ouvrait plus.
+     */
+    if (!hasMovedRef.current && Math.abs(distance) > 5) {
+      hasMovedRef.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+
     setDragX(distance);
+  };
+
+  // Un clic qui termine un glissement ne doit pas ouvrir l'annonce
+  const handleClickCapture = (event) => {
+    if (hasMovedRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      hasMovedRef.current = false;
+    }
   };
 
   const finishDrag = (distance) => {
@@ -157,6 +181,9 @@ const SwipeStack = forwardRef(function SwipeStack(
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onClickCapture={handleClickCapture}
+        // Bloque le drag natif du navigateur (images, liens) qui volait le swipe à la souris
+        onDragStart={(event) => event.preventDefault()}
         style={{
           transform: `translateX(${dragX}px) rotate(${rotation}deg)`,
           opacity,

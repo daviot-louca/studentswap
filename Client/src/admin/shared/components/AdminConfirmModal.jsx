@@ -29,7 +29,7 @@ function AdminConfirmModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="admin-confirm-modal-title"
-          className="w-full max-w-md rounded-2xl border-2 border-text bg-white p-6 shadow-[6px_6px_0_rgba(14,11,31,0.8)]"
+          className="max-h-[calc(100dvh-3rem)] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-text bg-white p-5 sm:p-6 shadow-[6px_6px_0_rgba(14,11,31,0.8)]"
         >
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-text bg-jaune font-display text-lg font-bold">

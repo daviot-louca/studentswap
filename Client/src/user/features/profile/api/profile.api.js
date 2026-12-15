@@ -1,4 +1,5 @@
 import client from "../../../shared/lib/api";
+import { compressImage } from "../../../shared/lib/compressImage";
 
 export const getMyProfile = async () => {
   const response = await client.get("/users/me");
@@ -14,6 +15,14 @@ export const exportMyData = async () => {
 export const getPublicProfile = async (userId) => {
   const response = await client.get(`/users/${userId}/public`);
   return response.data?.user ?? response.data?.data ?? response.data;
+};
+
+export const searchUsers = async (query) => {
+  const response = await client.get("/users/search", {
+    params: { q: query },
+  });
+
+  return response.data?.users ?? [];
 };
 
 export const getUserNotations = async (userId) => {
@@ -53,7 +62,7 @@ export const getMyPhotos = async () => {
 
 export const uploadMyPhoto = async (file) => {
   const formData = new FormData();
-  formData.append("photo", file);
+  formData.append("photo", await compressImage(file));
 
   const response = await client.post("/userPhotos", formData);
   return response.data?.photo ?? response.data?.data ?? response.data;
@@ -112,4 +121,10 @@ export const getVilles = async () => {
   const response = await client.get("/villes");
 
   return response.data?.data ?? response.data?.villes ?? response.data;
+};
+
+export const getMySubscriptions = async () => {
+  const response = await client.get("/subscriptions");
+
+  return response.data?.data ?? [];
 };

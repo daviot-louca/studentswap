@@ -9,10 +9,32 @@ import { Op } from "sequelize";
 
 import { trackEvent } from "../../analytics/analytics.service.js";
 import { ANALYTICS_EVENTS } from "../../analytics/analytics.events.js";
+import { sendMail } from "../../../utils/mailer.js";
 
 const PASSWORD_HASH_ROUNDS = 12;
 const JWT_ALGORITHM = "HS256";
-const DEFAULT_JWT_EXPIRES_IN = "24h";
+const DEFAULT_JWT_EXPIRES_IN = "90d";
+
+/*
+ * Génère le JWT de session.
+ * Utilisé à la connexion et à chaque /auth/me pour
+ * prolonger la session (session glissante) : l'utilisateur
+ * reste connecté tant qu'il ouvre l'app avant l'expiration.
+ */
+export const signAuthToken = (userId) =>
+  jwt.sign(
+    {
+      id: userId,
+    },
+
+    process.env.JWT_SECRET,
+
+    {
+      algorithm: JWT_ALGORITHM,
+
+      expiresIn: process.env.JWT_EXPIRES_IN || DEFAULT_JWT_EXPIRES_IN,
+    },
+  );
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -89,6 +111,7 @@ export const registerService = async ({
   termsAccepted,
   privacyAccepted,
   ageConfirmed,
+  newsletterOptin = false,
 }) => {
   try {
     assertJwtConfiguration();
@@ -190,6 +213,10 @@ export const registerService = async ({
 
       age_confirmed_at: now,
 
+      newsletter_optin: newsletterOptin === true,
+
+      newsletter_optin_at: newsletterOptin === true ? now : null,
+
       created_at: now,
 
       updated_at: now,
@@ -200,6 +227,17 @@ export const registerService = async ({
 
       userId: user.Id_users,
     });
+
+    // Un échec d'envoi ne bloque pas l'inscription : l'email
+    // peut être renvoyé depuis la page de connexion
+    try {
+      await sendVerificationEmail(user);
+    } catch (mailError) {
+      console.error(
+        "Envoi email de confirmation impossible :",
+        mailError?.message || mailError,
+      );
+    }
 
     const userData = user.toJSON();
 
@@ -254,6 +292,8 @@ export const loginService = async ({ email, password }) => {
         "banned_reason",
         "Id_villes",
         "Id_roles",
+        "email_verified_at",
+        "suspended_until",
       ],
 
       include: [
@@ -295,7 +335,21 @@ export const loginService = async ({ email, password }) => {
      * Permet d'éviter un refus si la base
      * contient par exemple " ACTIVE " ou "Active".
      */
-    const normalizedStatus = normalizeStatus(user.status);
+    let normalizedStatus = normalizeStatus(user.status);
+
+    // Suspension temporaire terminée : le compte redevient actif
+    if (
+      normalizedStatus === "suspended" &&
+      user.suspended_until &&
+      user.suspended_until <= new Date()
+    ) {
+      await User.update(
+        { status: "active", suspended_until: null, banned_reason: null },
+        { where: { Id_users: user.Id_users } },
+      );
+
+      normalizedStatus = "active";
+    }
 
     /*
      * Si le statut n'est pas une valeur
@@ -338,6 +392,17 @@ export const loginService = async ({ email, password }) => {
       throw createError("Compte utilisateur invalide.", 403);
     }
 
+    // Vérifié après le mot de passe : on ne révèle rien sur un compte
+    // sans connaître son mot de passe
+    if (!user.email_verified_at) {
+      const error = createError(
+        "Confirme ton adresse email avant de te connecter. Pense à vérifier tes spams.",
+        403,
+      );
+      error.code = "EMAIL_NOT_VERIFIED";
+      throw error;
+    }
+
     const newConnectionCount = Number.isInteger(user.nbrConnexion)
       ? user.nbrConnexion + 1
       : 1;
@@ -362,21 +427,13 @@ export const loginService = async ({ email, password }) => {
       userId: user.Id_users,
     });
 
-    const token = jwt.sign(
-      {
-        id: user.Id_users,
-      },
-
-      process.env.JWT_SECRET,
-
-      {
-        algorithm: JWT_ALGORITHM,
-
-        expiresIn: process.env.JWT_EXPIRES_IN || DEFAULT_JWT_EXPIRES_IN,
-      },
-    );
+    const token = signAuthToken(user.Id_users);
 
     const userData = user.toJSON();
+
+    // Renvoie le compteur à jour : le front s'en sert pour lancer
+    // l'onboarding à la première connexion seulement.
+    userData.nbrConnexion = newConnectionCount;
 
     delete userData.motsDePasse;
     delete userData.password;
@@ -460,8 +517,9 @@ export const getMeService = async (id) => {
     assertUuid(id, "Utilisateur invalide.");
 
     const user = await User.findByPk(id, {
+      // Position GPS jamais renvoyée : seulement « hasLocation »
       attributes: {
-        exclude: ["motsDePasse", "banned_reason"],
+        exclude: ["motsDePasse", "banned_reason", "latitude", "longitude", "localisation_at"],
       },
 
       include: [
@@ -499,10 +557,259 @@ export const getMeService = async (id) => {
       throw createError("Votre compte n'est plus actif.", 403);
     }
 
+    const location = await User.unscoped().findByPk(id, {
+      attributes: ["latitude"],
+      raw: true,
+    });
+
+    user.setDataValue("hasLocation", location?.latitude != null);
+
     return user;
   } catch (error) {
     console.error("Erreur récupération utilisateur :", error?.message || error);
 
     throw error;
   }
+};
+
+
+/* ============================================================
+   MOT DE PASSE OUBLIÉ
+   ============================================================ */
+
+const RESET_TOKEN_EXPIRES_IN = "1h";
+
+/*
+ * Le secret du lien inclut le hash actuel du mot de passe :
+ * dès que le mot de passe change, le lien devient invalide.
+ * Lien à usage unique sans table supplémentaire en base.
+ */
+const escapeHtml = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+  );
+
+const getResetSecret = (passwordHash) =>
+  `${process.env.JWT_SECRET}${passwordHash}`;
+
+export const forgotPasswordService = async ({ email }) => {
+  assertJwtConfiguration();
+
+  const user = await User.findOne({
+    where: {
+      email: email.trim().toLowerCase(),
+    },
+  });
+
+  /*
+   * Réponse identique que le compte existe ou non :
+   * on ne révèle pas quels emails sont inscrits.
+   */
+  if (!user || normalizeStatus(user.status) !== "active" || !user.motsDePasse) {
+    return;
+  }
+
+  const token = jwt.sign(
+    {
+      id: user.Id_users,
+      purpose: "password_reset",
+    },
+
+    getResetSecret(user.motsDePasse),
+
+    {
+      algorithm: JWT_ALGORITHM,
+      expiresIn: RESET_TOKEN_EXPIRES_IN,
+    },
+  );
+
+  const frontUrl = (
+    process.env.FRONT_URL || "https://swapply.loucadaviot.fr"
+  ).replace(/\/$/, "");
+
+  const resetUrl = `${frontUrl}/reset-password?token=${encodeURIComponent(token)}`;
+
+  await sendMail({
+    to: user.email,
+    subject: "Réinitialisation de ton mot de passe Swapply",
+    text: `Bonjour ${user.prenom},\n\nPour choisir un nouveau mot de passe, ouvre ce lien (valable 1 heure) :\n${resetUrl}\n\nSi tu n'es pas à l'origine de cette demande, ignore cet email.`,
+    html: `
+      <p>Bonjour ${escapeHtml(user.prenom)},</p>
+      <p>Pour choisir un nouveau mot de passe, clique sur le lien ci-dessous (valable 1 heure) :</p>
+      <p><a href="${resetUrl}">Réinitialiser mon mot de passe</a></p>
+      <p>Si tu n'es pas à l'origine de cette demande, ignore cet email.</p>
+    `,
+  });
+};
+
+export const resetPasswordService = async ({ token, newPassword }) => {
+  assertJwtConfiguration();
+
+  const invalidLinkError = createError(
+    "Lien invalide ou expiré. Refais une demande de mot de passe oublié.",
+    400,
+  );
+
+  // Lecture non vérifiée de l'id pour retrouver le hash du mot de passe
+  const decoded = jwt.decode(token);
+
+  if (
+    !decoded ||
+    typeof decoded !== "object" ||
+    decoded.purpose !== "password_reset" ||
+    typeof decoded.id !== "string" ||
+    !UUID_REGEX.test(decoded.id)
+  ) {
+    throw invalidLinkError;
+  }
+
+  const user = await User.findByPk(decoded.id);
+
+  if (!user || !user.motsDePasse) {
+    throw invalidLinkError;
+  }
+
+  try {
+    jwt.verify(token, getResetSecret(user.motsDePasse), {
+      algorithms: [JWT_ALGORITHM],
+    });
+  } catch {
+    throw invalidLinkError;
+  }
+
+  if (normalizeStatus(user.status) !== "active") {
+    throw createError("Votre compte n'est pas actif.", 403);
+  }
+
+  const newPasswordHash = await hash(newPassword, PASSWORD_HASH_ROUNDS);
+
+  await User.update(
+    {
+      motsDePasse: newPasswordHash,
+      updated_at: new Date(),
+    },
+
+    {
+      where: {
+        Id_users: user.Id_users,
+      },
+    },
+  );
+
+  return {
+    message: "Mot de passe réinitialisé. Tu peux te connecter.",
+  };
+};
+
+
+/* ============================================================
+   CONFIRMATION DE L'EMAIL
+   ============================================================ */
+
+const EMAIL_VERIFY_EXPIRES_IN = "48h";
+
+/*
+ * Le secret inclut l'adresse : un lien envoyé pour une ancienne
+ * adresse ne confirme pas la nouvelle.
+ */
+const getEmailVerifySecret = (email) => `${process.env.JWT_SECRET}:verify:${email}`;
+
+const getFrontUrl = () =>
+  (process.env.FRONT_URL || "https://swapply.loucadaviot.fr").replace(/\/$/, "");
+
+export const sendVerificationEmail = async (user) => {
+  assertJwtConfiguration();
+
+  const token = jwt.sign(
+    {
+      id: user.Id_users,
+      purpose: "email_verify",
+    },
+
+    getEmailVerifySecret(user.email),
+
+    {
+      algorithm: JWT_ALGORITHM,
+      expiresIn: EMAIL_VERIFY_EXPIRES_IN,
+    },
+  );
+
+  const verifyUrl = `${getFrontUrl()}/verify-email?token=${encodeURIComponent(token)}`;
+
+  await sendMail({
+    to: user.email,
+    subject: "Confirme ton adresse email Swapply",
+    text: `Bonjour ${user.prenom},\n\nBienvenue sur Swapply ! Pour activer ton compte, ouvre ce lien (valable 48 heures) :\n${verifyUrl}\n\nSi tu n'as pas créé de compte, ignore cet email.`,
+    html: `
+      <p>Bonjour ${escapeHtml(user.prenom)},</p>
+      <p>Bienvenue sur Swapply ! Pour activer ton compte, clique sur le lien ci-dessous (valable 48 heures) :</p>
+      <p><a href="${verifyUrl}">Confirmer mon adresse email</a></p>
+      <p>Si tu n'as pas créé de compte, ignore cet email.</p>
+    `,
+  });
+};
+
+export const verifyEmailService = async ({ token }) => {
+  assertJwtConfiguration();
+
+  const invalidLinkError = createError(
+    "Lien invalide ou expiré. Demande un nouvel email de confirmation.",
+    400,
+  );
+
+  // Lecture non vérifiée de l'id pour retrouver l'adresse du compte
+  const decoded = jwt.decode(token);
+
+  if (
+    !decoded ||
+    typeof decoded !== "object" ||
+    decoded.purpose !== "email_verify" ||
+    typeof decoded.id !== "string" ||
+    !UUID_REGEX.test(decoded.id)
+  ) {
+    throw invalidLinkError;
+  }
+
+  const user = await User.findByPk(decoded.id, {
+    attributes: ["Id_users", "email", "email_verified_at"],
+  });
+
+  if (!user) {
+    throw invalidLinkError;
+  }
+
+  try {
+    jwt.verify(token, getEmailVerifySecret(user.email), {
+      algorithms: [JWT_ALGORITHM],
+    });
+  } catch {
+    throw invalidLinkError;
+  }
+
+  if (!user.email_verified_at) {
+    await User.update(
+      { email_verified_at: new Date(), updated_at: new Date() },
+      { where: { Id_users: user.Id_users } },
+    );
+  }
+
+  return {
+    message: "Adresse email confirmée. Tu peux te connecter.",
+  };
+};
+
+export const resendVerificationService = async ({ email }) => {
+  const user = await User.findOne({
+    where: { email: normalizeEmail(email) },
+    attributes: ["Id_users", "email", "prenom", "status", "email_verified_at"],
+  });
+
+  // Réponse identique dans tous les cas : on ne révèle pas les comptes inscrits
+  if (!user || user.email_verified_at || normalizeStatus(user.status) !== "active") {
+    return;
+  }
+
+  await sendVerificationEmail(user);
 };

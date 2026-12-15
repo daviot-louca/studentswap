@@ -18,7 +18,7 @@ import {
   createAdminSubCategory,
   updateAdminSubCategory,
   deleteAdminSubCategory,
-} from "../api/subCategories.api";
+} from "../api/subcategories.api.js";
 
 import {
   getAdminCategories,

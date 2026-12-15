@@ -26,7 +26,7 @@ export const getPublicKey = async (req, res, next) => {
 
 export const getPushSubscriptions = async (req, res, next) => {
   try {
-    const userId = req.user?.Id_users;
+    const userId = req.user?.id;
 
     const subscriptions = await getUserPushSubscriptions(userId);
 
@@ -41,7 +41,7 @@ export const getPushSubscriptions = async (req, res, next) => {
 
 export const getPushSubscription = async (req, res, next) => {
   try {
-    const userId = req.user?.Id_users;
+    const userId = req.user?.id;
     const subscriptionId = req.params.id;
 
     const subscription = await getPushSubscriptionById({
@@ -60,7 +60,7 @@ export const getPushSubscription = async (req, res, next) => {
 
 export const subscribeToPush = async (req, res, next) => {
   try {
-    const userId = req.user?.Id_users;
+    const userId = req.user?.id;
 
     if (!userId) {
       const error = new Error("Utilisateur non authentifié.");
@@ -118,7 +118,7 @@ export const subscribeToPush = async (req, res, next) => {
 
 export const unsubscribeFromPush = async (req, res, next) => {
   try {
-    const userId = req.user?.Id_users;
+    const userId = req.user?.id;
 
     if (!userId) {
       const error = new Error("Utilisateur non authentifié.");
@@ -151,7 +151,7 @@ export const deletePushSubscriptionController = async (
   next,
 ) => {
   try {
-    const userId = req.user?.Id_users;
+    const userId = req.user?.id;
     const subscriptionId = req.params.id;
 
     const result = await deletePushSubscriptionById({

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 import app from "../src/app.js";
 
 const login = async () => {
@@ -10,7 +11,7 @@ const login = async () => {
       password: "StudentSwap123!",
     });
 
-  return response.body.token;
+  return getAuthToken(response);
 };
 
 describe("USERS - Utilisateurs", () => {
@@ -26,8 +27,10 @@ describe("USERS - Utilisateurs", () => {
 
     const userId = loginResponse.body.user.Id_users;
 
+    // Le profil complet de l'utilisateur connecté est sur /me
+    // (/:id est réservé aux admins)
     const response = await request(app)
-      .get(`/api/users/${userId}`)
+      .get("/api/users/me")
       .set("Authorization", `Bearer ${token}`);
 
     expect(response.status).toBe(200);
@@ -55,7 +58,7 @@ describe("USERS - Utilisateurs", () => {
     const token = await login();
 
     const response = await request(app)
-      .get("/api/users/99999999-9999-4999-8999-999999999999")
+      .get("/api/users/99999999-9999-4999-8999-999999999999/public")
       .set("Authorization", `Bearer ${token}`);
 
     expect(response.status).toBe(404);

@@ -4,6 +4,7 @@ function ArticleFormField({
     type = "text",
     value,
     onChange,
+    onBlur,
     placeholder = "",
     required = false,
     disabled = false,
@@ -35,6 +36,7 @@ function ArticleFormField({
             id={id}
             value={value}
             onChange={onChange}
+            onBlur={onBlur}
             placeholder={placeholder}
             required={required}
             disabled={disabled}
@@ -48,6 +50,7 @@ function ArticleFormField({
             type={type}
             value={value}
             onChange={onChange}
+            onBlur={onBlur}
             placeholder={placeholder}
             required={required}
             disabled={disabled}

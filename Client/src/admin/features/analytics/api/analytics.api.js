@@ -65,3 +65,10 @@ export default {
   getAnalyticsPropositions,
   getAnalyticsReports,
 };
+export const getAnalyticsInsights = async (params = {}) => {
+  const response = await api.get("/admin/analytics/insights", {
+    params,
+  });
+
+  return response.data;
+};

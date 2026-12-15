@@ -2,16 +2,35 @@ import { useEffect, useState } from "react";
 import { createProposal } from "../api/proposals.api";
 import { getMyArticles } from "../../articles/api/articles.api";
 
-const DEFAULT_MESSAGE =
-  "Bonjour, je suis intéressé par ton article. Serais-tu intéressé par un échange ?";
+const DEFAULT_EXCHANGE_MESSAGE =
+  "Bonjour, je suis intéressé(e) par ton article. Serais-tu intéressé(e) par un échange ?";
 
-function ProposalModal({
-  article,
-  isOpen,
-  onClose,
-  onSuccess,
-}) {
-  const [message, setMessage] = useState(DEFAULT_MESSAGE);
+const DEFAULT_DON_MESSAGE =
+  "Bonjour, je suis intéressé(e) par ton article. Est-il toujours disponible ?";
+
+function normalizeType(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+function isDonationArticle(article) {
+  const typeName = normalizeType(
+    article?.typeAnnonce?.nom ??
+      article?.TypeAnnonce?.nom ??
+      article?.type_annonce?.nom ??
+      "",
+  );
+
+  return ["don", "donation"].includes(typeName);
+}
+
+function ProposalModal({ article, isOpen, onClose, onSuccess }) {
+  const isDonation = isDonationArticle(article);
+
+  const [message, setMessage] = useState(DEFAULT_EXCHANGE_MESSAGE);
   const [myArticles, setMyArticles] = useState([]);
   const [selectedArticleId, setSelectedArticleId] = useState("");
   const [loadingArticles, setLoadingArticles] = useState(false);
@@ -23,30 +42,46 @@ function ProposalModal({
       return;
     }
 
+    let cancelled = false;
+
+    setMessage(
+      isDonation ? DEFAULT_DON_MESSAGE : DEFAULT_EXCHANGE_MESSAGE,
+    );
+    setMyArticles([]);
+    setSelectedArticleId("");
+    setError(null);
+    setLoadingArticles(false);
+
+    // Pour un don, aucun article personnel n'est nécessaire.
+    if (isDonation) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const loadMyArticles = async () => {
       try {
         setLoadingArticles(true);
-        setError(null);
 
         const articles = await getMyArticles();
+
+        if (cancelled) return;
 
         const availableArticles = Array.isArray(articles)
           ? articles.filter(
               (item) =>
-                item?.Id_articles !== article?.Id_articles,
+                item?.Id_articles !== article?.Id_articles &&
+                !item?.est_vendu,
             )
           : [];
 
         setMyArticles(availableArticles);
-
-        if (availableArticles.length > 0) {
-          setSelectedArticleId(
-            availableArticles[0].Id_articles,
-          );
-        } else {
-          setSelectedArticleId("");
-        }
+        setSelectedArticleId(
+          availableArticles[0]?.Id_articles ?? "",
+        );
       } catch (err) {
+        if (cancelled) return;
+
         console.error(
           "Erreur récupération de mes articles :",
           err,
@@ -61,23 +96,29 @@ function ProposalModal({
             "Impossible de récupérer vos articles.",
         );
       } finally {
-        setLoadingArticles(false);
+        if (!cancelled) {
+          setLoadingArticles(false);
+        }
       }
     };
 
     loadMyArticles();
-  }, [isOpen, article]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, article, isDonation]);
 
   if (!isOpen || !article) {
     return null;
   }
 
   const handleClose = () => {
-    if (loading) {
-      return;
-    }
+    if (loading) return;
 
-    setMessage(DEFAULT_MESSAGE);
+    setMessage(
+      isDonation ? DEFAULT_DON_MESSAGE : DEFAULT_EXCHANGE_MESSAGE,
+    );
     setSelectedArticleId("");
     setMyArticles([]);
     setError(null);
@@ -88,12 +129,11 @@ function ProposalModal({
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (
-      !article.Id_articles ||
-      !selectedArticleId ||
-      loading ||
-      loadingArticles
-    ) {
+    if (loading || !article?.Id_articles || !message.trim()) {
+      return;
+    }
+
+    if (!isDonation && (loadingArticles || !selectedArticleId)) {
       return;
     }
 
@@ -101,49 +141,88 @@ function ProposalModal({
       setLoading(true);
       setError(null);
 
-      const proposal = await createProposal(
-        article.Id_articles,
-        message,
-        "exchange",
-        selectedArticleId,
-      );
+      const proposal = isDonation
+        ? await createProposal(
+            article.Id_articles,
+            message,
+            "don",
+          )
+        : await createProposal(
+            article.Id_articles,
+            message,
+            "exchange",
+            selectedArticleId,
+          );
 
       if (onSuccess) {
         onSuccess(proposal);
       }
 
-      setMessage(DEFAULT_MESSAGE);
-      setSelectedArticleId("");
-      setError(null);
-
       onClose();
     } catch (err) {
       console.error(
-        "Erreur création proposition :",
+        "Erreur création de la proposition :",
         err,
       );
 
       setError(
         err.response?.data?.error ||
           err.response?.data?.message ||
-          "Impossible d'envoyer la proposition.",
+          "Impossible d'envoyer votre demande. Réessayez.",
       );
     } finally {
       setLoading(false);
     }
   };
 
+  const cannotSubmit =
+    loading ||
+    loadingArticles ||
+    !message.trim() ||
+    (!isDonation &&
+      (!selectedArticleId || myArticles.length === 0));
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
-        <div className="mb-5 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-text">
-              Proposer un troc
+    <div
+      className="
+        fixed inset-0 z-50
+        flex items-end justify-center
+        bg-black/50
+        sm:items-center sm:p-4
+      "
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          handleClose();
+        }
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="proposal-modal-title"
+        className="
+          flex w-full min-h-0 flex-col
+          max-h-[92dvh]
+          overflow-hidden
+          rounded-t-3xl bg-white shadow-2xl
+          sm:max-h-[min(85dvh,700px)]
+          sm:max-w-md sm:rounded-3xl
+        "
+      >
+        {/* En-tête fixe */}
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <h2
+              id="proposal-modal-title"
+              className="text-lg font-bold text-text sm:text-xl"
+            >
+              {isDonation ? "Demander ce don" : "Proposer un troc"}
             </h2>
 
             <p className="mt-1 text-sm text-muted">
-              Choisis l'un de tes articles à proposer en échange.
+              {isDonation
+                ? "Envoie un message à la personne qui donne cet article."
+                : "Choisis un de tes articles à proposer en échange."}
             </p>
           </div>
 
@@ -151,127 +230,194 @@ function ProposalModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-lg text-gray-600 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label="Fermer"
+            className="
+              flex h-9 w-9 shrink-0 items-center justify-center
+              rounded-full bg-gray-100 text-xl text-gray-600
+              transition hover:bg-gray-200
+              disabled:cursor-not-allowed disabled:opacity-50
+            "
+            aria-label="Fermer la fenêtre"
           >
             ×
           </button>
-        </div>
-
-        <div className="mb-5 rounded-2xl bg-background p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
-            Article recherché
-          </p>
-
-          <p className="mt-1 font-semibold text-text">
-            {article.titre || "Article sans titre"}
-          </p>
-        </div>
+        </header>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-5"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <div>
-            <label
-              htmlFor="proposal-article"
-              className="mb-2 block text-sm font-semibold text-text"
-            >
-              Ton article à proposer
-            </label>
+          {/* Zone centrale défilante */}
+          <div
+            className="
+              min-h-0 flex-1 space-y-4
+              overflow-y-auto overscroll-contain
+              px-5 py-4 sm:px-6
+            "
+          >
+            <div className="rounded-2xl bg-background p-3 sm:p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                {isDonation ? "Don demandé" : "Article recherché"}
+              </p>
 
-            {loadingArticles ? (
-              <div className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-muted">
-                Chargement de tes articles...
-              </div>
-            ) : myArticles.length > 0 ? (
-              <select
-                id="proposal-article"
-                value={selectedArticleId}
-                onChange={(event) =>
-                  setSelectedArticleId(event.target.value)
-                }
-                disabled={loading}
-                className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:bg-gray-100"
-              >
-                <option value="" disabled>
-                  Sélectionne un article
-                </option>
+              <p className="mt-1 break-words font-semibold text-text">
+                {article.titre || "Article sans titre"}
+              </p>
 
-                {myArticles.map((myArticle) => (
-                  <option
-                    key={myArticle.Id_articles}
-                    value={myArticle.Id_articles}
+              {isDonation && (
+                <p className="mt-1 text-sm text-muted">
+                  Aucun article à proposer en retour.
+                </p>
+              )}
+            </div>
+
+            {/* Sélection uniquement pour les échanges */}
+            {!isDonation && (
+              <div>
+                <label
+                  htmlFor="proposal-article"
+                  className="mb-2 block text-sm font-semibold text-text"
+                >
+                  Ton article à proposer
+                </label>
+
+                {loadingArticles ? (
+                  <div
+                    className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-muted"
+                    role="status"
                   >
-                    {myArticle.titre || "Article sans titre"}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                Tu dois avoir au moins un autre article pour
-                proposer un troc.
+                    Chargement de tes articles...
+                  </div>
+                ) : myArticles.length > 0 ? (
+                  <select
+                    id="proposal-article"
+                    value={selectedArticleId}
+                    onChange={(event) =>
+                      setSelectedArticleId(event.target.value)
+                    }
+                    disabled={loading}
+                    required
+                    className="
+                      min-h-12 w-full rounded-2xl
+                      border border-gray-200 bg-white
+                      px-4 py-3 text-base text-text
+                      outline-none transition
+                      focus:border-primary focus:ring-2
+                      focus:ring-primary/10
+                      disabled:bg-gray-100
+                    "
+                  >
+                    <option value="" disabled>
+                      Sélectionne un article
+                    </option>
+
+                    {myArticles.map((myArticle) => (
+                      <option
+                        key={myArticle.Id_articles}
+                        value={myArticle.Id_articles}
+                      >
+                        {myArticle.titre || "Article sans titre"}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                    Tu dois avoir au moins un autre article
+                    disponible pour proposer un troc.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Message */}
+            <div>
+              <label
+                htmlFor="proposal-message"
+                className="mb-2 block text-sm font-semibold text-text"
+              >
+                {isDonation ? "Ton message de demande" : "Message"}
+              </label>
+
+              <textarea
+                id="proposal-message"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                rows={3}
+                maxLength={500}
+                required
+                disabled={loading}
+                placeholder={
+                  isDonation
+                    ? "Explique pourquoi cet article t'intéresse..."
+                    : "Présente ton offre d'échange..."
+                }
+                className="
+                  min-h-24 w-full resize-y rounded-2xl
+                  border border-gray-200 bg-white
+                  px-4 py-3 text-base text-text
+                  outline-none transition
+                  focus:border-primary focus:ring-2
+                  focus:ring-primary/10
+                  disabled:bg-gray-100
+                "
+              />
+
+              <div className="mt-1 text-right text-xs text-muted">
+                {message.length}/500
+              </div>
+            </div>
+
+            {error && (
+              <div
+                className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700"
+                role="alert"
+              >
+                {error}
               </div>
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="proposal-message"
-              className="mb-2 block text-sm font-semibold text-text"
-            >
-              Message
-            </label>
-
-            <textarea
-              id="proposal-message"
-              value={message}
-              onChange={(event) =>
-                setMessage(event.target.value)
-              }
-              rows={4}
-              maxLength={500}
-              disabled={loading}
-              className="w-full resize-none rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:bg-gray-100"
-            />
-
-            <div className="mt-1 text-right text-xs text-muted">
-              {message.length}/500
-            </div>
-          </div>
-
-          {error && (
-            <div className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
-              {error}
-            </div>
-          )}
-
-          <div className="flex gap-3">
+          {/* Pied fixe : boutons toujours accessibles */}
+          <footer
+            className="
+              flex shrink-0 gap-3 border-t border-gray-100
+              bg-white px-5 pt-3 sm:px-6
+              pb-[max(12px,env(safe-area-inset-bottom))]
+            "
+          >
             <button
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="flex-1 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-text transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="
+                min-h-12 flex-1 rounded-2xl
+                border border-gray-200 bg-white
+                px-3 py-3 text-sm font-semibold text-text
+                transition hover:bg-gray-50
+                disabled:cursor-not-allowed disabled:opacity-50
+              "
             >
               Annuler
             </button>
 
             <button
               type="submit"
-              disabled={
-                loading ||
-                loadingArticles ||
-                !selectedArticleId ||
-                !message.trim() ||
-                myArticles.length === 0
-              }
-              className="flex-1 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={cannotSubmit}
+              className="
+                min-h-12 flex-1 rounded-2xl
+                bg-rose px-3 py-3 text-sm font-semibold text-white
+                transition hover:bg-primary-dark
+                disabled:cursor-not-allowed disabled:opacity-50
+              "
             >
-              {loading ? "Envoi..." : "Proposer ↔"}
+              {loading
+                ? "Envoi..."
+                : isDonation
+                  ? "Envoyer ma demande"
+                  : "Proposer un échange ↔"}
             </button>
-          </div>
+          </footer>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

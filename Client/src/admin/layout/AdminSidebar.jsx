@@ -55,7 +55,7 @@ function AdminSidebar() {
       <div className="border-b-2 border-text px-5 py-6">
         <NavLink to="/admin" className="block">
           <p className="font-display text-lg font-bold tracking-tight">
-            StudentSwap
+            Swapply
           </p>
 
           <div className="mt-2 inline-flex rounded-lg border-2 border-text bg-jaune px-2 py-1">
@@ -92,10 +92,10 @@ function AdminSidebar() {
 
       <div className="border-t-2 border-text p-4">
         <NavLink
-          to="/"
+          to="/home"
           className="flex items-center justify-center rounded-xl border-2 border-text bg-white px-4 py-3 text-sm font-bold shadow-[3px_3px_0_rgba(14,11,31,0.8)] transition hover:bg-background active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
-          Retour à StudentSwap
+          Retour à Swapply
         </NavLink>
       </div>
     </aside>

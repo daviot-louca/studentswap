@@ -52,6 +52,7 @@ module.exports = {
         Id_roles:
           "20000000-0000-4000-8000-000000000001",
 
+        email_verified_at: now,
         created_at: now,
 
         updated_at: now,
@@ -93,6 +94,7 @@ module.exports = {
         Id_roles:
           "20000000-0000-4000-8000-000000000001",
 
+        email_verified_at: now,
         created_at: now,
 
         updated_at: now,
@@ -134,6 +136,7 @@ module.exports = {
         Id_roles:
           "20000000-0000-4000-8000-000000000001",
 
+        email_verified_at: now,
         created_at: now,
 
         updated_at: now,

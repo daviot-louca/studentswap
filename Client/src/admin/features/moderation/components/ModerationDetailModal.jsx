@@ -160,7 +160,7 @@ function ModerationDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-text/60 p-4"
+      className="fixed inset-0 z-50 flex justify-center overflow-y-auto bg-text/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="moderation-detail-title"
@@ -173,7 +173,7 @@ function ModerationDetailModal({
         }
       }}
     >
-      <div className="my-8 w-full max-w-3xl rounded-2xl border-2 border-text bg-white p-6 shadow-[6px_6px_0_rgba(14,11,31,0.8)]">
+      <div className="my-auto w-full max-w-3xl rounded-2xl border-2 border-text bg-white p-5 sm:p-6 shadow-[6px_6px_0_rgba(14,11,31,0.8)]">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h2

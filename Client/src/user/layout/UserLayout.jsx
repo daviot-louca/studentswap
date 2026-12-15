@@ -13,14 +13,25 @@ import {
   LogOut,
   UserCircle,
   Bell,
+  RotateCw,
 } from "lucide-react";
 
-import { useEffect, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import ArticleFilters from "../features/articles/components/ArticleFilters";
 
 import client from "../shared/lib/api";
+import { getReferenceData } from "../shared/lib/referenceData";
+import { useLoginPrompt } from "../../app/providers/useLoginPrompt";
+import { useAuth } from "../../app/providers/useAuth";
 import { getSocket } from "../shared/lib/socket";
+import { useSocketEvent } from "../shared/hooks/useSocketEvent";
 import {
   getStoredCurrentUserId,
 } from "../features/conversations/utils/conversations.utils";
@@ -28,7 +39,7 @@ import {
 const navItems = [
   {
     label: "Swiper",
-    to: "/",
+    to: "/home",
     imgActive: "/images/SVG/iconSwiperBlanc.svg",
     imgNoActive: "/images/SVG/iconSwiperNoir.svg",
   },
@@ -63,6 +74,9 @@ const EMPTY_FILTERS = {
   Id_typeAnnonce: "",
   region: "",
   Id_villes: "",
+  rayon: "",
+  lat: "",
+  lng: "",
 };
 
 function extractArray(data, possibleKeys = []) {
@@ -86,16 +100,28 @@ function extractArray(data, possibleKeys = []) {
 function UserLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
-  const isHome = location.pathname === "/";
+  const isHome = location.pathname === "/home";
 
   const isDetail =
     location.pathname.startsWith("/articles/");
+
+  // Conversation ouverte : plein écran, seule la liste des messages défile
+  const isConversation =
+    location.pathname.startsWith("/messages/");
 
   const [filters, setFilters] =
     useState(EMPTY_FILTERS);
 
   const [isOpen, setIsOpen] =
+    useState(false);
+
+  // Recharger le swipe en réaffichant les articles déjà vus
+  const [reloadToken, setReloadToken] =
+    useState(0);
+
+  const [includeSeen, setIncludeSeen] =
     useState(false);
 
   const [categories, setCategories] =
@@ -125,34 +151,26 @@ function UserLayout() {
   const [unreadMessages, setUnreadMessages] =
     useState(0);
 
-  const handleLogout = () => {
-    localStorage.removeItem("studentswap_token");
-    localStorage.removeItem("studentswap_user");
-    localStorage.removeItem("studentswap_auth");
+  const [pendingMatchs, setPendingMatchs] =
+    useState(0);
 
-    window.location.href = "/login";
+  const handleLogout = async () => {
+    await logout();
+
+    window.location.href = "/";
   };
 
   useEffect(() => {
     const loadFilterData = async () => {
       try {
-        const responses = await Promise.all([
-          client.get("/categories"),
-          client.get("/subCategories"),
-          client.get("/etatArticle"),
-          client.get("/typeAnnonce"),
-          client.get("/regions"),
-          client.get("/villes"),
-        ]);
-
-        const [
-          categoriesResponse,
-          subCategoriesResponse,
-          etatsResponse,
-          typesAnnonceResponse,
-          regionsResponse,
-          villesResponse,
-        ] = responses;
+        const {
+          categories: categoriesResponse,
+          subCategories: subCategoriesResponse,
+          etatArticle: etatsResponse,
+          typeAnnonce: typesAnnonceResponse,
+          regions: regionsResponse,
+          villes: villesResponse,
+        } = await getReferenceData();
 
         const categoriesData =
           extractArray(
@@ -268,111 +286,111 @@ function UserLayout() {
   }, []);
 
   /*
-   * Notifications non lues
+   * Pastilles notifications / messages non lus.
    *
-   * Le backend retourne maintenant directement :
-   *
-   * {
-   *   success: true,
-   *   data: [...],
-   *   unreadCount: 4
-   * }
-   *
-   * On utilise donc unreadCount directement au lieu
-   * de récupérer toutes les notifications puis de les
-   * compter côté frontend.
+   * Une seule requête légère (/notifications/unread-counts) au lieu des
+   * listes complètes, et seulement quand les compteurs peuvent changer :
+   * au chargement, en entrant ou sortant des pages notifications et
+   * messages, et au retour sur l'onglet (au plus une fois par minute).
+   * Les nouveaux messages arrivent en direct par le socket.
    */
-  useEffect(() => {
-    let cancelled = false;
+  // Visiteur sans compte : pas de pastilles ni de chat
+  const { isAuthenticated, requireAuth } = useLoginPrompt();
 
-    const loadUnreadNotifications = async () => {
-      try {
-        const response = await client.get(
-          "/notifications",
-        );
+  const lastCountsLoadRef = useRef(0);
+  const previousPathRef = useRef(location.pathname);
 
-        const unreadCount =
-          Number(response.data?.unreadCount) || 0;
+  const loadUnreadCounts = useCallback(async () => {
+    if (!isAuthenticated) {
+      return;
+    }
 
-        if (!cancelled) {
-          setUnreadNotifications(unreadCount);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          console.error(
-            "Erreur récupération notifications :",
-            error,
-          );
+    lastCountsLoadRef.current = Date.now();
 
-          setUnreadNotifications(0);
-        }
-      }
-    };
-
-    loadUnreadNotifications();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [location.pathname]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadUnreadMessages = async () => {
-      try {
-        const response = await client.get(
-          "/conversations",
-        );
-
-        const conversations = extractArray(
-          response.data,
-          [
-            "conversations",
-          ],
-        );
-
-        const totalUnread =
-          conversations.reduce(
-            (total, conversation) =>
-              total +
-              (
-                Number(
-                  conversation?.unreadCount,
-                ) || 0
-              ),
-            0,
-          );
-
-        if (!cancelled) {
-          setUnreadMessages(totalUnread);
-        }
-      } catch (_error) {
-        if (!cancelled) {
-          console.log(_error);
-          setUnreadMessages(0);
-        }
-      }
-    };
-
-    const refreshDelay =
-      location.pathname.startsWith("/messages/")
-        ? 400
-        : 0;
-
-    const refreshTimer =
-      window.setTimeout(
-        loadUnreadMessages,
-        refreshDelay,
+    try {
+      const response = await client.get(
+        "/notifications/unread-counts",
       );
 
-    const socket = getSocket();
+      setUnreadNotifications(
+        Number(response.data?.notifications) || 0,
+      );
+      setUnreadMessages(
+        Number(response.data?.messages) || 0,
+      );
+      setPendingMatchs(
+        Number(response.data?.matchs) || 0,
+      );
+    } catch (error) {
+      console.error(
+        "Erreur récupération compteurs non lus :",
+        error,
+      );
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    // setState n'a lieu qu'après la réponse réseau (asynchrone)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadUnreadCounts();
+
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastCountsLoadRef.current > 60 * 1000
+      ) {
+        loadUnreadCounts();
+      }
+    };
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange,
+      );
+    };
+  }, [loadUnreadCounts]);
+
+  useEffect(() => {
+    const previousPath = previousPathRef.current;
+    previousPathRef.current = location.pathname;
+
+    const changesCounts = (path) =>
+      path.startsWith("/notifications") ||
+      path.startsWith("/messages") ||
+      path.startsWith("/matchs");
+
+    if (
+      previousPath === location.pathname ||
+      (!changesCounts(previousPath) &&
+        !changesCounts(location.pathname))
+    ) {
+      return;
+    }
+
+    // La conversation marque ses messages comme lus après son chargement
+    const refreshTimer = window.setTimeout(
+      loadUnreadCounts,
+      location.pathname.startsWith("/messages/")
+        ? 400
+        : 0,
+    );
+
+    return () => {
+      window.clearTimeout(refreshTimer);
+    };
+  }, [location.pathname, loadUnreadCounts]);
+
+  useEffect(() => {
+    const socket = isAuthenticated ? getSocket() : null;
 
     if (!socket) {
-      return () => {
-        cancelled = true;
-        window.clearTimeout(refreshTimer);
-      };
+      return;
     }
 
     const handleNewMessage = (payload) => {
@@ -395,10 +413,15 @@ function UserLayout() {
         return;
       }
 
+      const conversationId =
+        payload?.conversationId ??
+        message?.Id_conversations;
+
+      // Conversation ouverte : ses messages sont lus en direct
       if (
-        location.pathname.startsWith(
-          "/messages/",
-        )
+        conversationId &&
+        location.pathname ===
+        `/messages/${conversationId}`
       ) {
         return;
       }
@@ -414,18 +437,43 @@ function UserLayout() {
     );
 
     return () => {
-      cancelled = true;
-
-      window.clearTimeout(
-        refreshTimer,
-      );
-
       socket.off(
         "new_message",
         handleNewMessage,
       );
     };
-  }, [location.pathname]);
+  }, [location.pathname, isAuthenticated]);
+
+  // Nouvelle notification : la cloche se met à jour sans recharger
+  useSocketEvent(
+    "notification:new",
+    () => {
+      setUnreadNotifications(
+        (current) => current + 1,
+      );
+    },
+    isAuthenticated,
+  );
+
+  // Proposition créée, acceptée, refusée... : compteur des matchs
+  useSocketEvent(
+    "proposition:updated",
+    loadUnreadCounts,
+    isAuthenticated,
+  );
+
+  // Pastille d'un onglet de la barre de navigation
+  const getNavBadge = (to) => {
+    if (to === "/messages") {
+      return unreadMessages;
+    }
+
+    if (to === "/matchs") {
+      return pendingMatchs;
+    }
+
+    return 0;
+  };
 
   const handleApply = (newFilters) => {
     const nextFilters = {
@@ -434,12 +482,19 @@ function UserLayout() {
     };
 
     setFilters(nextFilters);
+    setIncludeSeen(false);
     setIsOpen(false);
   };
 
   const handleReset = () => {
     setFilters(EMPTY_FILTERS);
+    setIncludeSeen(false);
     setIsOpen(false);
+  };
+
+  const handleReload = () => {
+    setIncludeSeen(true);
+    setReloadToken((token) => token + 1);
   };
 
   return (
@@ -449,8 +504,8 @@ function UserLayout() {
         <aside className="hidden h-full shrink-0 border-r border-text/10 bg-white md:flex md:w-23 md:flex-col md:items-center md:px-3 md:py-6 lg:w-64 lg:items-stretch lg:px-5">
 
           <NavLink
-            to="/"
-            aria-label="Accueil StudentSwap"
+            to="/home"
+            aria-label="Accueil Swapply"
             className="flex items-center justify-center gap-3 lg:justify-start"
           >
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-background p-1.5 ring-1 ring-black/5">
@@ -462,7 +517,7 @@ function UserLayout() {
             </span>
 
             <span className="hidden font-display text-sm font-bold lg:block">
-              StudentSwap
+              Swapply
             </span>
           </NavLink>
 
@@ -505,16 +560,14 @@ function UserLayout() {
                             strokeWidth={2}
                           />
 
-                          {item.to ===
-                            "/messages" &&
-                            unreadMessages > 0 && (
-                              <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-                                {unreadMessages >
-                                  99
-                                  ? "99+"
-                                  : unreadMessages}
-                              </span>
-                            )}
+                          {getNavBadge(item.to) > 0 && (
+                            <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                              {getNavBadge(item.to) >
+                                99
+                                ? "99+"
+                                : getNavBadge(item.to)}
+                            </span>
+                          )}
                         </span>
                       ) : null}
 
@@ -591,8 +644,8 @@ function UserLayout() {
               <div className="flex h-5 items-center justify-between gap-3">
 
                 <NavLink
-                  to="/"
-                  aria-label="Accueil StudentSwap"
+                  to="/home"
+                  aria-label="Accueil Swapply"
                   className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-[1.02] active:scale-95 md:hidden"
                 >
                   <img
@@ -605,6 +658,19 @@ function UserLayout() {
                 <div className="mr-3 flex gap-2 md:ml-auto md:mr-0">
 
                   <div className="relative flex shrink-0 items-center gap-2">
+
+                    <button
+                      type="button"
+                      onClick={handleReload}
+                      aria-label="Recharger les articles, y compris ceux déjà vus"
+                      title="Recharger les articles"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-text shadow-sm ring-1 ring-gray-100 transition hover:bg-primary/5 hover:text-primary active:scale-95"
+                    >
+                      <RotateCw
+                        size={19}
+                        strokeWidth={2}
+                      />
+                    </button>
 
                     <button
                       type="button"
@@ -662,12 +728,16 @@ function UserLayout() {
 
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      if (!requireAuth()) {
+                        return;
+                      }
+
                       setIsProfileMenuOpen(
                         (previous) =>
                           !previous,
-                      )
-                    }
+                      );
+                    }}
                     aria-label="Ouvrir le menu profil"
                     aria-expanded={
                       isProfileMenuOpen
@@ -744,31 +814,42 @@ function UserLayout() {
           )}
 
           <main
-            className={`min-h-0 flex-1 py-5 sm:px-6 lg:px-8 lg:py-7 ${isHome
-              ? "overflow-hidden px-4"
-              : "overflow-y-auto px-3 pb-28 sm:px-5 md:px-7 lg:px-10 lg:pb-10"
+            className={`min-h-0 flex-1 ${isConversation
+              ? "flex flex-col overflow-hidden p-0 md:px-6 md:py-5 lg:px-8"
+              : `py-5 sm:px-6 lg:px-8 lg:py-7 ${isHome
+                ? "overflow-hidden px-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-5 [@media(max-height:500px)]:overflow-y-auto"
+                : "overflow-y-auto px-3 pb-28 sm:px-5 md:px-7 lg:px-10 lg:pb-10"
               } ${isDetail
                 ? "px-0"
                 : ""
+              }`
               }`}
           >
             <div
               className={
                 isHome || isDetail
                   ? "h-full"
-                  : "mx-auto min-h-0 w-full max-w-6xl"
+                  : isConversation
+                    ? "mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col"
+                    : "mx-auto min-h-0 w-full max-w-6xl"
               }
             >
-              <Outlet
-                context={{ filters }}
-              />
+              <Suspense fallback={null}>
+                <Outlet
+                  context={{
+                    filters,
+                    reloadToken,
+                    includeSeen,
+                  }}
+                />
+              </Suspense>
             </div>
           </main>
 
         </div>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-50 h-16 border-t border-gray-100 bg-white px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(23,25,35,0.06)] backdrop-blur md:hidden">
+      <nav className={`fixed inset-x-0 bottom-0 z-40 h-16 border-t border-gray-100 bg-white px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(23,25,35,0.06)] backdrop-blur md:hidden ${isConversation ? "hidden" : ""}`}>
 
         <div className="mx-auto flex max-w-2xl items-end justify-around md:max-w-none md:gap-2">
 
@@ -809,16 +890,14 @@ function UserLayout() {
                           strokeWidth={2}
                         />
 
-                        {item.to ===
-                          "/messages" &&
-                          unreadMessages > 0 && (
-                            <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm">
-                              {unreadMessages >
-                                99
-                                ? "99+"
-                                : unreadMessages}
-                            </span>
-                          )}
+                        {getNavBadge(item.to) > 0 && (
+                          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm">
+                            {getNavBadge(item.to) >
+                              99
+                              ? "99+"
+                              : getNavBadge(item.to)}
+                          </span>
+                        )}
 
                       </span>
                     ) : null}

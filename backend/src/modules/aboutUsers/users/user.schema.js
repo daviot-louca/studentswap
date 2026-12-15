@@ -39,6 +39,8 @@ export const modifierProfilSchema = z.object({
         .uuid()
         .nullable()
         .optional(),
+
+      newsletter_optin: z.boolean().optional(),
     })
     .refine(
       (data) => Object.keys(data).length > 0,
@@ -46,4 +48,11 @@ export const modifierProfilSchema = z.object({
         message: "Au moins un champ doit être renseigné.",
       },
     ),
+});
+// Position GPS envoyée par le navigateur
+export const updateLocationSchema = z.object({
+  body: z.object({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+  }),
 });

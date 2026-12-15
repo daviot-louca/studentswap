@@ -199,7 +199,7 @@ function AdminArticles() {
     <div>
       <AdminPageHeader
         title="Articles"
-        description="Gérez les articles publiés sur StudentSwap."
+        description="Gérez les articles publiés sur Swapply."
       />
 
       <div className="mb-5">

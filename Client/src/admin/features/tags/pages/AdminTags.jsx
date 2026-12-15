@@ -17,7 +17,7 @@ import {
 
 import {
   getAdminSubCategories,
-} from "../../subCategories/api/subCategories.api";
+} from "../../subCategories/api/subcategories.api.js";
 
 /*
  * =========================================================
@@ -109,6 +109,11 @@ function AdminTags() {
 
   const [tagSearch, setTagSearch] =
     useState("");
+
+  const [
+    subCategorySearch,
+    setSubCategorySearch,
+  ] = useState("");
 
   const [subCategories, setSubCategories] =
     useState([]);
@@ -224,19 +229,29 @@ function AdminTags() {
         setSubCategoriesLoading(true);
         setError("");
 
-        const response =
-          await getAdminSubCategories({
-            page: 1,
-            limit: 100,
-          });
+        /*
+         * Le backend limite à 100 par page :
+         * on charge toutes les pages.
+         */
+        const rawSubCategories = [];
+        let page = 1;
+        let totalPages = 1;
 
-        console.log(
-          "RÉPONSE SOUS-CATÉGORIES :",
-          response,
-        );
+        do {
+          const response =
+            await getAdminSubCategories({
+              page,
+              limit: 100,
+            });
 
-        const rawSubCategories =
-          extractSubCategories(response);
+          rawSubCategories.push(
+            ...extractSubCategories(response),
+          );
+
+          totalPages =
+            response?.pagination?.totalPages || 1;
+          page += 1;
+        } while (page <= totalPages);
 
         const normalizedSubCategories =
           rawSubCategories
@@ -372,31 +387,39 @@ function AdminTags() {
         setTagsLoading(true);
         setError("");
 
-        const data =
-          await getAdminTags({
-            page: 1,
-            limit: 100,
-            subCategoryId: id,
-          });
-
-        console.log(
-          "TAGS POUR SOUS-CATÉGORIE",
-          id,
-          data,
-        );
-
         /*
-         * Supporte plusieurs formats de réponse API.
+         * Le backend limite à 100 tags par page :
+         * on charge toutes les pages.
          */
+        const loadedTags = [];
+        let page = 1;
+        let totalPages = 1;
 
-        const loadedTags =
-          Array.isArray(data?.tags)
-            ? data.tags
-            : Array.isArray(data?.rows)
-              ? data.rows
-              : Array.isArray(data?.data)
-                ? data.data
-                : [];
+        do {
+          const data =
+            await getAdminTags({
+              page,
+              limit: 100,
+              subCategoryId: id,
+            });
+
+          /*
+           * Supporte plusieurs formats de réponse API.
+           */
+          loadedTags.push(
+            ...(Array.isArray(data?.tags)
+              ? data.tags
+              : Array.isArray(data?.rows)
+                ? data.rows
+                : Array.isArray(data?.data)
+                  ? data.data
+                  : []),
+          );
+
+          totalPages =
+            data?.pagination?.totalPages || 1;
+          page += 1;
+        } while (page <= totalPages);
 
         console.log(
           "NOMBRE DE TAGS :",
@@ -742,17 +765,58 @@ function AdminTags() {
     );
   };
 
+  /*
+   * Recherche de sous-catégorie par nom ou catégorie,
+   * sans tenir compte des accents.
+   */
+
+  const normalizeSearch = (value) =>
+    (value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+
+  const filteredSubCategories =
+    subCategories.filter(
+      (subCategory) => {
+        const query =
+          normalizeSearch(
+            subCategorySearch,
+          );
+
+        if (!query) return true;
+
+        return (
+          normalizeSearch(
+            subCategory.nom,
+          ).includes(query) ||
+          normalizeSearch(
+            getCategoryName(
+              subCategory,
+            ),
+          ).includes(query)
+        );
+      },
+    );
+
   return (
     <div
       className="
-        fixed
-        left-65
-        right-0
-        top-16
-        bottom-0
+        relative
         min-w-0
         overflow-hidden
+        rounded-2xl
+        border-2
+        border-text
         bg-white
+        lg:fixed
+        lg:left-65
+        lg:right-0
+        lg:top-16
+        lg:bottom-0
+        lg:rounded-none
+        lg:border-0
       "
     >
       {error && (
@@ -782,8 +846,8 @@ function AdminTags() {
       <div
         className="
           grid
-          h-full
           w-full
+          lg:h-full
           min-w-0
           grid-cols-1
           bg-white
@@ -814,11 +878,43 @@ function AdminTags() {
 
           <div
             className="
-              h-[calc(100%-73px)]
+              max-h-72
               overflow-y-auto
               p-3
+              lg:h-[calc(100%-73px)]
+              lg:max-h-none
             "
           >
+            <div className="sticky -top-3 z-10 -mx-3 -mt-3 mb-3 border-b-2 border-text bg-background p-3">
+              <input
+                type="search"
+                value={subCategorySearch}
+                onChange={(event) =>
+                  setSubCategorySearch(
+                    event.target.value,
+                  )
+                }
+                placeholder="Rechercher..."
+                aria-label="Rechercher une sous-catégorie"
+                className="
+                  h-10
+                  w-full
+                  rounded-xl
+                  border-2
+                  border-text
+                  bg-white
+                  px-3
+                  text-sm
+                  font-medium
+                  text-text
+                  outline-none
+                  placeholder:text-muted
+                  focus:ring-2
+                  focus:ring-text
+                "
+              />
+            </div>
+
             {subCategoriesLoading ? (
               <div className="px-3 py-8 text-center text-sm text-muted">
                 Chargement...
@@ -827,9 +923,13 @@ function AdminTags() {
               <div className="px-3 py-8 text-center text-sm text-muted">
                 Aucune sous-catégorie.
               </div>
+            ) : filteredSubCategories.length === 0 ? (
+              <div className="px-3 py-8 text-center text-sm text-muted">
+                Aucun résultat.
+              </div>
             ) : (
               <div className="space-y-1.5">
-                {subCategories.map(
+                {filteredSubCategories.map(
                   (
                     subCategory,
                     index,
@@ -918,15 +1018,20 @@ function AdminTags() {
             className="
               flex
               min-h-18.25
+              flex-wrap
               items-center
               justify-between
-              gap-4
+              gap-3
               border-b-2
               border-text
-              px-6
+              px-4
+              py-3
+              sm:flex-nowrap
+              sm:gap-4
+              sm:px-6
             "
           >
-            <div className="min-w-0 shrink-0">
+            <div className="min-w-0 max-w-full flex-1 sm:flex-none sm:shrink">
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
                 Tags associés
               </p>
@@ -938,8 +1043,8 @@ function AdminTags() {
             </div>
 
             {selectedSubCategory && (
-              <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
-                <div className="relative min-w-0 w-full max-w-90">
+              <div className="flex w-full min-w-0 items-center justify-end gap-3 sm:w-auto sm:flex-1">
+                <div className="relative min-w-0 w-full sm:max-w-90">
                   <input
                     type="search"
                     value={tagSearch}
@@ -986,7 +1091,7 @@ function AdminTags() {
 
           <div
             className="
-              h-[calc(100%-73px)]
+              lg:h-[calc(100%-73px)]
               overflow-y-auto
               p-6
             "

@@ -25,6 +25,7 @@ import villes from "../modules/country/villes/villes.routes.js";
 
 import conversations from "../modules/conversations/conversations.routes.js";
 import messages from "../chats/messages/messages.routes.js";
+import rendezVous from "../modules/rendezVous/rendezVous.routes.js";
 
 
 const router = Router();
@@ -99,5 +100,10 @@ router.use("/conversations", conversations);
  * MESSAGES
  */
 router.use("/messages", messages);
+
+/*
+ * POINTS SWAP ET RENDEZ-VOUS
+ */
+router.use("/", rendezVous);
 
 export default router;

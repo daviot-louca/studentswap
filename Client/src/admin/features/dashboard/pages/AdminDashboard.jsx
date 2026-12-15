@@ -26,7 +26,7 @@ function AdminDashboard() {
 
         setError(
           err?.response?.data?.message ||
-            "Impossible de récupérer les données du dashboard.",
+            "Impossible de récupérer les données du tableau de bord.",
         );
       } finally {
         setLoading(false);
@@ -41,12 +41,12 @@ function AdminDashboard() {
       <div>
         <AdminPageHeader
           title="Dashboard"
-          description="Vue d'ensemble de l'activité de StudentSwap."
+          description="Vue d'ensemble de l'activité de Swapply."
         />
 
         <div className="flex min-h-64 items-center justify-center rounded-2xl border-2 border-text bg-white shadow-[4px_4px_0_rgba(14,11,31,0.8)]">
           <p className="text-sm font-semibold text-muted">
-            Chargement du dashboard...
+            Chargement du tableau de bord...
           </p>
         </div>
       </div>
@@ -58,7 +58,7 @@ function AdminDashboard() {
       <div>
         <AdminPageHeader
           title="Dashboard"
-          description="Vue d'ensemble de l'activité de StudentSwap."
+          description="Vue d'ensemble de l'activité de Swapply."
         />
 
         <div
@@ -85,7 +85,7 @@ function AdminDashboard() {
     <div>
       <AdminPageHeader
         title="Dashboard"
-        description="Vue d'ensemble de l'activité de StudentSwap."
+        description="Vue d'ensemble de l'activité de Swapply."
       />
 
       <DashboardStats
@@ -115,7 +115,7 @@ function AdminDashboard() {
 
         <div className="rounded-2xl border-2 border-text bg-white p-5 shadow-[4px_4px_0_rgba(14,11,31,0.8)]">
           <p className="text-sm font-semibold text-muted">
-            Nouveaux utilisateurs ce mois
+            Nouveaux utilisateurs ce mois-ci
           </p>
 
           <p className="mt-2 font-display text-3xl font-bold text-text">

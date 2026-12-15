@@ -9,7 +9,7 @@ import {
   deleteVille,
 } from "./villes.controller.js";
 
-import authMiddleware from "../../../middlewares/auth.middlewares.js";
+import authMiddleware, { optionalAuth } from "../../../middlewares/auth.middlewares.js";
 import adminMiddleware from "../../../middlewares/admin.middlewares.js";
 
 import { createVilleSchema, updateVilleSchema } from "./villes.schema.js";
@@ -22,10 +22,10 @@ const router = Router();
 router.get("/", allVilles);
 
 // Récupérer les villes d'une région
-router.get("/region/:regionId", authMiddleware, villesByRegion);
+router.get("/region/:regionId", optionalAuth, villesByRegion);
 
 // Récupérer une ville
-router.get("/:id", authMiddleware, ville);
+router.get("/:id", optionalAuth, ville);
 
 // Créer une ville
 router.post(

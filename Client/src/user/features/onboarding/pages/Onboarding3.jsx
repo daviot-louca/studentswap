@@ -4,7 +4,7 @@ function Onboarding3() {
   const navigate = useNavigate();
 
   return (
-    <main className="flex min-h-screen flex-col bg-background px-6 py-8">
+    <main className="flex min-h-screen flex-col bg-background px-6 pb-10">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center text-center">
         <div className="mb-10 flex h-48 w-48 items-center justify-center rounded-[2.5rem] bg-white p-6 shadow-[6px_6px_0_rgba(14,11,31,0.8)]">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-4xl">
@@ -12,13 +12,13 @@ function Onboarding3() {
           </div>
         </div>
 
-        <h1 className="font-display text-2xl font-bold leading-tight text-white">
+        <h1 className="font-display text-2xl font-bold leading-tight text-black">
           Trouve des objets
           <br />
           <span className="text-primary">près de chez toi</span>
         </h1>
 
-        <p className="mt-5 max-w-sm text-base leading-6 text-white/90">
+        <p className="mt-5 max-w-sm text-base leading-6 text-black">
           Indique ta ville pour découvrir les objets proposés par les
           étudiants autour de toi.
         </p>
@@ -35,9 +35,9 @@ function Onboarding3() {
         <button
           type="button"
           onClick={() => navigate("/onboarding4")}
-          className="w-full rounded-2xl bg-primary px-6 py-4 text-base font-bold text-text shadow-[4px_4px_0_rgba(14,11,31,0.8)] transition hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          className="w-full rounded-2xl bg-rose px-6 py-4 text-base font-bold text-text shadow-[4px_4px_0_rgba(14,11,31,0.8)] transition hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
-          Découvrir StudentSwap
+          Découvrir Swapply
         </button>
 
         <div className="mt-5 flex justify-center gap-2">

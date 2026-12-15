@@ -1,16 +1,21 @@
 import {
   ConversationParticipant,
   Messages,
-  Notification,
 } from "../models/index.js";
 
 import User from "../models/User.js";
+import { notifyUsers } from "../modules/aboutUsers/notifications/notifications.service.js";
+import { emitNewMessage } from "./messageEvents.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const MAX_CONTENT_LENGTH = 5000;
 const MAX_PHOTO_URL_LENGTH = 2048;
+
+// Nom de fichier généré par Multer : <timestamp>-<aléatoire>.<extension>
+const MESSAGE_PHOTO_PATH_REGEX =
+  /^\/uploads\/messages\/\d+-\d+(\.[a-z0-9]{1,5})?$/;
 
 const RATE_WINDOW_MS = 10_000;
 const MAX_EVENTS_PER_WINDOW = 40;
@@ -31,17 +36,12 @@ const isValidPhotoUrl = (value) => {
     return false;
   }
 
-  try {
-    const url = new URL(value.trim());
-
-    return (
-      (url.protocol === "http:" || url.protocol === "https:") &&
-      !url.username &&
-      !url.password
-    );
-  } catch {
-    return false;
-  }
+  /*
+   * Seules les photos envoyées via POST /api/messages/photo sont
+   * acceptées : la route renvoie un chemin relatif. Une URL externe
+   * permettrait d'afficher n'importe quelle image (pixel de suivi...).
+   */
+  return MESSAGE_PHOTO_PATH_REGEX.test(value.trim());
 };
 
 const isValidContent = (value) => {
@@ -290,10 +290,7 @@ const conversationSocket = (io, socket) => {
        * Envoie le message en temps réel
        * aux utilisateurs présents dans la conversation.
        */
-      io.to(`conversation:${conversationId}`).emit(
-        "new_message",
-        resultPayload,
-      );
+      await emitNewMessage(conversationId, resultPayload);
 
       /*
        * Récupération des participants.
@@ -332,21 +329,10 @@ const conversationSocket = (io, socket) => {
               .join(" ") ||
             "Un utilisateur";
 
-          await Notification.bulkCreate(
-            otherParticipantIds.map((participantId) => ({
-              Id_users: participantId,
-
-              type: "message",
-
-              contenu: `${senderName} vous a envoyé un nouveau message.`,
-
-              lu: false,
-
-              created_at: new Date(),
-
-              updated_at: new Date(),
-            })),
-          );
+          await notifyUsers(otherParticipantIds, {
+            type: "message",
+            contenu: `${senderName} vous a envoyé un nouveau message.`,
+          });
         } catch (notificationError) {
           /*
            * Une erreur de notification ne doit

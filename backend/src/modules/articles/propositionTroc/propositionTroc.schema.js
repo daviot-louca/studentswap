@@ -44,3 +44,20 @@ export const updatePropositionTrocSchema = z.object({
     id: z.string().uuid(),
   }),
 });
+
+// Confirmation de réception
+export const confirmReceptionSchema = z.object({
+  body: z.object({
+    resultat: z.enum(["recu", "probleme"]),
+
+    description: z
+      .string()
+      .max(1000)
+      .trim()
+      .optional(),
+  }),
+
+  params: z.object({
+    id: z.string().uuid(),
+  }),
+});

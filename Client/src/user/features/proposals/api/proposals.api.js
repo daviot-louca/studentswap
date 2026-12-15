@@ -41,6 +41,15 @@ export async function updateProposal(id, statut, message) {
   return data?.proposition ?? null;
 }
 
+export async function confirmReception(id, resultat, description) {
+  const { data } = await client.post(`/propositions/${id}/reception`, {
+    resultat,
+    ...(description?.trim() ? { description: description.trim() } : {}),
+  });
+
+  return data?.proposition ?? null;
+}
+
 export async function deleteProposal(id) {
   const { data } = await client.delete(`/propositions/${id}`);
 

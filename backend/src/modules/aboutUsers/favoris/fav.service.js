@@ -38,11 +38,18 @@ const articleInclude = {
  */
 export const getFavoritesService = async (userId) => {
   try {
+    // Les articles vendus disparaissent des favoris
     return await Favorite.findAll({
       where: {
         Id_users: userId,
       },
-      include: [articleInclude],
+      include: [
+        {
+          ...articleInclude,
+          where: { est_vendu: false },
+          required: true,
+        },
+      ],
       order: [["created_at", "DESC"]],
     });
   } catch (error) {

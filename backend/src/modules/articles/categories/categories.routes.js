@@ -8,7 +8,7 @@ import {
   supprimerCategorie,
 } from "./categories.controller.js";
 
-import authMiddleware from "../../../middlewares/auth.middlewares.js";
+import authMiddleware, { optionalAuth } from "../../../middlewares/auth.middlewares.js";
 import adminMiddleware from "../../../middlewares/admin.middlewares.js";
 import {
   createCategorieSchema,
@@ -19,7 +19,7 @@ import { validate } from "../../../middlewares/validation.middlewares.js";
 const router = Router();
 
 // Récupérer toutes les catégories
-router.get("/", authMiddleware, categoriesController);
+router.get("/", optionalAuth, categoriesController);
 
 // Ajouter une catégorie - admin uniquement
 router.post(
@@ -31,7 +31,7 @@ router.post(
 );
 
 // Récupérer une catégorie
-router.get("/:id", authMiddleware, OnecategoriesController);
+router.get("/:id", optionalAuth, OnecategoriesController);
 
 // Modifier une catégorie - admin uniquement
 router.patch(

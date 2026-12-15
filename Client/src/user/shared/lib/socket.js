@@ -1,4 +1,5 @@
 import { io } from "socket.io-client";
+import { getStoredUser } from "../../../app/providers/session.js";
 
 let socket = null;
 
@@ -6,11 +7,12 @@ const getSocketUrl = () => {
   const configuredUrl =
     import.meta.env.VITE_SOCKET_URL || import.meta.env.VITE_API_URL;
 
-  if (configuredUrl) {
-    return configuredUrl.replace(/\/$/, "");
+  // En dev, Vite relaie /socket.io : même origine, le cookie est envoyé
+  if (import.meta.env.DEV || !configuredUrl) {
+    return window.location.origin;
   }
 
-  return "http://192.168.1.34:3000";
+  return configuredUrl.replace(/\/$/, "");
 };
 
 export function getSocket() {
@@ -23,26 +25,21 @@ export function getSocket() {
     return socket;
   }
 
-  const token = localStorage.getItem("studentswap_token");
-
-  console.log("🔑 Token Socket présent :", Boolean(token));
-
-  if (!token) {
-    console.error("❌ Aucun token JWT disponible pour Socket.IO");
+  // Le cookie HttpOnly part avec le handshake : il suffit d'être connecté
+  if (!getStoredUser()) {
     return null;
   }
 
   const socketUrl = getSocketUrl();
 
   console.log("🔌 Connexion Socket.IO vers :", socketUrl);
-  console.log("📡 Transport Socket.IO : polling");
+  console.log("📡 Transport Socket.IO : websocket");
 
   socket = io(socketUrl, {
-    auth: {
-      token,
-    },
-    transports: ["polling"],
-    upgrade: false,
+    // websocket uniquement : le backend tourne en cluster (plusieurs
+    // instances), le polling exigerait que chaque requête retombe
+    // sur la même instance
+    transports: ["websocket"],
     autoConnect: true,
     reconnection: true,
     reconnectionAttempts: Infinity,

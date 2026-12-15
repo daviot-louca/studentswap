@@ -1,4 +1,4 @@
-import { Op } from "sequelize";
+import { Op, literal } from "sequelize";
 
 import SubCategory from "../../../models/SubCategory.js";
 import Category from "../../../models/Category.js";
@@ -51,6 +51,12 @@ export const getAdminSubCategoriesService = async ({
         "Id_subCategories",
         "nom",
         "Id_categories",
+        [
+          literal(
+            '(SELECT COUNT(*) FROM "tags" WHERE "tags"."Id_subCategories" = "SubCategory"."Id_subCategories")',
+          ),
+          "tagsCount",
+        ],
       ],
 
       include: [
@@ -88,6 +94,9 @@ export const getAdminSubCategoriesService = async ({
             : null,
 
         nom: data.nom || "",
+
+        tagsCount:
+          Number(data.tagsCount) || 0,
 
         Id_categories:
           data.Id_categories

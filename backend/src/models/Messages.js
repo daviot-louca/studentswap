@@ -34,6 +34,12 @@ const Messages = sequelize.define(
       type:DataTypes.TEXT,
       allowNull:true,
     },
+    // "text" | "reception_check"
+    type: {
+      type: DataTypes.STRING(30),
+      allowNull: false,
+      defaultValue: "text",
+    },
     lu: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

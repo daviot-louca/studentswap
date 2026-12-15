@@ -24,7 +24,6 @@ const router = Router();
  * GET /api/push-subscriptions/public-key
  *
  * La clé publique VAPID peut être récupérée sans authentification.
- * Elle ne constitue pas une donnée secrète.
  */
 router.get(
   "/public-key",
@@ -36,6 +35,7 @@ router.get(
  */
 router.get(
   "/",
+  authMiddleware,
   getPushSubscriptions,
 );
 
@@ -44,6 +44,7 @@ router.get(
  */
 router.get(
   "/:id",
+  authMiddleware,
   validate(
     pushSubscriptionIdSchema,
     "params",
@@ -53,12 +54,10 @@ router.get(
 
 /*
  * POST /api/push-subscriptions
- *
- * La validation est effectuée dans le controller
- * afin de pouvoir retourner précisément l'erreur Zod.
  */
 router.post(
   "/",
+  authMiddleware,
   subscribeToPush,
 );
 
@@ -67,6 +66,7 @@ router.post(
  */
 router.delete(
   "/",
+  authMiddleware,
   validate(deletePushSubscriptionSchema),
   unsubscribeFromPush,
 );
@@ -76,6 +76,7 @@ router.delete(
  */
 router.delete(
   "/:id",
+  authMiddleware,
   validate(
     pushSubscriptionIdSchema,
     "params",

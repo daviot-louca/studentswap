@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import client from "../../../shared/lib/api";
+import { compressImage } from "../../../shared/lib/compressImage";
 
 import ArticleForm from "../components/ArticleForm";
+import {
+  detectSubCategory,
+  getArticleFormData,
+} from "../api/articleFormData.api";
 
 function getArray(data, keys = []) {
   if (Array.isArray(data)) {
@@ -53,6 +58,11 @@ function CreationArticle() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Sous-catégorie remplie automatiquement d'après le titre et la description,
+  // tant que l'utilisateur n'en a pas choisi une lui-même.
+  const [isSubCategoryAuto, setIsSubCategoryAuto] = useState(false);
+  const [isSubCategoryManual, setIsSubCategoryManual] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -61,12 +71,7 @@ function CreationArticle() {
         setIsLoading(true);
         setError("");
 
-        const responses = await Promise.all([
-          client.get("/categories"),
-          client.get("/subCategories"),
-          client.get("/etatArticle"),
-          client.get("/typeAnnonce"),
-        ]);
+        const responses = await getArticleFormData();
 
         if (cancelled) {
           return;
@@ -136,7 +141,47 @@ function CreationArticle() {
     };
   }, []);
 
+  // Détection lancée quand l'utilisateur quitte le titre ou la description
+  // (et pas à chaque frappe) pour limiter les requêtes au backend.
+  const handleTextBlur = async () => {
+    const titre = form.titre.trim();
+
+    if (isSubCategoryManual || titre.length < 3) {
+      return;
+    }
+
+    try {
+      const detected = await detectSubCategory(
+        titre,
+        form.description.trim(),
+      );
+
+      if (!detected?.Id_subCategories) {
+        return;
+      }
+
+      setForm((currentForm) => ({
+        ...currentForm,
+        categoryId: String(detected.Id_categories),
+        subCategoryId: String(detected.Id_subCategories),
+      }));
+      setIsSubCategoryAuto(true);
+    } catch (requestError) {
+      // La détection est un confort : en cas d'erreur,
+      // l'utilisateur choisit simplement à la main.
+      console.error(
+        "Erreur détection sous-catégorie :",
+        requestError,
+      );
+    }
+  };
+
   const handleChange = (field, value) => {
+    if (field === "subCategoryId") {
+      setIsSubCategoryManual(true);
+      setIsSubCategoryAuto(false);
+    }
+
     setForm((currentForm) => ({
       ...currentForm,
       [field]: value,
@@ -145,6 +190,9 @@ function CreationArticle() {
 
   const handleCategoryChange = (event) => {
     const value = event.target.value;
+
+    setIsSubCategoryManual(true);
+    setIsSubCategoryAuto(false);
 
     setForm((currentForm) => ({
       ...currentForm,
@@ -310,13 +358,18 @@ function CreationArticle() {
       if (images.length > 0) {
         const formData = new FormData();
 
-        images.forEach((image) => {
-          if (image?.file) {
-            formData.append(
-              "photos",
-              image.file,
-            );
-          }
+        // Photos réduites : toutes partent dans une seule requête (6 Mo max)
+        const files = await Promise.all(
+          images
+            .filter((image) => image?.file)
+            .map((image) => compressImage(image.file)),
+        );
+
+        files.forEach((file) => {
+          formData.append(
+            "photos",
+            file,
+          );
         });
 
         try {
@@ -439,6 +492,8 @@ function CreationArticle() {
           }
           onImageChange={setImages}
           onSubmit={handleSubmit}
+          isSubCategoryAuto={isSubCategoryAuto}
+          onTextBlur={handleTextBlur}
         />
       </div>
     </main>

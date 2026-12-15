@@ -118,7 +118,7 @@ function UserRatings({
         <div className="mt-4 space-y-3">
           {visibleRatings.map((rating) => {
             const reviewer = rating?.notateur;
-            const reviewerName = reviewer?.pseudo || "Membre StudentSwap";
+            const reviewerName = reviewer?.pseudo || "Membre Swapply";
 
             return (
               <article

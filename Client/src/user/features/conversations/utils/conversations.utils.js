@@ -37,13 +37,9 @@ export function getMessageDate(message) {
 
 export function getStoredCurrentUserId() {
   try {
-    const storedUser = JSON.parse(
-      localStorage.getItem("studentswap_user") || "null",
+    const user = JSON.parse(
+      localStorage.getItem("swapply_user") || "null",
     );
-    const storedAuth = JSON.parse(
-      localStorage.getItem("studentswap_auth") || "null",
-    );
-    const user = storedUser ?? storedAuth?.user ?? null;
 
     return (
       user?.Id_users ??

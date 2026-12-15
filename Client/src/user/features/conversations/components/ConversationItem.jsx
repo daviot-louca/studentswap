@@ -8,6 +8,7 @@ import {
   getUserAvatar,
   formatRelativeMessageTime,
 } from "../utils/conversations.utils";
+import UserAvatar from "../../../shared/components/UserAvatar";
 
 function ConversationItem({ conversation, unreadCount = 0 }) {
   const navigate = useNavigate();
@@ -70,7 +71,7 @@ function ConversationItem({ conversation, unreadCount = 0 }) {
         ? lastMessage?.lu
           ? `Vu ${relativeTime}`
           : `Envoyé ${relativeTime}`
-        : `Vu ${relativeTime}`
+        : `Reçu ${relativeTime}`
     : unread > 0
       ? "Nouveau message"
       : "";
@@ -89,17 +90,11 @@ function ConversationItem({ conversation, unreadCount = 0 }) {
       onClick={handleClick}
       className="flex w-full items-center gap-4 border-b border-gray-100 bg-white px-4 py-4 text-left transition hover:bg-background"
     >
-      {avatar ? (
-        <img
-          src={avatar}
-          alt={title}
-          className="h-14 w-14 shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
-          {title.charAt(0).toUpperCase()}
-        </div>
-      )}
+      <UserAvatar
+        src={avatar}
+        name={title}
+        className="h-14 w-14 text-lg"
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-3">
@@ -109,10 +104,15 @@ function ConversationItem({ conversation, unreadCount = 0 }) {
 
           {date && (
             <span className="shrink-0 text-xs text-muted">
-              {new Date(date).toLocaleDateString("fr-FR", {
-                day: "2-digit",
-                month: "2-digit",
-              })}
+              {new Date(date).toDateString() === new Date().toDateString()
+                ? new Date(date).toLocaleTimeString("fr-FR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+                : new Date(date).toLocaleDateString("fr-FR", {
+                  day: "2-digit",
+                  month: "2-digit",
+                })}
             </span>
           )}
         </div>
@@ -148,7 +148,7 @@ function ConversationItem({ conversation, unreadCount = 0 }) {
         )}
       </div>
 
-      <span className="text-lg text-muted">
+      <span aria-hidden="true" className="shrink-0 text-lg text-muted">
         ›
       </span>
     </button>

@@ -4,6 +4,7 @@ import {
   createPropositionTrocService,
   updatePropositionTrocService,
   deletePropositionTrocService,
+  confirmReceptionService,
 } from "./propositionTroc.service.js";
 
 // ============================================================
@@ -141,6 +142,41 @@ export const deletePropositionTroc = async (req, res) => {
     });
   } catch (error) {
     console.error("Erreur suppression proposition :", error);
+
+    const statusCode = error.statusCode || 500;
+
+    return res.status(statusCode).json({
+      success: false,
+
+      error: statusCode === 500 ? "Erreur interne du serveur" : error.message,
+    });
+  }
+};
+
+// ============================================================
+// Confirmer la réception / signaler un problème
+// ============================================================
+
+export const confirmReception = async (req, res) => {
+  try {
+    const proposition = await confirmReceptionService(
+      req.params.id,
+      req.user.id,
+      req.body,
+    );
+
+    return res.status(200).json({
+      success: true,
+
+      message:
+        req.body.resultat === "recu"
+          ? "Réception confirmée"
+          : "Problème signalé",
+
+      proposition,
+    });
+  } catch (error) {
+    console.error("Erreur confirmation réception :", error);
 
     const statusCode = error.statusCode || 500;
 

@@ -33,6 +33,28 @@ const PropositionTroc = sequelize.define(
       allowNull: true,
     },
 
+    // null | "recue" | "probleme"
+    reception_demandeur: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+
+    reception_demandeur_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    // Uniquement pour un échange : réception de l'article proposé
+    reception_proprietaire: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+
+    reception_proprietaire_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
     Id_users: {
       type: DataTypes.UUID,
       allowNull: false,

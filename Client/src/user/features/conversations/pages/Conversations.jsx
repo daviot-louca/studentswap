@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   getConversations,
@@ -12,6 +12,13 @@ function Conversations() {
   const [conversations, setConversations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Copie à jour de la liste, lue par le handler du socket
+  const conversationsRef = useRef(conversations);
+
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
 
   useEffect(() => {
     async function loadConversations() {
@@ -66,6 +73,26 @@ function Conversations() {
       }
 
       const currentUserId = getStoredCurrentUserId();
+
+      // Nouvelle conversation (ex. première demande) : on recharge la liste
+      const isKnown = conversationsRef.current.some(
+        (conversation) =>
+          String(
+            conversation?.Id_conversations ?? conversation?.id,
+          ) === String(conversationId),
+      );
+
+      if (!isKnown) {
+        getConversations()
+          .then((data) => {
+            if (Array.isArray(data)) {
+              setConversations(data);
+            }
+          })
+          .catch(() => {});
+
+        return;
+      }
 
       setConversations((currentConversations) => {
         const conversationIndex =

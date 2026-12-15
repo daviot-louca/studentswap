@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import client from "../../../../shared/lib/api";
+import { compressImage } from "../../../../shared/lib/compressImage";
 
 import ArticleForm from "../../../ajoutarticles/components/ArticleForm";
+import { getArticleFormData } from "../../../ajoutarticles/api/articleFormData.api";
 
 function getArray(data, possibleKeys = []) {
   if (Array.isArray(data)) {
@@ -87,16 +89,15 @@ function ModifierArticle() {
 
         const [
           articleResponse,
-          categoriesResponse,
-          subCategoriesResponse,
-          etatsResponse,
-          typesAnnonceResponse,
+          [
+            categoriesResponse,
+            subCategoriesResponse,
+            etatsResponse,
+            typesAnnonceResponse,
+          ],
         ] = await Promise.all([
           client.get(`/articles/${id}`),
-          client.get("/categories"),
-          client.get("/subCategories"),
-          client.get("/etatArticle"),
-          client.get("/typeAnnonce"),
+          getArticleFormData(),
         ]);
 
         if (cancelled) {
@@ -511,7 +512,11 @@ function ModifierArticle() {
       const newImages = images.filter((image) => image?.file);
       if (newImages.length > 0) {
         const formData = new FormData();
-        newImages.forEach((image) => formData.append("photos", image.file));
+        // Photos réduites : toutes partent dans une seule requête (6 Mo max)
+        const files = await Promise.all(
+          newImages.map((image) => compressImage(image.file)),
+        );
+        files.forEach((file) => formData.append("photos", file));
         await client.post(`/articlePhoto/article/${id}`, formData);
       }
 
@@ -579,7 +584,7 @@ function ModifierArticle() {
   }
 
   return (
-    <section className="h-full overflow-y-auto pb-8">
+    <section className="h-full overflow-y-auto pb-8 px-1.5 pt-1">
       <div className="mx-auto w-full max-w-xl">
         <div className="mb-5">
           <button

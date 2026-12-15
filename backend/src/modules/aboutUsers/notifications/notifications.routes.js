@@ -6,6 +6,7 @@ import {
   readNotification,
   readAllNotifications,
   removeNotification,
+  unreadCounts,
 } from "./notifications.controller.js";
 
 import { notificationIdSchema } from "./notifications.schema.js";
@@ -24,6 +25,18 @@ router.get(
   "/",
   authMiddleware,
   allNotifications,
+);
+
+/**
+ * GET /api/notifications/unread-counts
+ *
+ * Nombre de notifications et de messages non lus,
+ * pour les pastilles du menu. Placée avant /:id.
+ */
+router.get(
+  "/unread-counts",
+  authMiddleware,
+  unreadCounts,
 );
 
 /**

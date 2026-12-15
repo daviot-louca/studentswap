@@ -2,6 +2,7 @@ import Notation from "../../../models/Notation.js";
 import User from "../../../models/User.js";
 import Article from "../../../models/Article.js";
 import PropositionTroc from "../../../models/PropositionTroc.js";
+import RendezVous from "../../../models/RendezVous.js";
 
 import {
   createNotification,
@@ -225,6 +226,26 @@ export const createNotation = async ({
     );
 
     error.statusCode = 403;
+    throw error;
+  }
+
+  // --------------------------------------------------------
+  // Rendez-vous au point Swap : la notation se débloque
+  // une fois l'objet remis et reçu (ou après une absence)
+  // --------------------------------------------------------
+
+  const rendezVous = await RendezVous.findOne({
+    where: { Id_propositions_troc },
+    attributes: ["statut"],
+    order: [["created_at", "DESC"]],
+  });
+
+  if (rendezVous && ["planifie", "confirme"].includes(rendezVous.statut)) {
+    const error = new Error(
+      "La notation sera disponible une fois l'objet remis et reçu",
+    );
+
+    error.statusCode = 400;
     throw error;
   }
 

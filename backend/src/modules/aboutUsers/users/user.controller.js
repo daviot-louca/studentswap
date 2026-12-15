@@ -6,7 +6,11 @@ import {
   modifierProfilService,
   supprimerCompteService,
   getUsersService,
+  searchUsersService,
+  updateMyLocationService,
+  deleteMyLocationService,
 } from "./user.service.js";
+import { clearAuthCookie } from "../../../utils/authCookie.js";
 
 export const exportMyDataController = async (req, res) => {
   try {
@@ -131,6 +135,8 @@ export const supprimerCompteController = async (req, res) => {
   try {
     const result = await supprimerCompteService(req.user.id);
 
+    clearAuthCookie(res);
+
     return res.status(200).json({
       success: true,
       ...result,
@@ -169,6 +175,54 @@ export const getUsersController = async (req, res) => {
         statusCode === 500
           ? "Erreur interne du serveur"
           : error.message,
+    });
+  }
+};
+
+export const searchUsersController = async (req, res) => {
+  try {
+    const users = await searchUsersService(req.query.q, req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      users,
+    });
+  } catch (error) {
+    console.error("Erreur recherche utilisateurs :", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Erreur interne du serveur",
+    });
+  }
+};
+
+export const updateMyLocationController = async (req, res) => {
+  try {
+    const location = await updateMyLocationService(req.user.id, req.body);
+
+    return res.status(200).json({ success: true, ...location });
+  } catch (error) {
+    console.error("Erreur mise à jour de la position :", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Erreur interne du serveur",
+    });
+  }
+};
+
+export const deleteMyLocationController = async (req, res) => {
+  try {
+    const location = await deleteMyLocationService(req.user.id);
+
+    return res.status(200).json({ success: true, ...location });
+  } catch (error) {
+    console.error("Erreur suppression de la position :", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Erreur interne du serveur",
     });
   }
 };

@@ -4,7 +4,7 @@ function Onboarding2() {
   const navigate = useNavigate();
 
   return (
-    <main className="flex min-h-screen flex-col bg-background px-4 py-6 sm:px-6 sm:py-8">
+    <main className="flex min-h-screen flex-col bg-background px-4 py-6 sm:px-6 sm:pb-10">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center text-center">
         <div className="relative mb-8 h-80 w-full max-w-85 sm:h-88">
           {/* Carte arrière */}
@@ -57,7 +57,7 @@ function Onboarding2() {
                     </p>
                   </div>
 
-                  <span className="rounded-full bg-primary px-2 py-1 text-[9px] font-bold text-text">
+                  <span className="rounded-full bg-jaune px-2 py-1 text-[9px] font-bold text-text">
                     2 km
                   </span>
                 </div>
@@ -77,13 +77,13 @@ function Onboarding2() {
           </div>
         </div>
 
-        <h1 className="font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
+        <h1 className="text-black font-display text-2xl font-bold leading-tight sm:text-3xl">
           Trouve ce qui
           <br />
           <span className="text-rose">te plaît</span>
         </h1>
 
-        <p className="mt-4 max-w-sm text-base leading-6 text-white/90">
+        <p className="text-black mt-4 max-w-sm text-base leading-6 ">
           Parcours les objets proposés par les étudiants autour de toi.
           Swipe à droite si un objet t'intéresse, ou passe au suivant.
         </p>
@@ -93,7 +93,7 @@ function Onboarding2() {
         <button
           type="button"
           onClick={() => navigate("/onboarding3")}
-          className="w-full rounded-2xl bg-primary px-6 py-4 text-base font-bold text-text shadow-[4px_4px_0_rgba(14,11,31,0.85)] transition hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          className="w-full rounded-2xl bg-rose px-6 py-4 text-base font-bold text-text shadow-[4px_4px_0_rgba(14,11,31,0.85)] transition hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
           Suivant
         </button>

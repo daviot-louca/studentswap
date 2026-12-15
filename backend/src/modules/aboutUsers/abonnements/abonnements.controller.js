@@ -2,7 +2,21 @@ import {
   createAbonnement,
   deleteAbonnement,
   getAbonnementStatus,
+  getMyAbonnements,
 } from "./abonnements.service.js";
+
+export const myAbonnements = async (req, res, next) => {
+  try {
+    const users = await getMyAbonnements(req.user.id);
+
+    res.status(200).json({
+      success: true,
+      data: users,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const abonnementStatus = async (req, res, next) => {
   try {

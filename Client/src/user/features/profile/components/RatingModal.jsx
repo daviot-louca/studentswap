@@ -23,7 +23,7 @@ function RatingModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-text/50 p-3 sm:items-center">
-      <div className="w-full max-w-md rounded-3xl border-2 border-text bg-white p-5 shadow-[5px_5px_0_rgba(14,11,31,0.9)]">
+      <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-text bg-white p-5 shadow-[5px_5px_0_rgba(14,11,31,0.9)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-muted">Échange terminé</p>

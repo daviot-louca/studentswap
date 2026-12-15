@@ -1,6 +1,8 @@
 import { Op } from "sequelize";
 
 import User from "../../../models/User.js";
+import { sendVerificationEmail } from "../auth/auth.service.js";
+import { countRecentAbsences } from "../../rendezVous/rendezVous.service.js";
 import Role from "../../../models/Role.js";
 import Ville from "../../../models/Ville.js";
 import UserPhoto from "../../../models/UserPhoto.js";
@@ -24,6 +26,8 @@ import Messages from "../../../models/Messages.js";
 import ConversationParticipant from "../../../models/ConversationParticipant.js";
 import Conversation from "../../../models/Conversation.js";
 import sequelize from "../../../config/database.js";
+import fs from "fs/promises";
+import path from "path";
 
 const userAttributes = { exclude: ["motsDePasse"] };
 
@@ -95,10 +99,68 @@ export const getMyProfileService = async (id) => {
       }),
     ]);
 
+  const location = await getMyLocation(id);
+
   return {
     ...user.toJSON(),
+    hasLocation: Boolean(location),
+    localisation_at: location?.localisation_at ?? null,
     stats: { articles, favorites, proposalsSent, proposalsReceived },
   };
+};
+
+/* ============================================================
+   POSITION GPS (recherche « autour de moi »)
+   ============================================================ */
+
+// Position de l'utilisateur, ou null. Lue hors du scope par défaut.
+export const getMyLocation = async (id) => {
+  const user = await User.unscoped().findByPk(id, {
+    attributes: ["latitude", "longitude", "localisation_at"],
+  });
+
+  if (user?.latitude == null || user?.longitude == null) {
+    return null;
+  }
+
+  return {
+    latitude: user.latitude,
+    longitude: user.longitude,
+    localisation_at: user.localisation_at,
+  };
+};
+
+// Arrondi à ~100 m : assez précis pour la distance, sans adresse exacte
+const roundCoordinate = (value) => Math.round(value * 1000) / 1000;
+
+export const updateMyLocationService = async (id, { latitude, longitude }) => {
+  const now = new Date();
+
+  await User.update(
+    {
+      latitude: roundCoordinate(latitude),
+      longitude: roundCoordinate(longitude),
+      localisation_at: now,
+      updated_at: now,
+    },
+    { where: { Id_users: id } },
+  );
+
+  return { hasLocation: true, localisation_at: now };
+};
+
+export const deleteMyLocationService = async (id) => {
+  await User.update(
+    {
+      latitude: null,
+      longitude: null,
+      localisation_at: null,
+      updated_at: new Date(),
+    },
+    { where: { Id_users: id } },
+  );
+
+  return { hasLocation: false, localisation_at: null };
 };
 
 export const exportMyDataService = async (id) => {
@@ -197,6 +259,7 @@ export const exportMyDataService = async (id) => {
   return {
     generatedAt: new Date().toISOString(),
     account: user.toJSON(),
+    location: await getMyLocation(id),
     profilePhotos: photos,
     articles,
     favorites,
@@ -238,8 +301,9 @@ export const getPublicUserProfileService = async (id) => {
     throw error;
   }
 
+  // Profil public : les articles vendus ne sont plus montrés
   const articles = await Article.findAll({
-    where: { Id_users: id },
+    where: { Id_users: id, est_vendu: false },
     attributes: [
       "Id_articles",
       "titre",
@@ -284,13 +348,59 @@ export const getPublicUserProfileService = async (id) => {
     order: [["created_at", "DESC"]],
   });
 
+  // Absences aux rendez-vous (lapins) sur 90 jours, visibles sur le profil
+  const absences = await countRecentAbsences(user.Id_users);
+
   return {
     ...user.toJSON(),
     articles,
     stats: {
       articles: articles.length,
+      absences,
     },
   };
+};
+
+// Recherche d'utilisateurs : uniquement des données publiques
+export const searchUsersService = async (search, currentUserId) => {
+  const term = typeof search === "string" ? search.trim().slice(0, 100) : "";
+
+  if (term.length < 2) {
+    return [];
+  }
+
+  const pattern = `%${term.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+
+  const users = await User.findAll({
+    where: {
+      Id_users: { [Op.ne]: currentUserId },
+      status: "active",
+      [Op.or]: [
+        { pseudo: { [Op.iLike]: pattern } },
+        { prenom: { [Op.iLike]: pattern } },
+        { nom: { [Op.iLike]: pattern } },
+      ],
+    },
+    attributes: ["Id_users", "pseudo", "prenom", "nom"],
+    include: [
+      {
+        model: Ville,
+        as: "ville",
+        attributes: ["Id_villes", "nom"],
+        required: false,
+      },
+      {
+        model: UserPhoto,
+        as: "photos",
+        attributes: ["Id_usersPhotos", "photo"],
+        required: false,
+      },
+    ],
+    order: [["pseudo", "ASC"]],
+    limit: 20,
+  });
+
+  return users;
 };
 
 export const modifierProfilService = async ({
@@ -300,6 +410,7 @@ export const modifierProfilService = async ({
   pseudo,
   email,
   Id_villes,
+  newsletter_optin,
 }) => {
   const user = await User.findByPk(id);
   if (!user) {
@@ -343,11 +454,55 @@ export const modifierProfilService = async ({
   if (prenom !== undefined) user.prenom = prenom;
   if (nom !== undefined) user.nom = nom;
   if (pseudo !== undefined) user.pseudo = pseudo;
+  // Nouvelle adresse : elle doit être confirmée avant la prochaine connexion
+  const emailChanged = email !== undefined && email !== user.email;
+
   if (email !== undefined) user.email = email;
+  if (emailChanged) user.email_verified_at = null;
+  if (newsletter_optin !== undefined) {
+    user.newsletter_optin = newsletter_optin;
+    user.newsletter_optin_at = newsletter_optin ? new Date() : null;
+  }
   user.updated_at = new Date();
   await user.save();
 
+  if (emailChanged) {
+    try {
+      await sendVerificationEmail(user);
+    } catch (mailError) {
+      console.error(
+        "Envoi email de confirmation impossible :",
+        mailError?.message || mailError,
+      );
+    }
+  }
+
   return getMyProfileService(id);
+};
+
+/*
+ * Supprime un fichier envoyé (photo) du disque.
+ * basename() empêche de sortir du dossier uploads.
+ */
+const removeUploadedFile = async (folder, fileUrl) => {
+  if (!fileUrl) {
+    return;
+  }
+
+  const filePath = path.resolve(
+    process.cwd(),
+    "uploads",
+    folder,
+    path.basename(fileUrl),
+  );
+
+  try {
+    await fs.unlink(filePath);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      console.error("Erreur suppression fichier :", filePath, error);
+    }
+  }
 };
 
 export const supprimerCompteService = async (id) => {
@@ -382,6 +537,38 @@ export const supprimerCompteService = async (id) => {
     const proposalIds = proposals.map(
       (proposal) => proposal.Id_propositions_troc,
     );
+
+    /*
+     * RGPD (droit à l'effacement) : les photos sont aussi
+     * supprimées du disque, pas seulement de la base.
+     */
+    const [profilePhotos, articlePhotos, messagePhotos] = await Promise.all([
+      UserPhoto.findAll({
+        where: { Id_users: id },
+        attributes: ["photo"],
+        transaction,
+      }),
+      articleIds.length
+        ? ArticlePhoto.findAll({
+            where: { Id_articles: articleIds },
+            attributes: ["url"],
+            transaction,
+          })
+        : [],
+      Messages.findAll({
+        where: {
+          photo_url: { [Op.ne]: null },
+          [Op.or]: [
+            { Id_users: id },
+            ...(proposalIds.length
+              ? [{ Id_propositions_troc: proposalIds }]
+              : []),
+          ],
+        },
+        attributes: ["photo_url"],
+        transaction,
+      }),
+    ]);
 
     if (proposalIds.length) {
       await Messages.destroy({
@@ -468,6 +655,13 @@ export const supprimerCompteService = async (id) => {
     await user.destroy({ transaction });
 
     await transaction.commit();
+
+    await Promise.all([
+      ...profilePhotos.map((item) => removeUploadedFile("profiles", item.photo)),
+      ...articlePhotos.map((item) => removeUploadedFile("articles", item.url)),
+      ...messagePhotos.map((item) => removeUploadedFile("messages", item.photo_url)),
+    ]);
+
     return { message: "Compte supprimé avec succès" };
   } catch (error) {
     await transaction.rollback();

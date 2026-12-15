@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 import app from "../src/app.js";
 
 const login = async () => {
@@ -10,13 +11,13 @@ const login = async () => {
       password: "StudentSwap123!",
     });
 
-  return response.body.token;
+  return getAuthToken(response);
 };
 
 describe("PROPOSITIONS TROC", () => {
   it("doit refuser la liste sans authentification", async () => {
     const response = await request(app)
-      .get("/api/propositionTroc");
+      .get("/api/propositions");
 
     expect(response.status).toBe(401);
   });
@@ -25,7 +26,7 @@ describe("PROPOSITIONS TROC", () => {
     const token = await login();
 
     const response = await request(app)
-      .get("/api/propositionTroc")
+      .get("/api/propositions")
       .set("Authorization", `Bearer ${token}`);
 
     expect(response.status).toBe(200);
@@ -34,7 +35,7 @@ describe("PROPOSITIONS TROC", () => {
 
   it("doit refuser une création sans authentification", async () => {
     const response = await request(app)
-      .post("/api/propositionTroc")
+      .post("/api/propositions")
       .send({});
 
     expect(response.status).toBe(401);
@@ -44,7 +45,7 @@ describe("PROPOSITIONS TROC", () => {
     const token = await login();
 
     const response = await request(app)
-      .post("/api/propositionTroc")
+      .post("/api/propositions")
       .set("Authorization", `Bearer ${token}`)
       .send({});
 

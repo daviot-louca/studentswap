@@ -78,7 +78,7 @@ function Notations() {
   const displayName = profile.pseudo || "Utilisateur";
 
   return (
-    <section className="min-h-full overflow-y-auto pb-8">
+    <section className="min-h-full overflow-y-auto pb-8 px-1.5 pt-1">
       <header className="flex items-center gap-3">
         <button
           type="button"
@@ -95,11 +95,11 @@ function Notations() {
       </header>
 
       <div className="mt-5 rounded-3xl border-2 border-text bg-background p-5 text-white shadow-[4px_4px_0_rgba(14,11,31,0.8)]">
-        <p className="text-sm text-white/80">
+        <p className="text-sm text-black">
           Toutes les notations laissées après les échanges acceptés.
         </p>
         {profile.ville?.nom && (
-          <p className="mt-3 flex items-center gap-1 text-xs text-white/80">
+          <p className="mt-3 flex items-center gap-1 text-xs text-black">
             <MapPin size={14} />
             {profile.ville.nom}
           </p>

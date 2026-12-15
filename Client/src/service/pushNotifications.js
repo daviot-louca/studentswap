@@ -167,7 +167,8 @@ export const subscribeToPushNotifications = async () => {
 export const unsubscribeFromPushNotifications = async () => {
   console.log("[Push] Désactivation des notifications...");
 
-  const registration = await getServiceWorkerRegistration();
+  const registration =
+    await getServiceWorkerRegistration();
 
   const subscription = await withTimeout(
     registration.pushManager.getSubscription(),
@@ -175,27 +176,76 @@ export const unsubscribeFromPushNotifications = async () => {
   );
 
   if (!subscription) {
-    console.log("[Push] Aucun abonnement push à supprimer.");
-    return false;
+    console.log(
+      "[Push] Aucun abonnement push à supprimer.",
+    );
+
+    return true;
   }
 
   const endpoint = subscription.endpoint;
 
-  await withTimeout(
-    client.delete("/push-subscriptions", {
-      data: {
-        endpoint,
-      },
-    }),
-    "Le serveur ne répond pas lors de la suppression de l'abonnement push.",
+  /*
+   * IMPORTANT :
+   * On désabonne d'abord le navigateur.
+   * Ainsi, même si le serveur rencontre une erreur,
+   * le navigateur ne recevra plus les notifications.
+   */
+
+  console.log(
+    "[Push] Désabonnement du navigateur...",
   );
 
-  await withTimeout(
+  const unsubscribed = await withTimeout(
     subscription.unsubscribe(),
     "La désactivation de l'abonnement push est restée bloquée.",
   );
 
-  console.log("[Push] Notifications désactivées.");
+  console.log(
+    "[Push] Désabonnement navigateur :",
+    unsubscribed,
+  );
+
+  /*
+   * Ensuite, on supprime l'abonnement de la base.
+   */
+
+  try {
+    console.log(
+      "[Push] Suppression de l'abonnement côté serveur...",
+    );
+
+    await withTimeout(
+      client.delete("/push-subscriptions", {
+        data: {
+          endpoint,
+        },
+      }),
+      "Le serveur ne répond pas lors de la suppression de l'abonnement push.",
+    );
+
+    console.log(
+      "[Push] Abonnement supprimé côté serveur.",
+    );
+  } catch (error) {
+    /*
+     * Le navigateur est déjà désabonné.
+     * On ne considère donc pas la désactivation comme échouée.
+     */
+
+    console.error(
+      "[Push] Erreur suppression côté serveur :",
+      error?.response?.data || error,
+    );
+
+    console.warn(
+      "[Push] Le navigateur est désabonné malgré l'erreur serveur.",
+    );
+  }
+
+  console.log(
+    "[Push] Notifications désactivées.",
+  );
 
   return true;
 };

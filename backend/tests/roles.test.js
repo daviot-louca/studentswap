@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
+import { getAuthToken } from "./authToken.js";
 import app from "../src/app.js";
 
 const login = async () => {
@@ -10,25 +11,26 @@ const login = async () => {
       password: "StudentSwap123!",
     });
 
-  return response.body.token;
+  return getAuthToken(response);
 };
 
 describe("ROLES", () => {
   it("doit refuser l'accès sans authentification", async () => {
     const response = await request(app)
-      .get("/api/roles");
+      .get("/api/admin/roles");
 
     expect(response.status).toBe(401);
   });
 
-  it("doit permettre à un utilisateur authentifié de récupérer les rôles", async () => {
+  // Les rôles sont réservés aux administrateurs
+  it("doit refuser l'accès à un utilisateur sans rôle admin", async () => {
     const token = await login();
 
     const response = await request(app)
-      .get("/api/roles")
+      .get("/api/admin/roles")
       .set("Authorization", `Bearer ${token}`);
 
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
+    expect(response.status).toBe(403);
+    expect(response.body.success).toBe(false);
   });
 });

@@ -23,7 +23,7 @@ function TagEditModal({
 
   if (!isOpen || !subCategory) {
     return (
-      <div className="flex h-full min-h-140 items-center justify-center px-6 text-center">
+      <div className="flex h-full min-h-60 items-center justify-center lg:min-h-140 px-6 text-center">
         <div>
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border-2 border-text bg-white text-xl font-bold text-text">
             #
@@ -96,7 +96,7 @@ function TagEditModal({
   };
 
   return (
-    <div className="flex h-full min-h-140 flex-col">
+    <div className="flex h-full flex-col lg:min-h-140">
       <div className="border-b-2 border-text px-5 py-5">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
           Ajouter

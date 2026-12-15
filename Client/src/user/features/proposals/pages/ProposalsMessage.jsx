@@ -185,6 +185,10 @@ function ProposalsMessage({
     return null;
   }
 
+  // Le propriétaire lit la proposition du point de vue de l'autre
+  const otherName =
+    proposition?.user?.pseudo || otherUser?.pseudo || "L'autre personne";
+
   const statusLabel = isAccepted
     ? "Demande acceptée"
     : isRefused
@@ -225,9 +229,11 @@ function ProposalsMessage({
         <div className="mt-4 space-y-3">
           <ArticlePreview
             label={
-              type === "don"
-                ? "Article demandé"
-                : "Tu demandes"
+              isOwner
+                ? `${otherName} demande ton article`
+                : type === "don"
+                  ? "Article demandé"
+                  : "Tu demandes"
             }
             article={proposition.article}
           />
@@ -235,7 +241,7 @@ function ProposalsMessage({
           {type === "exchange" &&
             proposition.articlePropose && (
               <ArticlePreview
-                label="Tu proposes"
+                label={isOwner ? `${otherName} te propose` : "Tu proposes"}
                 article={proposition.articlePropose}
               />
             )}

@@ -18,6 +18,8 @@ function ArticleForm({
   onImageChange,
   onSubmit,
   submitLabel = "Publier l'annonce",
+  isSubCategoryAuto = false,
+  onTextBlur,
 }) {
   const selectedType = typesAnnonce.find(
     (type) =>
@@ -70,6 +72,7 @@ function ArticleForm({
             event.target.value,
           )
         }
+        onBlur={onTextBlur}
         placeholder="Ex. Calculatrice Casio"
         maxLength={150}
         required
@@ -86,6 +89,7 @@ function ArticleForm({
             event.target.value,
           )
         }
+        onBlur={onTextBlur}
         placeholder="Décris ton article, son état..."
         maxLength={1000}
         rows={5}
@@ -99,6 +103,7 @@ function ArticleForm({
         categoryId={form.categoryId}
         subCategoryId={form.subCategoryId}
         etatId={form.etatId}
+        isSubCategoryAuto={isSubCategoryAuto}
         onCategoryChange={
           onCategoryChange
         }
@@ -192,7 +197,7 @@ function ArticleForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-xl bg-primary px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-bleu px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting
           ? "Enregistrement..."

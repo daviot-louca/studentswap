@@ -1,5 +1,7 @@
 import { Op } from "sequelize";
 
+import sequelize from "../../../config/database.js";
+
 import Article from "../../../models/Article.js";
 import ArticlePhoto from "../../../models/ArticlePhoto.js";
 import Favorite from "../../../models/Favorite.js";
@@ -20,10 +22,14 @@ import {
   Notation,
   Notification,
   Abonnement,
+  Conversation,
+  ConversationParticipant,
+  RendezVous,
 } from "../../../models/index.js";
 
 import Tag from "../../../models/Tag.js";
 import ArticlesVus from "../../../models/ArticlesVus.js";
+import { notifyUsers } from "../../aboutUsers/notifications/notifications.service.js";
 
 import {
   getPagination,
@@ -68,66 +74,128 @@ const souhaitsEchangeInclude = {
 /*
  * Déterminer automatiquement la sous-catégorie
  * grâce aux tags présents dans le titre et la description.
+ *
+ * Les tags sont gardés en mémoire (rechargés toutes les minutes).
+ * Un tag compte seulement s'il apparaît en mots entiers, sans tenir
+ * compte des accents ni du pluriel. Son poids augmente de 0,5 par mot
+ * supplémentaire et baisse s'il est partagé par plusieurs sous-catégories.
+ * Titre : 5 x poids, description : 2 x poids.
  */
-const detectSubCategoryByTags = async (titre = "", description = "") => {
-  const tags = await Tag.findAll({
-    attributes: ["Id_tags", "nom", "Id_subCategories"],
-  });
+const TAG_INDEX_TTL = 60 * 1000;
 
-  if (!tags.length) {
-    return null;
+let tagIndex = null;
+
+// "Chaises en Bois !" -> " chaise en boi "
+const normalizeForDetection = (value = "") =>
+  ` ${value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => (word.length > 3 ? word.replace(/[sx]$/, "") : word))
+    .join(" ")} `;
+
+const getTagIndex = async () => {
+  if (tagIndex && Date.now() - tagIndex.builtAt < TAG_INDEX_TTL) {
+    return tagIndex.entries;
   }
 
-  const titreLower = titre.toLowerCase();
-  const descriptionLower = description.toLowerCase();
+  const [tags, subCategories] = await Promise.all([
+    Tag.findAll({ attributes: ["nom", "Id_subCategories"], raw: true }),
+    SubCategory.findAll({ attributes: ["nom", "Id_subCategories"], raw: true }),
+  ]);
+
+  // Le nom de la sous-catégorie compte comme un tag
+  const subsByText = new Map();
+
+  for (const item of [...tags, ...subCategories]) {
+    const text = normalizeForDetection(item.nom);
+
+    if (!text.trim() || !item.Id_subCategories) {
+      continue;
+    }
+
+    if (!subsByText.has(text)) {
+      subsByText.set(text, new Set());
+    }
+
+    subsByText.get(text).add(item.Id_subCategories);
+  }
+
+  const entries = [];
+
+  for (const [text, subIds] of subsByText) {
+    const words = text.trim().split(" ").length;
+    const weight = (1 + (words - 1) * 0.5) / subIds.size;
+
+    for (const subId of subIds) {
+      entries.push({ text, subId, weight });
+    }
+  }
+
+  tagIndex = { builtAt: Date.now(), entries };
+
+  return entries;
+};
+
+export const detectSubCategoryByTags = async (titre = "", description = "") => {
+  const entries = await getTagIndex();
+
+  const titreText = normalizeForDetection(titre);
+  const descriptionText = normalizeForDetection(description);
 
   const scores = {};
 
-  for (const tag of tags) {
-    const tagName = tag.nom.toLowerCase().trim();
-
-    if (!tagName || !tag.Id_subCategories) {
-      continue;
-    }
-
+  for (const { text, subId, weight } of entries) {
     let score = 0;
 
-    if (titreLower.includes(tagName)) {
-      score += 5;
+    if (titreText.includes(text)) {
+      score += 5 * weight;
     }
 
-    if (descriptionLower.includes(tagName)) {
-      score += 2;
+    if (descriptionText.includes(text)) {
+      score += 2 * weight;
     }
 
-    if (score === 0) {
-      continue;
+    if (score > 0) {
+      scores[subId] = (scores[subId] || 0) + score;
     }
-
-    const subCategoryId = tag.Id_subCategories;
-
-    if (!scores[subCategoryId]) {
-      scores[subCategoryId] = 0;
-    }
-
-    scores[subCategoryId] += score;
   }
 
-  const rankedSubCategories = Object.entries(scores).sort(
+  const [best] = Object.entries(scores).sort(
     ([, scoreA], [, scoreB]) => scoreB - scoreA,
   );
 
-  if (!rankedSubCategories.length) {
+  return best ? best[0] : null;
+};
+
+/*
+ * Proposer une sous-catégorie (et sa catégorie) pendant
+ * la saisie d'un article, à partir du titre et de la description.
+ */
+export const detectSubCategoryService = async (titre = "", description = "") => {
+  const subCategoryId = await detectSubCategoryByTags(
+    String(titre).slice(0, 150),
+    String(description).slice(0, 1000),
+  );
+
+  if (!subCategoryId) {
     return null;
   }
 
-  const [bestSubCategoryId, bestScore] = rankedSubCategories[0];
+  const subCategory = await SubCategory.findByPk(subCategoryId, {
+    attributes: ["Id_subCategories", "nom", "Id_categories"],
+  });
 
-  if (bestScore <= 0) {
-    return null;
-  }
-
-  return bestSubCategoryId;
+  return subCategory
+    ? {
+        Id_subCategories: subCategory.Id_subCategories,
+        Id_categories: subCategory.Id_categories,
+        nom: subCategory.nom,
+      }
+    : null;
 };
 
 /*
@@ -147,7 +215,10 @@ export const getArticlesService = async (query = {}, userId = null) => {
       limit,
     } = query;
 
-    const where = {};
+    // Article vendu : plus montré aux autres utilisateurs
+    const where = {
+      est_vendu: false,
+    };
 
     if (userId) {
       where.Id_users = {
@@ -249,10 +320,10 @@ export const getArticlesService = async (query = {}, userId = null) => {
 
           ...(Id_subCategories
             ? {
-                where: {
-                  Id_subCategories,
-                },
-              }
+              where: {
+                Id_subCategories,
+              },
+            }
             : {}),
 
           include: [
@@ -264,10 +335,10 @@ export const getArticlesService = async (query = {}, userId = null) => {
 
               ...(Id_categories
                 ? {
-                    where: {
-                      Id_categories,
-                    },
-                  }
+                  where: {
+                    Id_categories,
+                  },
+                }
                 : {}),
             },
           ],
@@ -568,9 +639,9 @@ export const createArticleService = async ({
 
     const souhaits = isExchange
       ? (souhaitsEchange || "")
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean)
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
       : [];
 
     const uniqueSouhaits = souhaits.filter(
@@ -625,16 +696,13 @@ export const createArticleService = async ({
     });
 
     if (abonnements.length > 0) {
-      await Notification.bulkCreate(
-        abonnements.map((abonnement) => ({
-          Id_users: abonnement.Id_user_abonne,
-          Id_articles: article.Id_articles,
+      await notifyUsers(
+        abonnements.map((abonnement) => abonnement.Id_user_abonne),
+        {
           type: "article",
           contenu: `${user.pseudo} a publié un nouvel article : ${article.titre}`,
-          lu: false,
-          created_at: new Date(),
-          updated_at: new Date(),
-        })),
+          articleId: article.Id_articles,
+        },
       );
     }
 
@@ -835,93 +903,222 @@ export const updateArticleService = async (id, userId, data) => {
  * Supprimer un article.
  */
 export const deleteArticleService = async (id, userId) => {
+  const transaction = await sequelize.transaction();
   try {
-    const article = await Article.findByPk(id);
-
+    /*
+     * Récupérer l'article et verrouiller son enregistrement
+     * pendant la transaction.
+     */
+    const article = await Article.findByPk(id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
     if (!article) {
       const error = new Error("Article introuvable");
-
       error.statusCode = 404;
-
       throw error;
     }
-
+    /*
+     * Vérifier que l'utilisateur est propriétaire.
+     */
     if (article.Id_users !== userId) {
-      const error = new Error("Vous n'êtes pas propriétaire de cet article");
-
+      const error = new Error(
+        "Vous n'êtes pas propriétaire de cet article",
+      );
       error.statusCode = 403;
-
       throw error;
     }
-
-    const relatedProposals = await PropositionTroc.findAll({
-      where: {
-        [Op.or]: [
-          { Id_articles: id },
-          {
-            Id_article_propose: id,
-          },
-        ],
-      },
-      attributes: ["Id_propositions_troc"],
-    });
-
-    const proposalIds = relatedProposals.map(
-      (proposal) => proposal.Id_propositions_troc,
-    );
-
-    if (proposalIds.length) {
-      await Messages.destroy({
+    /*
+     * Supprimer les propositions de troc liées à l'article,
+     * comme article demandé ou article proposé, ainsi que
+     * leurs rendez-vous et messages.
+     *
+     * Les notations sont conservées (réputation des
+     * utilisateurs) : on retire seulement leur lien.
+     */
+    const propositionIds = (
+      await PropositionTroc.findAll({
         where: {
-          Id_propositions_troc: proposalIds,
+          [Op.or]: [
+            { Id_articles: id },
+            { Id_article_propose: id },
+          ],
         },
+        attributes: ["Id_propositions_troc"],
+        transaction,
+      })
+    ).map((proposition) => proposition.Id_propositions_troc);
+
+    if (propositionIds.length > 0) {
+      await RendezVous.destroy({
+        where: { Id_propositions_troc: propositionIds },
+        transaction,
+      });
+
+      await Notation.update(
+        { Id_propositions_troc: null },
+        {
+          where: { Id_propositions_troc: propositionIds },
+          transaction,
+        },
+      );
+
+      // Conversations touchées, pour nettoyer celles qui deviennent vides
+      const conversationIds = [
+        ...new Set(
+          (
+            await Messages.findAll({
+              where: { Id_propositions_troc: propositionIds },
+              attributes: ["Id_conversations"],
+              transaction,
+            })
+          ).map((message) => message.Id_conversations),
+        ),
+      ];
+
+      await Messages.destroy({
+        where: { Id_propositions_troc: propositionIds },
+        transaction,
       });
 
       await PropositionTroc.destroy({
-        where: {
-          Id_propositions_troc: proposalIds,
-        },
+        where: { Id_propositions_troc: propositionIds },
+        transaction,
       });
-    }
 
+      /*
+       * Une conversation est partagée entre deux utilisateurs
+       * pour tous leurs échanges : on la supprime seulement
+       * s'il ne reste plus aucun message dedans.
+       */
+      for (const conversationId of conversationIds) {
+        const remainingMessages = await Messages.count({
+          where: { Id_conversations: conversationId },
+          transaction,
+        });
+
+        if (remainingMessages === 0) {
+          await ConversationParticipant.destroy({
+            where: { Id_conversations: conversationId },
+            transaction,
+          });
+          await Conversation.destroy({
+            where: { Id_conversations: conversationId },
+            transaction,
+          });
+        }
+      }
+    }
+    /*
+     * Conserver les signalements.
+     *
+     * On retire uniquement leur référence à l'article.
+     * Le motif, la description, le statut et les utilisateurs
+     * concernés restent enregistrés.
+     */
+    await Report.update(
+      {
+        Id_articles: null,
+        updated_at: new Date(),
+      },
+      {
+        where: {
+          Id_articles: id,
+        },
+        transaction,
+      },
+    );
+    /*
+     * Supprimer les notifications directement liées
+     * à l'annonce, si le modèle Notification possède
+     * bien le champ Id_articles.
+     */
+    await Notification.destroy({
+      where: {
+        Id_articles: id,
+      },
+      transaction,
+    });
+    // Utilisateurs à prévenir après la suppression
+    const favoriteUserIds = (
+      await Favorite.findAll({
+        where: { Id_articles: id },
+        attributes: ["Id_users"],
+        transaction,
+      })
+    ).map((favorite) => favorite.Id_users);
+
+    /*
+     * Supprimer les favoris de l'annonce.
+     */
     await Favorite.destroy({
       where: {
         Id_articles: id,
       },
+      transaction,
     });
-
+    /*
+     * Supprimer l'historique des swipes sur l'annonce.
+     */
     await ArticlesVus.destroy({
       where: {
         Id_articles: id,
       },
+      transaction,
     });
-
-    await Report.destroy({
-      where: {
-        Id_articles: id,
-      },
-    });
-
+    /*
+     * Supprimer les photos référencées en base.
+     *
+     * Attention : cela ne supprime pas nécessairement
+     * les fichiers stockés sur le serveur ou dans le cloud.
+     */
     await ArticlePhoto.destroy({
       where: {
         Id_articles: id,
       },
+      transaction,
     });
-
+    /*
+     * Supprimer les souhaits d'échange.
+     */
     await SouhaitEchange.destroy({
       where: {
         Id_articles: id,
       },
+      transaction,
+    });
+    /*
+     * Supprimer l'article.
+     *
+     * Si une autre contrainte de clé étrangère bloque
+     * cette suppression, la transaction sera annulée.
+     */
+    await article.destroy({
+      transaction,
+    });
+    /*
+     * Valider toutes les opérations.
+     */
+    await transaction.commit();
+
+    await notifyUsers(favoriteUserIds, {
+      type: "favori",
+      contenu: `« ${article.titre} », que tu avais en favori, a été supprimé par son propriétaire.`,
     });
 
-    await article.destroy();
-
     return {
-      message: "Article supprimé avec succès.",
+      message:
+        "Article supprimé avec succès. Les signalements sont conservés.",
     };
   } catch (error) {
+    /*
+     * Annuler les modifications si la transaction
+     * n'a pas déjà été terminée.
+     */
+    if (!transaction.finished) {
+      await transaction.rollback();
+    }
     console.error("Erreur suppression article :", error);
-
     throw error;
   }
 };
@@ -929,18 +1126,183 @@ export const deleteArticleService = async (id, userId) => {
 /*
  * Articles du swipe.
  */
-export const getSwipeArticlesService = async (userId, query = {}) => {
-  try {
-    const articlesVus = await ArticlesVus.findAll({
-      where: {
-        Id_users: userId,
+const SWIPE_PAGE_SIZE = 30;
+
+/*
+ * Cache des cartes du swipe (détail d'un article : vendeur, ville,
+ * catégorie, état, type, photos, souhaits d'échange), 30 s par article.
+ * La grosse requête à jointures ne tourne que pour les articles absents
+ * du cache. Le choix des articles à montrer (vendus, vus, filtres) reste
+ * calculé en direct à chaque requête : seul le contenu d'une carte peut
+ * avoir jusqu'à 30 s de retard après une modification.
+ */
+const SWIPE_CARD_TTL = 30 * 1000;
+const SWIPE_CARD_CACHE_MAX = 2000;
+const swipeCardCache = new Map();
+
+const swipeCardIncludes = [
+  {
+    model: User,
+    as: "user",
+    attributes: ["Id_users", "pseudo", "prenom", "nom"],
+    include: [
+      {
+        model: Ville,
+        as: "ville",
+        attributes: ["Id_villes", "nom"],
+        include: [
+          {
+            model: Region,
+            as: "region",
+            attributes: ["Id_regions", "nom"],
+          },
+        ],
       },
-      attributes: ["Id_articles"],
+    ],
+  },
+  {
+    model: SubCategory,
+    as: "subCategory",
+    attributes: ["Id_subCategories", "nom"],
+    include: [
+      {
+        model: Category,
+        as: "category",
+        attributes: ["Id_categories", "nom"],
+      },
+    ],
+  },
+  {
+    model: EtatArticle,
+    as: "etat",
+    attributes: ["Id_etatArticle", "nom"],
+  },
+  {
+    model: TypeAnnonce,
+    as: "typeAnnonce",
+    attributes: ["Id_typeAnnonce", "nom", "actif"],
+  },
+  souhaitsEchangeInclude,
+  {
+    ...articlePhotosInclude,
+    // Requête séparée : évite de multiplier les lignes de la jointure
+    separate: true,
+    order: [["ordre", "ASC"]],
+  },
+];
+
+const getSwipeCards = async (ids) => {
+  const now = Date.now();
+  const cards = new Map();
+  const missingIds = [];
+
+  for (const id of ids) {
+    const cached = swipeCardCache.get(id);
+
+    if (cached && cached.expiresAt > now) {
+      cards.set(id, cached.card);
+    } else {
+      missingIds.push(id);
+    }
+  }
+
+  if (missingIds.length) {
+    const articles = await Article.findAll({
+      where: {
+        Id_articles: {
+          [Op.in]: missingIds,
+        },
+      },
+      include: swipeCardIncludes,
     });
 
-    const articlesVusIds = articlesVus.map(
-      (articleVu) => articleVu.Id_articles,
-    );
+    if (swipeCardCache.size > SWIPE_CARD_CACHE_MAX) {
+      swipeCardCache.clear();
+    }
+
+    for (const article of articles) {
+      const card = article.toJSON();
+
+      cards.set(card.Id_articles, card);
+      swipeCardCache.set(card.Id_articles, {
+        card,
+        expiresAt: now + SWIPE_CARD_TTL,
+      });
+    }
+  }
+
+  return cards;
+};
+
+
+/* ============================================================
+   DISTANCE (recherche « autour de moi »)
+   ============================================================ */
+
+const EARTH_RADIUS_KM = 6371;
+const MAX_RADIUS_KM = 200;
+
+// Distance (km) entre un point et la position du vendeur d'un article
+const distanceSql = (latitude, longitude, userColumn) => `(
+  SELECT ${EARTH_RADIUS_KM} * 2 * ASIN(SQRT(
+    POWER(SIN(RADIANS(u."latitude" - ${Number(latitude)}) / 2), 2)
+    + COS(RADIANS(${Number(latitude)})) * COS(RADIANS(u."latitude"))
+    * POWER(SIN(RADIANS(u."longitude" - ${Number(longitude)}) / 2), 2)
+  ))
+  FROM "users" u
+  WHERE u."Id_users" = ${userColumn}
+    AND u."latitude" IS NOT NULL
+    AND u."longitude" IS NOT NULL
+)`;
+
+const parseCoordinate = (value, max) => {
+  const number = Number(value);
+
+  return value !== undefined && value !== "" && Number.isFinite(number) && Math.abs(number) <= max
+    ? number
+    : null;
+};
+
+/*
+ * Point de départ : position envoyée par le navigateur (visiteur)
+ * sinon position enregistrée sur le profil.
+ */
+const getSearchOrigin = async (userId, query) => {
+  const latitude = parseCoordinate(query.lat, 90);
+  const longitude = parseCoordinate(query.lng, 180);
+
+  if (latitude !== null && longitude !== null) {
+    return { latitude, longitude };
+  }
+
+  if (!userId) {
+    return null;
+  }
+
+  const user = await User.unscoped().findByPk(userId, {
+    attributes: ["latitude", "longitude"],
+    raw: true,
+  });
+
+  return user?.latitude != null && user?.longitude != null
+    ? { latitude: user.latitude, longitude: user.longitude }
+    : null;
+};
+
+// Distance arrondie : jamais assez précise pour situer le domicile
+const roundDistance = (km) => {
+  if (km == null) {
+    return null;
+  }
+
+  return km < 1 ? 1 : Math.round(km);
+};
+
+export const getSwipeArticlesService = async (userId, query = {}) => {
+  try {
+    // includeSeen=true : bouton "recharger", on réaffiche
+    // aussi les articles déjà vus
+    const includeSeen = query.includeSeen === "true";
 
     const {
       search,
@@ -953,10 +1315,17 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
     } = query;
 
     const where = {
-      Id_users: {
-        [Op.ne]: userId,
-      },
+      // Article vendu : plus montré aux autres utilisateurs
+      est_vendu: false,
     };
+
+    // Connecté : on ne montre pas ses propres articles
+    // (userId vide = visiteur sans compte)
+    if (userId) {
+      where.Id_users = {
+        [Op.ne]: userId,
+      };
+    }
 
     if (search) {
       where[Op.or] = [
@@ -985,106 +1354,172 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
       where.Id_typeAnnonce = Id_typeAnnonce;
     }
 
-    if (articlesVusIds.length > 0) {
+    // Articles déjà vus exclus directement en SQL (sous-requête),
+    // sans charger leur liste dans Node
+    if (!includeSeen && userId) {
       where.Id_articles = {
-        [Op.notIn]: articlesVusIds,
+        [Op.notIn]: sequelize.literal(
+          `(SELECT "Id_articles" FROM "articles_vus" WHERE "Id_users" = ${sequelize.escape(userId)})`,
+        ),
       };
     }
 
-    const articles = await Article.findAll({
-      where,
-      order: [["created_at", "DESC"]],
+    // Jointures seulement si un filtre en a besoin
+    const filterIncludes = [];
 
-      include: [
-        {
-          model: User,
-          as: "user",
-          attributes: ["Id_users", "pseudo", "prenom", "nom"],
-
-          where: Id_villes
-            ? {
-                Id_villes,
-              }
-            : undefined,
-
-          include: [
+    if (Id_villes || region) {
+      filterIncludes.push({
+        model: User,
+        as: "user",
+        attributes: [],
+        required: true,
+        where: Id_villes ? { Id_villes } : undefined,
+        include: region
+          ? [
             {
               model: Ville,
               as: "ville",
-              attributes: ["Id_villes", "nom"],
-
+              attributes: [],
+              required: true,
               include: [
                 {
                   model: Region,
                   as: "region",
-                  attributes: ["Id_regions", "nom"],
-                  required: Boolean(region),
-
-                  ...(region
-                    ? {
-                        where: {
-                          nom: {
-                            [Op.iLike]: `%${region}%`,
-                          },
-                        },
-                      }
-                    : {}),
+                  attributes: [],
+                  required: true,
+                  where: {
+                    nom: {
+                      [Op.iLike]: `%${region}%`,
+                    },
+                  },
                 },
               ],
             },
-          ],
-        },
+          ]
+          : [],
+      });
+    }
 
-        {
-          model: SubCategory,
-          as: "subCategory",
-          required: Boolean(Id_categories || Id_subCategories),
-          attributes: ["Id_subCategories", "nom"],
-
-          ...(Id_subCategories
-            ? {
-                where: {
-                  Id_subCategories,
-                },
-              }
-            : {}),
-
-          include: [
-            {
-              model: Category,
-              as: "category",
-              required: Boolean(Id_categories),
-              attributes: ["Id_categories", "nom"],
-
-              ...(Id_categories
-                ? {
-                    where: {
-                      Id_categories,
-                    },
-                  }
-                : {}),
+    if (Id_categories) {
+      filterIncludes.push({
+        model: SubCategory,
+        as: "subCategory",
+        attributes: [],
+        required: true,
+        include: [
+          {
+            model: Category,
+            as: "category",
+            attributes: [],
+            required: true,
+            where: {
+              Id_categories,
             },
-          ],
-        },
+          },
+        ],
+      });
+    }
 
-        {
-          model: EtatArticle,
-          as: "etat",
-          attributes: ["Id_etatArticle", "nom"],
-        },
+    /*
+     * Pagination : 30 articles par chargement. Les articles déjà vus
+     * sont exclus, donc le chargement suivant donne naturellement la
+     * suite ; offset ne sert qu'en mode includeSeen.
+     */
+    const limit = Math.min(Math.max(Number(query.limit) || SWIPE_PAGE_SIZE, 1), 50);
+    // Visiteur : rien n'est marqué vu, la suite se demande avec un décalage
+    const offset =
+      includeSeen || !userId ? Math.max(Number(query.offset) || 0, 0) : 0;
 
-        {
-          model: TypeAnnonce,
-          as: "typeAnnonce",
-          attributes: ["Id_typeAnnonce", "nom", "actif"],
-        },
+    // Autour de moi : rayon en km autour de la position de recherche
+    const origin = await getSearchOrigin(userId, query);
+    const radius = Math.min(Number(query.rayon) || 0, MAX_RADIUS_KM);
+    const nearby = Boolean(origin && radius > 0);
 
-        souhaitsEchangeInclude,
-        articlePhotosInclude,
-      ],
+    if (Number(query.rayon) > 0 && !origin) {
+      const error = new Error("Active ta localisation pour chercher autour de toi.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const articleDistance = origin
+      ? distanceSql(origin.latitude, origin.longitude, '"Article"."Id_users"')
+      : null;
+
+    if (nearby) {
+      where[Op.and] = [
+        ...(where[Op.and] || []),
+        sequelize.literal(`${articleDistance} <= ${radius}`),
+      ];
+    }
+
+    const pageRows = await Article.findAll({
+      where,
+      attributes: ["Id_articles"],
+      include: filterIncludes,
+      order: nearby
+        ? [[sequelize.literal(articleDistance), "ASC"], ["created_at", "DESC"]]
+        : [["created_at", "DESC"]],
+      limit,
+      offset,
+      subQuery: false,
+      raw: true,
     });
 
-    return articles;
+    const pageIds = [...new Set(pageRows.map((row) => row.Id_articles))];
+
+    if (!pageIds.length) {
+      return [];
+    }
+
+    const [cards, favorites] = await Promise.all([
+      getSwipeCards(pageIds),
+
+      // Favori indiqué directement dans la réponse : le front n'a plus
+      // besoin d'une requête par carte pour le savoir
+      !userId ? [] : Favorite.findAll({
+        where: {
+          Id_users: userId,
+          Id_articles: {
+            [Op.in]: pageIds,
+          },
+        },
+        attributes: ["Id_articles"],
+        raw: true,
+      }),
+    ]);
+
+    const favoriteIds = new Set(
+      favorites.map((favorite) => favorite.Id_articles),
+    );
+
+    // Distance de chaque article, si on connaît la position de recherche
+    const distances = new Map();
+
+    if (origin) {
+      const rows = await Article.findAll({
+        where: { Id_articles: { [Op.in]: pageIds } },
+        attributes: [
+          "Id_articles",
+          [sequelize.literal(articleDistance), "distance"],
+        ],
+        raw: true,
+      });
+
+      for (const row of rows) {
+        distances.set(
+          row.Id_articles,
+          roundDistance(row.distance == null ? null : Number(row.distance)),
+        );
+      }
+    }
+
+    return pageIds
+      .filter((id) => cards.has(id))
+      .map((id) => ({
+        ...cards.get(id),
+        isFavorite: favoriteIds.has(id),
+        distanceKm: distances.get(id) ?? null,
+      }));
   } catch (error) {
     console.error("Erreur récupération articles pour le swipe :", error);
 

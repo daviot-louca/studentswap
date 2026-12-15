@@ -1,24 +1,29 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import Role from "../models/Role.js";
+import { clearAuthCookie, getRequestToken } from "../utils/authCookie.js";
+
+/*
+ * Cache du statut et du rôle de l'utilisateur (30 s) : évite une requête
+ * SQL à chaque appel de l'API. Un bannissement ou une suppression faits
+ * sur une autre instance du cluster s'appliquent donc au plus 30 s après.
+ */
+const AUTH_CACHE_TTL = 30 * 1000;
+const AUTH_CACHE_MAX = 10000;
+const authCache = new Map();
+
+export const clearAuthCache = (userId) => {
+  authCache.delete(String(userId));
+};
 
 const AuthMiddleware = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    const token = getRequestToken(req);
 
-    if (!authHeader) {
+    if (!token) {
       return res.status(401).json({
         success: false,
         error: "Authentification requise.",
-      });
-    }
-
-    const [scheme, token] = authHeader.trim().split(/\s+/);
-
-    if (scheme?.toLowerCase() !== "bearer" || !token?.trim()) {
-      return res.status(401).json({
-        success: false,
-        error: "Token d'authentification invalide.",
       });
     }
 
@@ -31,7 +36,7 @@ const AuthMiddleware = async (req, res, next) => {
       });
     }
 
-    const decoded = jwt.verify(token.trim(), process.env.JWT_SECRET, {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
 
@@ -47,18 +52,45 @@ const AuthMiddleware = async (req, res, next) => {
       });
     }
 
-    const user = await User.findByPk(decoded.id.trim(), {
-      attributes: ["Id_users", "status", "Id_roles"],
+    const userId = decoded.id.trim();
+    const cached = authCache.get(userId);
 
-      include: [
-        {
-          model: Role,
-          as: "role",
-          attributes: ["Id_roles", "nom"],
-          required: true,
-        },
-      ],
-    });
+    let user =
+      cached && cached.expiresAt > Date.now()
+        ? cached.user
+        : null;
+
+    if (!user) {
+      const found = await User.findByPk(userId, {
+        attributes: ["Id_users", "status", "Id_roles"],
+
+        include: [
+          {
+            model: Role,
+            as: "role",
+            attributes: ["Id_roles", "nom"],
+            required: true,
+          },
+        ],
+      });
+
+      if (found) {
+        user = {
+          Id_users: found.Id_users,
+          status: found.status,
+          role: found.role ? { nom: found.role.nom } : null,
+        };
+
+        if (authCache.size > AUTH_CACHE_MAX) {
+          authCache.clear();
+        }
+
+        authCache.set(userId, {
+          user,
+          expiresAt: Date.now() + AUTH_CACHE_TTL,
+        });
+      }
+    }
 
     if (!user) {
       return res.status(401).json({
@@ -135,6 +167,33 @@ const AuthMiddleware = async (req, res, next) => {
       error: "Erreur interne du serveur.",
     });
   }
+};
+
+/*
+ * Authentification facultative (pages consultables sans compte :
+ * swipe, détail d'un article, listes de catégories…).
+ * Sans jeton : req.user reste vide et la requête continue.
+ * Avec jeton : même vérification que AuthMiddleware.
+ */
+export const optionalAuth = (req, res, next) => {
+  const token = getRequestToken(req);
+
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  // Cookie expiré ou invalide : on l'efface et la page reste
+  // consultable sans compte au lieu de renvoyer 401
+  try {
+    jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+  } catch {
+    clearAuthCookie(res);
+    req.user = null;
+    return next();
+  }
+
+  return AuthMiddleware(req, res, next);
 };
 
 export default AuthMiddleware;

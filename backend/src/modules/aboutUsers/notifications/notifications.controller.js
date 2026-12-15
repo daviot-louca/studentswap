@@ -4,6 +4,7 @@ import {
   markNotificationAsRead,
   deleteNotification,
   markAllNotificationsAsRead,
+  getUnreadCounts,
 } from "./notifications.service.js";
 
 /**
@@ -34,6 +35,24 @@ export const allNotifications = async (req, res, next) => {
 /**
  * GET /api/notifications/:id
  */
+export const unreadCounts = async (req, res, next) => {
+  try {
+    const counts = await getUnreadCounts(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      ...counts,
+    });
+  } catch (error) {
+    console.error(
+      "Erreur récupération compteurs non lus :",
+      error,
+    );
+
+    next(error);
+  }
+};
+
 export const notification = async (req, res, next) => {
   try {
     const result = await getNotificationById(

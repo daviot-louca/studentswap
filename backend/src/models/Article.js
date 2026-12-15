@@ -46,6 +46,18 @@ const Article = sequelize.define(
       allowNull: false,
     },
 
+    // Passe à true quand une proposition est acceptée
+    est_vendu: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+
+    vendu_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
     created_at: {
       type: DataTypes.DATE,
       allowNull: false,

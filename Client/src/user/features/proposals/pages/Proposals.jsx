@@ -32,7 +32,7 @@ function Proposals() {
     useState(null);
 
   const [message, setMessage] = useState(
-    `Bonjour, je suis intéressé par ${requestedArticleTitle}. Serais-tu intéressé par un échange ?`,
+    `Bonjour, je suis intéressé(e) par ${requestedArticleTitle}. Serais-tu intéressé(e) par un échange ?`,
   );
 
   const [isLoading, setIsLoading] =
@@ -81,7 +81,8 @@ function Proposals() {
         const availableArticles = list.filter(
           (article) =>
             String(article?.Id_articles) !==
-            String(id),
+            String(id) &&
+            !article?.est_vendu,
         );
 
         setArticles(availableArticles);
@@ -113,11 +114,11 @@ function Proposals() {
 
     if (proposalType === "don") {
       setMessage(
-        `Bonjour, je suis intéressé par ${requestedArticle.titre}. Serais-tu d'accord pour me le donner ?`,
+        `Bonjour, je suis intéressé(e) par ${requestedArticle.titre}. Serais-tu d'accord pour me le donner ?`,
       );
     } else {
       setMessage(
-        `Bonjour, je suis intéressé par ${requestedArticle.titre}. Serais-tu intéressé par un échange ?`,
+        `Bonjour, je suis intéressé(e) par ${requestedArticle.titre}. Serais-tu intéressé(e) par un échange ?`,
       );
     }
   }, [requestedArticle, proposalType]);
@@ -176,7 +177,7 @@ function Proposals() {
   };
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-background pb-32 pt-4 text-text sm:pt-6">
+    <main className="min-h-screen overflow-x-hidden bg-background pb-32 pt-4 text-text sm:pt-6 px-1.5 pt-1">
       <div className="mx-auto w-full max-w-2xl">
 
         <header className="mb-5 flex items-center gap-3 sm:mb-6">

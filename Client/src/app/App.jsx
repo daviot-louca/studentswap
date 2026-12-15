@@ -1,4 +1,4 @@
-import { AppRouter } from "./router";
+import { AppRouter } from "./router/Index.jsx";
 import { AuthProvider } from "./providers/AuthProvider.jsx";
 import { SocketProvider } from "./providers/SocketProvider.jsx";
 

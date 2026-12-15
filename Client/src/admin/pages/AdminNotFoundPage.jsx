@@ -25,15 +25,15 @@ function AdminNotFoundPage() {
             onClick={() => navigate("/admin")}
             className="rounded-xl border-2 border-text bg-jaune px-5 py-3 text-sm font-bold text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
           >
-            Retour au dashboard
+            Retour au tableau de bord
           </button>
 
           <button
             type="button"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/home")}
             className="rounded-xl border-2 border-text bg-white px-5 py-3 text-sm font-bold text-text transition hover:bg-background"
           >
-            Retour à StudentSwap
+            Retour à Swapply
           </button>
         </div>
       </div>

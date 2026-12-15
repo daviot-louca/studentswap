@@ -3,11 +3,19 @@ import "dotenv/config";
 
 import User from "../models/User.js";
 import Role from "../models/Role.js";
+import { readCookieHeader } from "../utils/authCookie.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const getSocketToken = (socket) => {
+  // Cookie HttpOnly envoyé par le navigateur à l'ouverture du websocket
+  const cookieToken = readCookieHeader(socket.handshake.headers?.cookie);
+
+  if (cookieToken) {
+    return cookieToken;
+  }
+
   const authToken = socket.handshake.auth?.token;
 
   if (typeof authToken === "string" && authToken.trim()) {
@@ -34,7 +42,6 @@ const socketAuth = async (socket, next) => {
     if (!token) {
       console.error("❌ Socket.IO : aucun token JWT reçu.", {
         socketId: socket.id,
-        auth: socket.handshake.auth,
         hasAuthorizationHeader: Boolean(
           socket.handshake.headers?.authorization,
         ),

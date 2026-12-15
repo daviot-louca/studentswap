@@ -233,7 +233,7 @@ export const deleteReportedArticleController = async (
     const { id } = req.params;
 
     const deleted =
-      await deleteReportedArticleService(id);
+      await deleteReportedArticleService(id, req.body?.reason);
 
     if (!deleted) {
       return res.status(404).json({

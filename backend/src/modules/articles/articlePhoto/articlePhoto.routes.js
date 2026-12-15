@@ -7,6 +7,7 @@ import {
   deleteArticlePhoto,
 } from "./articlePhoto.controller.js";
 
+import stripImageMetadata from "../../../middlewares/stripImageMetadata.middleware.js";
 import authMiddleware from "../../../middlewares/auth.middlewares.js";
 import { uploadArticlePhotos } from "../../../middlewares/upload.middleware.js";
 
@@ -23,6 +24,7 @@ router.post(
   "/article/:articleId",
   authMiddleware,
   uploadArticlePhotos,
+  stripImageMetadata,
   createArticlePhoto,
 );
 
