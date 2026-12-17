@@ -11,7 +11,7 @@ const api = axios.create({
     ? "/api"
     : import.meta.env.VITE_API_URL
       ? `${import.meta.env.VITE_API_URL}/api`
-      : "https://swapply.loucadaviot.fr/api",
+      : "https://app.swapply.fr/api",
 
   withCredentials: true,
 

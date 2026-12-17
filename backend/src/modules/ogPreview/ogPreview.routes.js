@@ -19,7 +19,7 @@ const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const getFrontUrl = () =>
-  (process.env.FRONT_URL || "https://swapply.loucadaviot.fr").replace(/\/$/, "");
+  (process.env.FRONT_URL || "https://app.swapply.fr").replace(/\/$/, "");
 
 const escapeHtml = (value) =>
   String(value ?? "").replace(

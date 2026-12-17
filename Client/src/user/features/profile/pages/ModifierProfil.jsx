@@ -13,7 +13,7 @@ import UserAvatar from "../../../shared/components/UserAvatar";
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
-  "https://swapply.loucadaviot.fr";
+  "https://app.swapply.fr";
 
 /**
  * Construit l'URL de la photo.

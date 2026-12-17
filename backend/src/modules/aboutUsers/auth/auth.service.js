@@ -629,7 +629,7 @@ export const forgotPasswordService = async ({ email }) => {
   );
 
   const frontUrl = (
-    process.env.FRONT_URL || "https://swapply.loucadaviot.fr"
+    process.env.FRONT_URL || "https://app.swapply.fr"
   ).replace(/\/$/, "");
 
   const resetUrl = `${frontUrl}/reset-password?token=${encodeURIComponent(token)}`;
@@ -720,7 +720,7 @@ const EMAIL_VERIFY_EXPIRES_IN = "48h";
 const getEmailVerifySecret = (email) => `${process.env.JWT_SECRET}:verify:${email}`;
 
 const getFrontUrl = () =>
-  (process.env.FRONT_URL || "https://swapply.loucadaviot.fr").replace(/\/$/, "");
+  (process.env.FRONT_URL || "https://app.swapply.fr").replace(/\/$/, "");
 
 export const sendVerificationEmail = async (user) => {
   assertJwtConfiguration();

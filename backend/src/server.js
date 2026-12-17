@@ -20,7 +20,7 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://192.168.1.34:5173",
-  "https://swapply.loucadaviot.fr"
+  "https://app.swapply.fr"
 ]
   .flatMap((value) => (value ? value.split(",") : []))
   .map((origin) => origin.trim().replace(/\/$/, ""))
