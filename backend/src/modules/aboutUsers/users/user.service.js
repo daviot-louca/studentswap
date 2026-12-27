@@ -18,6 +18,7 @@ import {
   SubCategory,
   TypeAnnonce,
   Abonnement,
+  BadgeUtilisateur,
 } from "../../../models/index.js";
 import Report from "../../../models/Report.js";
 import Notation from "../../../models/Notation.js";
@@ -195,6 +196,7 @@ export const exportMyDataService = async (id) => {
     ratingsGiven,
     reports,
     subscriptions,
+    badges,
   ] = await Promise.all([
     UserPhoto.findAll({
       where: { Id_users: id },
@@ -255,6 +257,10 @@ export const exportMyDataService = async (id) => {
         [Op.or]: [{ Id_user_abonne: id }, { Id_user_suivi: id }],
       },
     }),
+    BadgeUtilisateur.findAll({
+      where: { Id_users: id },
+      attributes: ["code", "created_at"],
+    }),
   ]);
 
   return {
@@ -273,6 +279,7 @@ export const exportMyDataService = async (id) => {
     ratingsGiven,
     reports,
     subscriptions,
+    badges,
   };
 };
 

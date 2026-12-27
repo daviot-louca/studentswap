@@ -11,6 +11,8 @@ import {
 
 import ProfileArticleCard from "../components/ProfilArticleCard";
 import UserRatings from "../components/UserRatings";
+import { getUserBadges } from "../../badges/api/badges.api";
+import BadgeRow from "../../badges/components/BadgeRow";
 import UserAvatar from "../../../shared/components/UserAvatar";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -34,6 +36,7 @@ function ProfilPublic() {
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
+  const [badges, setBadges] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isFollowing, setIsFollowing] = useState(false);
@@ -65,13 +68,15 @@ function ProfilPublic() {
         setLoading(true);
         setError("");
 
-        const [data, subscription] = await Promise.all([
+        const [data, subscription, badgesData] = await Promise.all([
           getPublicProfile(id),
           getSubscriptionStatus(id),
+          getUserBadges(id).catch(() => null),
         ]);
 
         if (!cancelled) {
           setProfile(data);
+          setBadges(badgesData);
           setIsFollowing(Boolean(subscription?.following));
         }
       } catch (requestError) {
@@ -252,6 +257,8 @@ function ProfilPublic() {
           )}
         </div>
       </div>
+
+      <BadgeRow data={badges} title="Ses badges" />
 
       {/* Évaluations */}
       <UserRatings

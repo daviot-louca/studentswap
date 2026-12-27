@@ -14,6 +14,7 @@ import {
 } from "../api/profile.api";
 import ProfilArticleCard from "../components/ProfilArticleCard";
 import { getFavorites } from "../../favorites/api/favorites.api";
+import MyBadges from "../../badges/components/MyBadges";
 import UserAvatar from "../../../shared/components/UserAvatar";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -254,6 +255,8 @@ function AccueilProfil() {
             {error}
           </div>
         )}
+
+        <MyBadges />
 
         <section className="mt-8">
           <div className="flex items-end justify-between gap-3">

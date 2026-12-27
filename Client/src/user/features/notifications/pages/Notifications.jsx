@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
+  Award,
   Bell,
   Check,
   Trash2,
@@ -298,6 +299,9 @@ function Notifications() {
 
   const getNotificationIcon = (type) => {
     switch (type) {
+      case "badge":
+        return <Award size={20} />;
+
       case "message":
         return <MessageCircle size={18} />;
 
@@ -340,6 +344,9 @@ function Notifications() {
 
   const getNotificationTypeLabel = (type) => {
     switch (type) {
+      case "badge":
+        return "Badge";
+
       case "message":
         return "Message";
 
@@ -413,6 +420,11 @@ function Notifications() {
     notification,
   ) => {
     const type = notification?.type;
+
+    if (type === "badge") {
+      navigate("/profile");
+      return;
+    }
 
     if (type === "message") {
       navigate("/messages");

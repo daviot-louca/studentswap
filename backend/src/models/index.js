@@ -16,6 +16,7 @@ import Notation from "./Notation.js";
 import Abonnement from "./Abonnement.js";
 import UserPushSubscription from "./UserPushSubscription.js";
 import Blocage from "./Blocage.js";
+import BadgeUtilisateur from "./BadgeUtilisateur.js";
 import DeviceToken from "./DeviceToken.js";
 import Report from "./Report.js";
 import ArticlePhoto from "./ArticlePhoto.js";
@@ -542,6 +543,7 @@ export {
   Abonnement,
   UserPushSubscription,
   Blocage,
+  BadgeUtilisateur,
   DeviceToken,
   Report,
   ArticlePhoto,

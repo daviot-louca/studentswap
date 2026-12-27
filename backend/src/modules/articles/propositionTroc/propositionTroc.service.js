@@ -7,6 +7,7 @@ import Messages from "../../../models/Messages.js";
 import ArticlePhoto from "../../../models/ArticlePhoto.js";
 import Report from "../../../models/Report.js";
 import Favorite from "../../../models/Favorite.js";
+import { refreshBadgesAfterExchange } from "../../badges/badges.service.js";
 import { Op } from "sequelize";
 
 import { emitToUsers } from "../../../chats/io.js";
@@ -1133,6 +1134,11 @@ export const confirmReceptionService = async (
         notificationError,
       );
     }
+  }
+
+  // Badges : en arrière-plan, la confirmation n'attend pas
+  if (resultat === "recu") {
+    refreshBadgesAfterExchange([userId, otherUserId]);
   }
 
   await emitPropositionUpdated(proposition);

@@ -25,6 +25,8 @@ import TypeAnnonce from "../modules/articles/TypeArticle/typeArticle.routes.js";
 import regions from "../modules/country/regions/regions.routes.js";
 import villes from "../modules/country/villes/villes.routes.js";
 
+import badges from "../modules/badges/badges.routes.js";
+
 import conversations from "../modules/conversations/conversations.routes.js";
 import messages from "../chats/messages/messages.routes.js";
 import rendezVous from "../modules/rendezVous/rendezVous.routes.js";
@@ -98,6 +100,11 @@ router.use("/subscriptions", abonnements);
  */
 router.use("/blocages", blocages);
 router.use("/device-tokens", deviceTokens);
+
+/*
+ * BADGES ET RÉCAP DU MOIS
+ */
+router.use("/badges", badges);
 
 /*
  * CONVERSATIONS

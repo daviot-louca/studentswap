@@ -36,6 +36,8 @@ const MesArticles = lazy(() => import("../../user/features/profile/pages/MesArti
 const MesSignalements = lazy(() => import("../../user/features/profile/pages/MesSignalements"));
 const SignalerArticle = lazy(() => import("../../user/features/profile/pages/SignalerArticle"));
 const ModifierArticle = lazy(() => import("../../user/features/profile/pages/update/ModifierArticle"));
+const Badges = lazy(() => import("../../user/features/badges/pages/Badges"));
+const Recap = lazy(() => import("../../user/features/badges/pages/Recap"));
 const Notifications = lazy(() => import("../../user/features/notifications/pages/Notifications"));
 const InstallApp = lazy(() => import("../../user/features/profile/pages/InstallApp.jsx"));
 
@@ -204,6 +206,16 @@ function UserRoutes() {
             <Route
               path="/profile/articles"
               element={<MesArticles />}
+            />
+
+            <Route
+              path="/profile/badges"
+              element={<Badges />}
+            />
+
+            <Route
+              path="/profile/recap"
+              element={<Recap />}
             />
 
             <Route
