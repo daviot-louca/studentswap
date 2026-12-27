@@ -14,6 +14,7 @@ import { emitNewMessage } from "../../../chats/messageEvents.js";
 
 import { trackEvent } from "../../analytics/analytics.service.js";
 import { ANALYTICS_EVENTS } from "../../analytics/analytics.events.js";
+import { assertNotBlocked } from "../../aboutUsers/blocages/blocages.service.js";
 
 import {
   createNotification,
@@ -271,6 +272,8 @@ export const createPropositionTrocService = async (userId, data) => {
       error.statusCode = 400;
       throw error;
     }
+
+    await assertNotBlocked(userId, article.Id_users);
 
     if (article.est_vendu) {
       const error = new Error("Cet article n'est plus disponible");

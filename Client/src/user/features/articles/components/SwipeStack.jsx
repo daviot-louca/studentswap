@@ -6,6 +6,8 @@ import {
   useState,
 } from "react";
 import ArticleCard from "./ArticleCard";
+import ArticleDesktopCard from "./ArticleDesktopCard";
+import { useIsDesktop } from "../../../shared/hooks/useIsDesktop";
 import { addArticleVu } from "../api/articlesVus.api";
 
 const SwipeStack = forwardRef(function SwipeStack(
@@ -21,6 +23,8 @@ const SwipeStack = forwardRef(function SwipeStack(
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+
+  const isDesktop = useIsDesktop();
 
   const startX = useRef(0);
   // Vrai glissement (> 5 px) : distingue un swipe d'un simple clic
@@ -174,9 +178,9 @@ const SwipeStack = forwardRef(function SwipeStack(
   );
 
   return (
-    <div className="relative w-full max-w-sm touch-none select-none md:max-w-xl lg:max-w-2xl">
+    <div className="relative w-full max-w-sm touch-none select-none md:max-w-xl lg:h-full lg:max-h-[46rem] lg:max-w-6xl lg:touch-pan-y">
       <div
-        className="cursor-grab active:cursor-grabbing"
+        className="cursor-grab active:cursor-grabbing lg:h-full"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -192,7 +196,14 @@ const SwipeStack = forwardRef(function SwipeStack(
             : "transform 180ms ease, opacity 180ms ease",
         }}
       >
-        <ArticleCard article={currentArticle} />
+        {isDesktop ? (
+          <ArticleDesktopCard
+            key={currentArticle.Id_articles}
+            article={currentArticle}
+          />
+        ) : (
+          <ArticleCard article={currentArticle} />
+        )}
       </div>
 
       {/* Mascotte affichée uniquement après 35px de swipe */}

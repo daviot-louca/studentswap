@@ -15,6 +15,8 @@ import Notification from "./Notification.js";
 import Notation from "./Notation.js";
 import Abonnement from "./Abonnement.js";
 import UserPushSubscription from "./UserPushSubscription.js";
+import Blocage from "./Blocage.js";
+import DeviceToken from "./DeviceToken.js";
 import Report from "./Report.js";
 import ArticlePhoto from "./ArticlePhoto.js";
 import PropositionTroc from "./PropositionTroc.js";
@@ -503,6 +505,20 @@ RendezVous.belongsTo(PropositionTroc, {
 });
 
 /* =========================================================
+   BLOCAGES ET APPAREILS iOS
+========================================================= */
+
+Blocage.belongsTo(User, {
+  foreignKey: "Id_user_bloque",
+  as: "bloque",
+});
+
+DeviceToken.belongsTo(User, {
+  foreignKey: "Id_users",
+  as: "user",
+});
+
+/* =========================================================
    EXPORTS
 ========================================================= */
 
@@ -525,6 +541,8 @@ export {
   Notation,
   Abonnement,
   UserPushSubscription,
+  Blocage,
+  DeviceToken,
   Report,
   ArticlePhoto,
   PropositionTroc,

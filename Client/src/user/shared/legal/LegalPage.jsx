@@ -225,7 +225,7 @@ function LegalPage() {
     terms: {
       title: "Conditions d’utilisation",
       intro:
-        "Les présentes conditions encadrent l’utilisation de Swapply, service de mise en relation entre étudiants pour le don et le troc d’articles.",
+        "Les présentes conditions encadrent l’utilisation de Swapply, service de mise en relation entre particuliers pour le don et le troc d’articles.",
       content: (
         <>
           <LegalSection title="Accès au service">

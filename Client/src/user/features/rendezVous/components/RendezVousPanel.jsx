@@ -328,7 +328,7 @@ function RendezVousPanel({
       {canPlan && (
         <form onSubmit={handleCreate} className="mt-3 space-y-2">
           <p className="text-xs text-muted">
-            Choisis un lieu public et fréquenté (gare, campus, café…).
+            Choisis un lieu public et fréquenté (gare, mairie, café…).
           </p>
 
           <label htmlFor={`adresse-${propositionId}`} className="block text-xs font-semibold text-text">

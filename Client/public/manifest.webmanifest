@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Swapply",
   "short_name": "Swapply",
-  "description": "La marketplace étudiante pour donner, troquer et partager.",
+  "description": "Donne et troque des objets près de chez toi.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

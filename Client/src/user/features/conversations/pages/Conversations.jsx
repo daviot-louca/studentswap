@@ -172,7 +172,7 @@ function Conversations() {
           </h1>
 
           <p className="mt-1 text-sm text-muted">
-            Retrouvez vos échanges avec les autres étudiants.
+            Retrouvez vos échanges avec les autres membres.
           </p>
         </header>
 

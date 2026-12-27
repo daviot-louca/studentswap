@@ -10,6 +10,7 @@ import {
   Plus,
   MessageCircle,
   User,
+  LogIn,
   LogOut,
   UserCircle,
   Bell,
@@ -25,6 +26,7 @@ import {
 } from "react";
 
 import ArticleFilters from "../features/articles/components/ArticleFilters";
+import QuickFilters from "../features/articles/components/QuickFilters";
 
 import client from "../shared/lib/api";
 import { getReferenceData } from "../shared/lib/referenceData";
@@ -39,6 +41,7 @@ import {
 const navItems = [
   {
     label: "Swiper",
+    desktopLabel: "Découvrir",
     to: "/home",
     imgActive: "/images/SVG/iconSwiperBlanc.svg",
     imgNoActive: "/images/SVG/iconSwiperNoir.svg",
@@ -530,7 +533,7 @@ function UserLayout() {
                 <NavLink
                   key={`desktop-${item.to}`}
                   to={item.to}
-                  title={item.label}
+                  title={item.desktopLabel ?? item.label}
                   className={({ isActive }) =>
                     `group flex min-h-12 items-center justify-center gap-3 rounded-2xl px-3 text-sm font-bold transition lg:justify-start ${item.isCreate
                       ? "border-2 border-text bg-rose text-text shadow-[3px_3px_0_rgba(14,11,31,0.8)]"
@@ -572,7 +575,7 @@ function UserLayout() {
                       ) : null}
 
                       <span className="hidden truncate lg:block">
-                        {item.label}
+                        {item.desktopLabel ?? item.label}
                       </span>
                     </>
                   )}
@@ -617,7 +620,7 @@ function UserLayout() {
               </span>
             </NavLink>
 
-            <button
+            {isAuthenticated ? (<button
               type="button"
               onClick={handleLogout}
               title="Se déconnecter"
@@ -631,7 +634,19 @@ function UserLayout() {
               <span className="hidden lg:block">
                 Se déconnecter
               </span>
-            </button>
+            </button>) : (
+              <NavLink
+                to="/login"
+                title="Se connecter"
+                className="flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-bleu px-3 text-sm font-bold text-white transition hover:opacity-90 lg:justify-start"
+              >
+                <LogIn size={22} strokeWidth={2} />
+
+                <span className="hidden lg:block">
+                  Se connecter
+                </span>
+              </NavLink>
+            )}
 
           </div>
         </aside>
@@ -654,6 +669,12 @@ function UserLayout() {
                     className="h-full w-full object-contain"
                   />
                 </NavLink>
+
+                <QuickFilters
+                  filters={filters}
+                  typesAnnonce={typesAnnonce}
+                  onApply={handleApply}
+                />
 
                 <div className="mr-3 flex gap-2 md:ml-auto md:mr-0">
 

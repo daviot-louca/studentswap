@@ -20,7 +20,7 @@ function Onboarding3() {
 
         <p className="mt-5 max-w-sm text-base leading-6 text-black">
           Indique ta ville pour découvrir les objets proposés par les
-          étudiants autour de toi.
+          personnes autour de toi.
         </p>
 
         <button

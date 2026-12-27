@@ -10,6 +10,7 @@ import { Op } from "sequelize";
 import { trackEvent } from "../../analytics/analytics.service.js";
 import { ANALYTICS_EVENTS } from "../../analytics/analytics.events.js";
 import { sendMail } from "../../../utils/mailer.js";
+import { assertEmailDomain } from "../../../utils/emailDomain.js";
 
 const PASSWORD_HASH_ROUNDS = 12;
 const JWT_ALGORITHM = "HS256";
@@ -157,6 +158,8 @@ export const registerService = async ({
 
       throw createError("Ces informations sont déjà utilisées.", 409);
     }
+
+    await assertEmailDomain(normalizedEmail);
 
     const ville = await Ville.findByPk(Id_villes, {
       attributes: ["Id_villes", "nom"],

@@ -140,6 +140,7 @@ export function getArticleOwner(article) {
 
 export function getArticleExchangeItems(article) {
   const possibleValues = [
+    article?.souhaitsEchange,
     article?.echangeContre,
     article?.echange_contre,
     article?.échangeContre,
@@ -174,6 +175,7 @@ export function getArticleExchangeItems(article) {
       }
 
       return (
+        item?.texte ||
         item?.titre ||
         item?.title ||
         item?.nom ||

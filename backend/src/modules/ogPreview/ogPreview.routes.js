@@ -109,7 +109,7 @@ const getArticlePreview = async (id) => {
   return {
     title: truncate(`${prefix}${article.titre} – Swapply`, 90),
     description: truncate(
-      article.description || "À donner ou à échanger entre étudiants sur Swapply.",
+      article.description || "À donner ou à échanger près de chez toi sur Swapply.",
       200,
     ),
     image,

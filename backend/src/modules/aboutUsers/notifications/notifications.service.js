@@ -3,10 +3,13 @@ import webpush from "web-push";
 import { Op } from "sequelize";
 
 import { emitToUsers } from "../../../chats/io.js";
+import { apnsConfigured, isDeadToken, sendApns } from "../../../utils/apns.js";
+import { getBlockedUserIds } from "../blocages/blocages.service.js";
 
 import {
   Notification,
   UserPushSubscription,
+  DeviceToken,
   ConversationParticipant,
   Messages,
   PropositionTroc,
@@ -96,6 +99,53 @@ const sendPushNotification = async ({ userId, notification }) => {
 };
 
 /**
+ * Envoie la notification aux iPhone de l'utilisateur (APNs).
+ */
+const sendIosNotification = async ({ userId, notification }) => {
+  if (!apnsConfigured) {
+    return;
+  }
+
+  const devices = await DeviceToken.findAll({ where: { Id_users: userId } });
+
+  if (!devices.length) {
+    return;
+  }
+
+  const badge = await Notification.count({
+    where: { Id_users: userId, lu: false },
+  });
+
+  const payload = {
+    aps: {
+      alert: { title: "Swapply", body: notification.contenu },
+      sound: "default",
+      badge,
+      "thread-id": notification.type,
+    },
+    type: notification.type,
+    notificationId: notification.Id_notifications,
+    articleId: notification.Id_articles || null,
+  };
+
+  await Promise.all(
+    devices.map(async (device) => {
+      const result = await sendApns({
+        token: device.token,
+        environnement: device.environnement,
+        payload,
+      });
+
+      if (isDeadToken(result)) {
+        await device.destroy();
+      } else if (result.status !== 200) {
+        console.error("Erreur APNs :", result.status, result.reason);
+      }
+    }),
+  );
+};
+
+/**
  * Récupère les notifications d'un utilisateur.
  *
  * Retourne :
@@ -152,6 +202,8 @@ export const getUnreadCounts = async (userId) => {
     (participation) => participation.Id_conversations,
   );
 
+  const blockedIds = await getBlockedUserIds(userId);
+
   const [notifications, messages, matchs] = await Promise.all([
     Notification.count({
       where: { Id_users: userId, lu: false },
@@ -161,7 +213,7 @@ export const getUnreadCounts = async (userId) => {
       ? Messages.count({
           where: {
             Id_conversations: { [Op.in]: conversationIds },
-            Id_users: { [Op.ne]: userId },
+            Id_users: { [Op.ne]: userId, [Op.notIn]: blockedIds },
             lu: false,
           },
         })
@@ -171,7 +223,7 @@ export const getUnreadCounts = async (userId) => {
     PropositionTroc.count({
       where: {
         statut: "en_attente",
-        Id_users: { [Op.ne]: userId },
+        Id_users: { [Op.ne]: userId, [Op.notIn]: blockedIds },
       },
       include: [
         {
@@ -341,6 +393,11 @@ export const createNotification = async ({
   } catch (pushError) {
     console.error("Erreur générale notification push :", pushError);
   }
+
+  // En arrière-plan : une lenteur d'Apple ne retarde pas la réponse
+  sendIosNotification({ userId, notification }).catch((error) => {
+    console.error("Erreur notification iOS :", error?.message || error);
+  });
 
   return notification;
 };

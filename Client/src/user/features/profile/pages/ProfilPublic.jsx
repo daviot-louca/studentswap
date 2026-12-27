@@ -176,7 +176,7 @@ function ProfilPublic() {
         </button>
 
         <h1 className="font-display text-xl font-bold">
-          Profil étudiant
+          Profil du membre
         </h1>
       </div>
 

@@ -84,7 +84,7 @@ function Onboarding2() {
         </h1>
 
         <p className="text-black mt-4 max-w-sm text-base leading-6 ">
-          Parcours les objets proposés par les étudiants autour de toi.
+          Parcours les objets proposés par les personnes autour de toi.
           Swipe à droite si un objet t'intéresse, ou passe au suivant.
         </p>
       </div>

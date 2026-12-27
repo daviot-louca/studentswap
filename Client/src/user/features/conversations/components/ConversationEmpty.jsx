@@ -11,7 +11,7 @@ function ConversationEmpty() {
   
         <p className="mt-2 max-w-sm text-sm leading-5 text-muted">
           Vos conversations apparaîtront ici lorsque vous
-          commencerez à échanger avec un autre étudiant.
+          commencerez à échanger avec un autre membre.
         </p>
       </div>
     );

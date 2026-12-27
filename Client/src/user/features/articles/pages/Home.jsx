@@ -7,6 +7,8 @@ import SwipeActions from "../components/SwipeActions";
 import LocationPrompt from "../../../shared/location/LocationPrompt";
 import { useAuth } from "../../../../app/providers/useAuth";
 
+import { useIsDesktop } from "../../../shared/hooks/useIsDesktop";
+import { isDonation } from "../utils/typeAnnonce.utils";
 import { getSwipeArticles } from "../api/articles.api";
 
 import ProposalModal from "../../proposals/components/ProposalModal";
@@ -23,6 +25,7 @@ function Home() {
   const includeSeen = outletContext?.includeSeen ?? false;
 
   const swipeStackRef = useRef(null);
+  const isDesktop = useIsDesktop();
 
   // Position activée : on recharge pour afficher les distances
   const hasLocation = Boolean(useAuth().user?.hasLocation);
@@ -263,6 +266,51 @@ function Home() {
     setIsProposalModalOpen(true);
   };
 
+  /*
+   * Raccourcis clavier sur ordinateur : ← passer, → proposer, F favori.
+   * Sans tableau de dépendances : l'écouteur suit toujours la carte affichée.
+   */
+  useEffect(() => {
+    if (!isDesktop) {
+      return undefined;
+    }
+
+    const handleKeyDown = (event) => {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        loading ||
+        !currentArticle ||
+        isProposalModalOpen ||
+        event.target.closest?.("input, textarea, select, [contenteditable='true']") ||
+        document.querySelector("[role='dialog']")
+      ) {
+        return;
+      }
+
+      const actions = {
+        ArrowLeft: handlePass,
+        ArrowRight: handleSwap,
+        f: handleFavorite,
+        F: handleFavorite,
+      };
+
+      const action = actions[event.key];
+
+      if (action) {
+        event.preventDefault();
+        action();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
   return (
     <section className="relative flex h-full min-h-0 flex-col gap-3 overflow-hidden [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:overflow-visible">
       <LocationPrompt />
@@ -281,7 +329,7 @@ function Home() {
 
       {!loading && !error && (
         <>
-          <div className="flex min-h-0 flex-1 items-center justify-center">
+          <div className="flex min-h-0 flex-1 items-center justify-center lg:pb-2 lg:pr-2.5">
             <SwipeStack
               ref={swipeStackRef}
               articles={articles}
@@ -291,13 +339,15 @@ function Home() {
             />
           </div>
 
-          {articles.length > 0 && (
+          {articles.length > 0 && (!isDesktop || currentArticle) && (
             <SwipeActions
               onPass={handlePass}
               onFavorite={handleFavorite}
               onSwap={handleSwap}
               isFavorite={isFavorite}
               favoriteLoading={favoriteLoading}
+              isDesktop={isDesktop}
+              isGift={isDonation(currentArticle?.typeAnnonce?.nom)}
             />
           )}
         </>

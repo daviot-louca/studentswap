@@ -28,7 +28,7 @@ router.get("/", authMiddleware, allConversations);
 router.post(
   "/",
   authMiddleware,
-  validate(createConversationSchema),
+  validate(createConversationSchema, "body"),
   createNewConversation,
 );
 

@@ -396,7 +396,7 @@ function Register() {
 
                 <span>
                   Je souhaite recevoir la newsletter Swapply (nouveautés,
-                  conseils, bons plans étudiants). Facultatif, désinscription
+                  conseils, bons plans). Facultatif, désinscription
                   possible à tout moment depuis les réglages.
                 </span>
               </label>

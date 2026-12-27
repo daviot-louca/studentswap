@@ -9,6 +9,8 @@ import notifications from "../modules/aboutUsers/notifications/notifications.rou
 import notations from "../modules/aboutUsers/notations/notations.routes.js";
 import pushSubscriptions from "../modules/aboutUsers/pushSubscriptions/pushSubscriptions.routes.js";
 import abonnements from "../modules/aboutUsers/abonnements/abonnements.routes.js";
+import blocages from "../modules/aboutUsers/blocages/blocages.routes.js";
+import deviceTokens from "../modules/aboutUsers/deviceTokens/deviceTokens.routes.js";
 
 import categories from "../modules/articles/categories/categories.routes.js";
 import subCategories from "../modules/articles/subCategories/subCategories.routes.js";
@@ -90,6 +92,12 @@ router.use("/notations", notations);
  * ABONNEMENTS
  */
 router.use("/subscriptions", abonnements);
+
+/*
+ * BLOCAGES ET APPAREILS iOS
+ */
+router.use("/blocages", blocages);
+router.use("/device-tokens", deviceTokens);
 
 /*
  * CONVERSATIONS

@@ -10,6 +10,10 @@ import { Op } from "sequelize";
 
 import { trackEvent } from "../analytics/analytics.service.js";
 import { ANALYTICS_EVENTS } from "../analytics/analytics.events.js";
+import {
+  assertNotBlocked,
+  getBlockedUserIds,
+} from "../aboutUsers/blocages/blocages.service.js";
 export const getUserConversations = async (userId) => {
   const participations = await ConversationParticipant.findAll({
     where: {
@@ -93,9 +97,16 @@ export const getUserConversations = async (userId) => {
     order: [["created_at", "DESC"]],
   });
 
+  // Conversations avec un membre bloqué : masquées, pas supprimées
+  const blockedIds = new Set(await getBlockedUserIds(userId));
+
   const conversations = participations
     .map((participation) => participation.conversation)
-    .filter(Boolean);
+    .filter(
+      (conversation) =>
+        conversation &&
+        !conversation.participants?.some((item) => blockedIds.has(item.Id_users)),
+    );
 
   if (conversations.length === 0) {
     return [];
@@ -336,6 +347,8 @@ export const createConversation = async (userId, participantId) => {
 
     throw error;
   }
+
+  await assertNotBlocked(userId, participantId);
 
   const existingParticipation = await ConversationParticipant.findAll({
     where: {

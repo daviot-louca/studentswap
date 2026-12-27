@@ -30,8 +30,8 @@ const getErrorMessage = (error, fallback) =>
   fallback;
 
 /*
- * Points Swap : lieux fixes du campus avec des créneaux fixes,
- * proposés aux étudiants pour se remettre un objet.
+ * Points Swap : lieux fixes avec des créneaux fixes,
+ * proposés aux membres pour se remettre un objet.
  */
 function AdminPointsSwap() {
   const [points, setPoints] = useState([]);
@@ -155,7 +155,7 @@ function AdminPointsSwap() {
       <div>
         <h1 className="font-display text-2xl font-bold text-text">Points Swap</h1>
         <p className="mt-1 text-sm text-muted">
-          Lieux fixes du campus et créneaux où les étudiants se retrouvent pour se remettre un objet.
+          Lieux fixes et créneaux où les membres se retrouvent pour se remettre un objet.
         </p>
       </div>
 
@@ -284,7 +284,7 @@ function AdminPointsSwap() {
             checked={form.actif}
             onChange={(event) => setForm({ ...form, actif: event.target.checked })}
           />
-          Proposé aux étudiants
+          Proposé aux membres
         </label>
 
         <div className="flex flex-wrap gap-3">

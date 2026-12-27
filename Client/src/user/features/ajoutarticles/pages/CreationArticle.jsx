@@ -471,7 +471,7 @@ function CreationArticle() {
 
           <p className="mt-1 text-sm text-muted">
             Donne une seconde vie à un objet et
-            trouve un étudiant intéressé.
+            trouve quelqu'un que ça intéresse.
           </p>
         </div>
 

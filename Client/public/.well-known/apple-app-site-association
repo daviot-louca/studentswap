@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.fr.swapply.app"],
+        "components": [
+          { "/": "/articles/*" },
+          { "/": "/users/*" },
+          { "/": "/reset-password" },
+          { "/": "/verify-email" }
+        ]
+      }
+    ]
+  }
+}

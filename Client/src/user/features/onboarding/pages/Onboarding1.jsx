@@ -21,7 +21,7 @@ function Onboarding1() {
                 </h1>
 
                 <p className="text-black mt-5 max-w-sm text-base leading-6">
-                    Échange, donne et trouve des objets entre étudiants près de chez
+                    Échange, donne et trouve des objets entre particuliers près de chez
                     toi.
                 </p>
             </div>

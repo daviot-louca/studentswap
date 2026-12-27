@@ -67,7 +67,7 @@ router.post(
 router.delete(
   "/",
   authMiddleware,
-  validate(deletePushSubscriptionSchema),
+  validate(deletePushSubscriptionSchema, "body"),
   unsubscribeFromPush,
 );
 

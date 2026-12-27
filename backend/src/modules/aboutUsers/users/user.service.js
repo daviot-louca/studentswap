@@ -28,6 +28,7 @@ import Conversation from "../../../models/Conversation.js";
 import sequelize from "../../../config/database.js";
 import fs from "fs/promises";
 import path from "path";
+import { assertEmailDomain } from "../../../utils/emailDomain.js";
 
 const userAttributes = { exclude: ["motsDePasse"] };
 
@@ -426,6 +427,8 @@ export const modifierProfilService = async ({
       error.statusCode = 409;
       throw error;
     }
+
+    await assertEmailDomain(email);
   }
 
   if (pseudo !== undefined && pseudo !== user.pseudo) {

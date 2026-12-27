@@ -310,7 +310,7 @@ function ProfilSettings() {
                 </span>
                 <span className="mt-1 block text-xs text-muted">
                   {profile?.newsletter_optin
-                    ? "Vous recevez les nouveautés, conseils et bons plans étudiants"
+                    ? "Vous recevez les nouveautés, conseils et bons plans"
                     : "Vous ne recevez pas la newsletter"}
                 </span>
               </span>

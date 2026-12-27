@@ -38,6 +38,7 @@ import {
 
 import { trackEvent } from "../../analytics/analytics.service.js";
 import { ANALYTICS_EVENTS } from "../../analytics/analytics.events.js";
+import { blockedUsersSql } from "../../aboutUsers/blocages/blocages.service.js";
 
 /*
  * Include commun pour récupérer les photos d'un article.
@@ -223,6 +224,7 @@ export const getArticlesService = async (query = {}, userId = null) => {
     if (userId) {
       where.Id_users = {
         [Op.ne]: userId,
+        [Op.notIn]: blockedUsersSql(userId),
       };
     }
 
@@ -1324,6 +1326,7 @@ export const getSwipeArticlesService = async (userId, query = {}) => {
     if (userId) {
       where.Id_users = {
         [Op.ne]: userId,
+        [Op.notIn]: blockedUsersSql(userId),
       };
     }
 
