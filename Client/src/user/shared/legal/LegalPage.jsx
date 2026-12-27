@@ -84,6 +84,26 @@ function LegalPage() {
               modèle de l’appareil, date de prise de vue) sont supprimées
               automatiquement avant leur publication.
             </p>
+
+            <p>
+              Si vous activez la localisation, une position approximative,
+              arrondie à environ 100 mètres, est enregistrée pour calculer la
+              distance des articles. Les autres membres voient uniquement une
+              distance, jamais votre position. Vous pouvez la supprimer à tout
+              moment depuis les réglages.
+            </p>
+
+            <p>
+              Si vous bloquez un membre, ce blocage est enregistré afin de
+              masquer vos annonces et d’empêcher tout message entre vous. La
+              personne bloquée n’en est pas informée.
+            </p>
+
+            <p>
+              Si vous activez les notifications dans l’application iPhone, un
+              identifiant technique de votre appareil, fourni par Apple, est
+              enregistré pour vous les envoyer.
+            </p>
           </LegalSection>
 
           <LegalSection title="Finalités et bases légales">
@@ -142,6 +162,12 @@ function LegalPage() {
             </p>
 
             <p>
+              Les notifications de l’application iPhone transitent par le
+              service de notifications d’Apple. Il reçoit l’identifiant
+              technique de l’appareil et le texte de la notification.
+            </p>
+
+            <p>
               Aucun email, mot de passe ou donnée privée n’est affiché sur un
               profil public.
             </p>
@@ -169,6 +195,17 @@ function LegalPage() {
               </li>
               <li>journaux techniques et statistiques : 1 an maximum ;</li>
               <li>notifications : 1 an ;</li>
+              <li>
+                position approximative : jusqu’à sa suppression par vous ou à
+                celle du compte ;
+              </li>
+              <li>
+                blocages : jusqu’au déblocage ou à la suppression du compte ;
+              </li>
+              <li>
+                identifiant de l’appareil : jusqu’à la déconnexion, à son
+                expiration ou à la suppression du compte ;
+              </li>
               <li>
                 newsletter : jusqu’au retrait de votre consentement ou à la
                 suppression du compte.

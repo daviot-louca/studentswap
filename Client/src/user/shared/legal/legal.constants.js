@@ -1,5 +1,5 @@
 export const LEGAL_DOCUMENT_VERSION =
-  import.meta.env.VITE_LEGAL_DOCUMENT_VERSION || "2026-10-25";
+  import.meta.env.VITE_LEGAL_DOCUMENT_VERSION || "2026-12-27";
 
 /*
  * Infos de l'éditeur (LCEN, art. 6 III).
