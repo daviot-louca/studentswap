@@ -22,7 +22,7 @@ export const DETECTION_BENCH = {
     "Brosse pour chien :: poils longs, comme neuve",
     "Shampoing pour chien :: flacon entamé",
   ],
-  "jouets": [
+  "Jouets": [
     "Arbre à chat 1m20 :: plusieurs griffoirs",
     "Balle et corde pour chien :: lot de jouets",
     "Canne à pêche pour chat avec plumes :: jamais servi",
@@ -49,7 +49,7 @@ export const DETECTION_BENCH = {
   ],
 
   // Autres
-  "Bébé & enfant": [
+  "Puériculture": [
     "Poussette pliable :: légère, bon état",
     "Siège auto bébé groupe 0 :: Isofix",
     "Chaise haute bébé :: réglable, lavable",
@@ -81,12 +81,12 @@ export const DETECTION_BENCH = {
     "Crayons graphite Staedtler :: de 2H à 8B",
     "Feutres à alcool pour dessin :: lot de 48",
   ],
-  "Jeux société": [
+  "Jeux de société": [
     "Monopoly édition classique :: complet",
     "Jeu de société Dixit :: comme neuf",
     "Catan :: boîte un peu abîmée mais complet",
   ],
-  "Livre": [
+  "Romans & littérature": [
     "Roman Harry Potter tome 1 :: édition poche",
     "Livre de recettes :: cuisine facile",
     "Lot de romans policiers :: 10 livres",
@@ -314,7 +314,7 @@ export const DETECTION_BENCH = {
     "Classeurs A4 :: lot de 5",
     "Cahiers Oxford :: neufs",
   ],
-  "Manuel de revision": [
+  "Manuel de révision": [
     "Fiches de révision bac :: toutes matières",
     "Annabac maths :: édition 2024",
     "Cahier de révision brevet :: complet",
@@ -426,7 +426,7 @@ export const DETECTION_BENCH = {
     "Tablette Samsung Galaxy Tab :: avec coque",
     "iPad Pro :: avec Apple Pencil",
   ],
-  "Telephone": [
+  "Téléphone": [
     "iPhone 12 :: 128 Go, batterie 89%",
     "Samsung Galaxy S21 :: débloqué",
     "Smartphone Xiaomi :: écran intact",
@@ -780,7 +780,7 @@ export const DETECTION_BENCH = {
     "Tournevis électrique :: rechargeable",
     "Tournevis cruciforme :: et plat",
   ],
-  "Visse": [
+  "Vis": [
     "Boîte de vis :: assortiment",
     "Vis à bois :: lot de 200",
     "Chevilles et vis :: pour placo",
@@ -886,7 +886,7 @@ export const DETECTION_BENCH = {
   ],
 
   // Vêtements & accessoires
-  "Baskette": [
+  "Baskets": [
     "Nike Air Force 1 :: taille 42",
     "Adidas Stan Smith :: blanches",
     "Sneakers New Balance 574 :: 40",
@@ -991,19 +991,19 @@ export const DETECTION_HOLDOUT = {
   "Aquarium & terrarium": ["Bac 120 litres pour poissons tropicaux :: filtre externe Eheim"],
   "Couchage": ["Corbeille moelleuse pour chaton :: diamètre 50cm"],
   "Hygiène & soin": ["Coupe-griffes et peigne :: pour chat"],
-  "jouets": ["Griffoir en carton :: mon chat ne s'en sert plus"],
+  "Jouets": ["Griffoir en carton :: mon chat ne s'en sert plus"],
   "Promenade": ["Muselière taille 3 :: pour berger"],
   "Repas": ["Écuelles en céramique :: pour chat, lot de 2"],
   "Rongeurs & oiseaux": ["Clapier extérieur :: pour 2 lapins"],
   "Transport": ["Panier de transport pour chat :: osier"],
-  "Bébé & enfant": ["Lit parapluie Babymoov :: avec matelas"],
+  "Puériculture": ["Lit parapluie Babymoov :: avec matelas"],
   "Déménagement": ["Sangles et couvertures de protection :: pour déménager"],
   "Divers": ["Fin de bail : tout doit partir :: petits objets"],
   "Bijoux & perles": ["Perles de rocaille :: 15 couleurs, création bracelets"],
   "Couture": ["Surjeteuse Brother :: 4 fils"],
   "Dessin": ["Lot de feutres Posca :: pour dessiner"],
-  "Jeux société": ["Skyjo et Uno :: jeux de cartes"],
-  "Livre": ["Saga Twilight complète :: 4 romans"],
+  "Jeux de société": ["Skyjo et Uno :: jeux de cartes"],
+  "Romans & littérature": ["Saga Twilight complète :: 4 romans"],
   "Modelage & poterie": ["Ébauchoirs et argile :: kit poterie débutant"],
   "Peinture": ["Coffret aquarelle Winsor & Newton :: 24 godets"],
   "Photographie & vidéo": ["Softbox et fond vert :: kit studio photo"],
@@ -1047,7 +1047,7 @@ export const DETECTION_HOLDOUT = {
   "Calculatrice": ["NumWorks :: calculatrice lycée"],
   "Cartable": ["Cartable à roulettes :: primaire"],
   "Classeur & cahier": ["Copies doubles et intercalaires :: neufs"],
-  "Manuel de revision": ["Cahier de vacances :: CM2"],
+  "Manuel de révision": ["Cahier de vacances :: CM2"],
   "Matériel de dessin": ["Porte-mine Rotring :: et papier calque"],
   "Matériel de labo & pro": ["Stéthoscope Littmann :: classic III"],
   "Papeterie": ["Agrafeuse et trombones :: lot de bureau"],
@@ -1069,7 +1069,7 @@ export const DETECTION_HOLDOUT = {
   "Réseau": ["Adaptateurs CPL :: TP-Link"],
   "Souris": ["Trackball Logitech :: ergonomique"],
   "Tablette": ["iPad mini 6 :: 64 Go"],
-  "Telephone": ["Google Pixel 7 :: 128 Go"],
+  "Téléphone": ["Google Pixel 7 :: 128 Go"],
   "Télévision": ["Vidéoprojecteur :: Full HD"],
   "Webcam & streaming": ["Stream Deck Elgato :: 15 touches"],
   "Arrosage": ["Enrouleur de tuyau Gardena :: 30m"],
@@ -1137,7 +1137,7 @@ export const DETECTION_HOLDOUT = {
   "Perceuse": ["Visseuse à chocs DeWalt :: 18V"],
   "Scie": ["Scie à onglet :: Einhell"],
   "Tournevis": ["Kit tournevis de précision iFixit :: pour réparer"],
-  "Visse": ["Chevilles Molly :: boîte de 50"],
+  "Vis": ["Chevilles Molly :: boîte de 50"],
   "Accessoires salle de bain": ["Pommeau de douche :: et flexible"],
   "Pèse-personne & bien-être": ["Pistolet de massage :: Theragun"],
   "Rangement salle de bain": ["Armoire à pharmacie :: avec miroir"],
@@ -1157,7 +1157,7 @@ export const DETECTION_HOLDOUT = {
   "Sports de combat": ["Kimono de karaté :: 160cm"],
   "Sports d'hiver": ["Chaussures de ski :: Rossignol 27.5"],
   "Vélo": ["Fixie :: cadre 54"],
-  "Baskette": ["Adidas Samba :: pointure 41"],
+  "Baskets": ["Adidas Samba :: pointure 41"],
   "Bijoux & montres": ["Créoles en argent :: 925"],
   "Blouson": ["Perfecto :: cuir noir"],
   "Ceinture & accessoires": ["Cravate et boutons de manchette :: soie"],

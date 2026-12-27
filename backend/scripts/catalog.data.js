@@ -15,7 +15,7 @@ export const CATEGORY_COMMON_TAGS = {
   "Mobilier": t("Bois|Métal|IKEA|Pliable|Démontable|Petit espace|Blanc|Noir|Chêne|Vintage|Scandinave|Industriel|À monter|Livraison possible|À récupérer sur place"),
   "Informatique & électronique": t("Avec chargeur|Sans chargeur|Boîte d'origine|Sous garantie|Reconditionné|Bluetooth|USB-C|Wi-Fi|Sans fil|Écran fissuré|Pour pièces|Débloqué|Facture disponible"),
   "Cuisine": t("Inox|Céramique|Verre|Porcelaine|Plastique|Lot|Passe au lave-vaisselle|Compatible induction|Set complet|Vintage|Neuf avec étiquette"),
-  "Electroménager": t("Classe énergie A|Compact|Silencieux|Notice incluse|Sous garantie|Faible consommation|Petit électroménager|Gros électroménager|Fonctionne parfaitement|Livraison possible"),
+  "Électroménager": t("Classe énergie A|Compact|Silencieux|Notice incluse|Sous garantie|Faible consommation|Petit électroménager|Gros électroménager|Fonctionne parfaitement|Livraison possible"),
   "Outillage": t("Bosch|Makita|Stanley|Ryobi|Black+Decker|Facom|Sans fil|Filaire|Avec batterie|Avec mallette|Bricolage|Lot d'outils"),
   "Fourniture scolaire": t("Lycée|Université|BTS|IUT|Prépa|Licence|Master|Neuf|Peu servi|Lot|Rentrée"),
   "Sport": t("Decathlon|Nike|Adidas|Puma|Homme|Femme|Mixte|Débutant|Confirmé|Intérieur|Extérieur|Taille S|Taille M|Taille L|Taille XL"),
@@ -52,7 +52,7 @@ export const CATALOG = {
 
   "Informatique & électronique": {
     "Ordinateur": t("PC portable|PC fixe|MacBook Air|MacBook Pro|iMac|Mac mini|Chromebook|Ultrabook|PC gamer|Lenovo ThinkPad|Dell XPS|HP Pavilion|Asus ZenBook|Acer Aspire|Windows 11|macOS|Linux|SSD|16 Go RAM|8 Go RAM|Intel Core i5|Intel Core i7|AMD Ryzen|Apple M1|Apple M2|Carte graphique|Tour PC|Housse d'ordinateur"),
-    "Telephone": t("iPhone|iPhone 11|iPhone 12|iPhone 13|iPhone 14|iPhone 15|Samsung Galaxy|Galaxy S|Galaxy A|Google Pixel|Xiaomi|Redmi|OnePlus|Oppo|Huawei|Smartphone Android|Téléphone à clapet|Coque|Protection d'écran|128 Go|256 Go|Double SIM|5G"),
+    "Téléphone": t("iPhone|iPhone 11|iPhone 12|iPhone 13|iPhone 14|iPhone 15|Samsung Galaxy|Galaxy S|Galaxy A|Google Pixel|Xiaomi|Redmi|OnePlus|Oppo|Huawei|Smartphone Android|Téléphone à clapet|Coque|Protection d'écran|128 Go|256 Go|Double SIM|5G"),
     "Tablette": t("iPad|iPad Air|iPad Pro|iPad mini|Samsung Galaxy Tab|Tablette Android|Tablette Lenovo|Amazon Fire|Apple Pencil|Stylet|Clavier pour tablette|Étui tablette|Tablette graphique|Wacom|Tablette 10 pouces|Tablette avec 4G"),
     "Télévision": t("TV 32 pouces|TV 40 pouces|TV 43 pouces|TV 50 pouces|TV 55 pouces|Smart TV|Android TV|4K|Full HD|OLED|QLED|LED|Samsung|LG|Sony|Philips|TCL|Support mural TV|Télécommande|Chromecast|Fire TV Stick|Box TV"),
     "Appareil photo": t("Reflex|Hybride|Compact|Canon|Nikon|Sony Alpha|Fujifilm|Panasonic Lumix|GoPro|Caméra sportive|Objectif|Objectif 50 mm|Trépied|Carte SD|Batterie appareil photo|Sac photo|Appareil photo argentique|Polaroid|Instax|Appareil jetable|Flash|Drone"),
@@ -86,7 +86,7 @@ export const CATALOG = {
     "Pâtisserie": t("Moule à gâteau|Moule à tarte|Moule à cake|Moule à muffins|Moule en silicone|Plaque de cuisson|Emporte-pièce|Poche à douille|Cercle à pâtisserie|Batteur|Tapis de cuisson|Grille à pâtisserie"),
   },
 
-  "Electroménager": {
+  "Électroménager": {
     "Cafetières": t("Cafetière filtre|Machine à expresso|Machine à grain|Nespresso|Dolce Gusto|Senseo|Tassimo|Cafetière italienne|French press|Moulin à café|Mousseur à lait|Krups|DeLonghi|Philips|Capsules|Bouilloire"),
     "Aspirateur": t("Aspirateur balai|Aspirateur sans fil|Aspirateur traîneau|Aspirateur sans sac|Aspirateur robot|Aspirateur à main|Dyson|Rowenta|Xiaomi|iRobot Roomba|Nettoyeur vapeur|Sacs d'aspirateur|Balai vapeur|Aspirateur eau et poussière"),
     "Lave-vaisselle": t("Lave-vaisselle compact|Lave-vaisselle 45 cm|Lave-vaisselle 60 cm|Lave-vaisselle encastrable|Lave-vaisselle pose libre|Mini lave-vaisselle|Bosch|Samsung|Whirlpool|Beko|Faible consommation d'eau"),
@@ -109,7 +109,7 @@ export const CATALOG = {
     "Marteau": t("Marteau de charpentier|Marteau arrache-clou|Maillet|Massette|Marteau de menuisier|Marteau en caoutchouc|Burin|Pied-de-biche"),
     "Coupe-tube": t("Coupe-tube cuivre|Coupe-tube PER|Coupe-tube PVC|Pince coupe-tube|Ébavureur|Cintreuse|Plomberie"),
     "Manomètre": t("Manomètre pneu|Manomètre de pression|Gonfleur|Compresseur|Pompe à vélo avec manomètre|Testeur de pression"),
-    "Visse": t("Vis à bois|Vis à métaux|Chevilles|Boulons|Écrous|Rondelles|Clous|Assortiment de vis|Vis Torx|Vis autoperceuses|Vis de meuble|Crochets|Équerres"),
+    "Vis": t("Vis à bois|Vis à métaux|Chevilles|Boulons|Écrous|Rondelles|Clous|Assortiment de vis|Vis Torx|Vis autoperceuses|Vis de meuble|Crochets|Équerres"),
     "Perceuse": t("Perceuse visseuse|Perceuse à percussion|Perforateur|Perceuse sans fil|Perceuse 18V|Forets|Forets béton|Mèches à bois|Scie cloche|Batterie 18V|Chargeur de batterie"),
     "Clés & pinces": t("Clé plate|Clé à molette|Clé Allen|Jeu de clés|Clé à cliquet|Douilles|Pince multiprise|Pince coupante|Pince à dénuder|Pince étau|Clé dynamométrique"),
     "Scie": t("Scie à main|Scie sauteuse|Scie circulaire|Scie à métaux|Scie égoïne|Scie à onglet|Lames de scie|Boîte à onglets|Meuleuse|Disques à tronçonner"),
@@ -124,7 +124,7 @@ export const CATALOG = {
     "Cartable": t("Sac à dos|Sac à dos Eastpak|Sac à dos ordinateur|Sacoche|Sac besace|Cartable cuir|Sac à dos imperméable|Sac Fjällräven Kånken|Sac à roulettes|Tote bag"),
     "Papeterie": t("Stylos|Stylos Bic 4 couleurs|Surligneurs|Feutres|Crayons à papier|Gomme|Taille-crayon|Règle|Correcteur|Post-it|Fluo|Stylo plume|Cartouches d'encre|Agrafeuse|Perforatrice|Ciseaux|Colle|Scotch"),
     "Calculatrice": t("Calculatrice scientifique|Calculatrice graphique|TI-83|TI-83 Premium CE|TI-82|NumWorks|Casio Graph 35+|Casio Graph 90+E|Casio fx-92|Mode examen|Calculatrice financière|Calculatrice collège"),
-    "Manuel de revision": t("Annales|Fiches de révision|Bac|Brevet|BTS|Concours|Prépa|Mathématiques|Physique-chimie|SVT|Histoire-géographie|Philosophie|SES|Anglais|Espagnol|Allemand|Droit|Économie|Médecine|PASS|LAS|Code de la route|TOEIC|TOEFL|IELTS"),
+    "Manuel de révision": t("Annales|Fiches de révision|Bac|Brevet|BTS|Concours|Prépa|Mathématiques|Physique-chimie|SVT|Histoire-géographie|Philosophie|SES|Anglais|Espagnol|Allemand|Droit|Économie|Médecine|PASS|LAS|Code de la route|TOEIC|TOEFL|IELTS"),
     "Classeur & cahier": t("Classeur A4|Classeur grand format|Intercalaires|Pochettes plastiques|Feuilles simples|Copies doubles|Cahier grands carreaux|Cahier petits carreaux|Cahier à spirale|Bloc-notes|Cahier Oxford|Porte-vues|Chemise à élastique"),
     "Agenda & organisation": t("Agenda scolaire|Agenda 2025-2026|Planner|Bullet journal|Carnet|Calendrier|Tableau blanc|Tableau en liège|Organiseur de bureau|Pot à crayons"),
     "Matériel de dessin": t("Crayons de couleur|Feutres Posca|Feutres Promarker|Carnet de croquis|Papier Canson|Fusain|Compas|Équerre|Rapporteur|Kit d'architecte|Table lumineuse|Té de dessin|Rotring"),
@@ -155,7 +155,7 @@ export const CATALOG = {
     "Veste": t("Veste en jean|Veste en cuir|Blazer|Veste de costume|Veste matelassée|Veste polaire|Coupe-vent|Veste de pluie|Veste bomber|Veste teddy|Gilet sans manches|Veste en velours"),
     "Jean": t("Jean slim|Jean droit|Jean large|Jean mom|Jean flare|Jean skinny|Jean bootcut|Jean taille haute|Jean noir|Jean brut|Jean délavé|Jean troué|W28|W30|W32|W34"),
     "Pantalon": t("Pantalon chino|Pantalon cargo|Jogging|Pantalon large|Pantalon de costume|Pantalon en lin|Pantalon palazzo|Pantalon en velours|Legging|Pantalon de travail|Pantalon tailleur"),
-    "Baskette": t("Nike Air Force 1|Nike Air Max|Nike Dunk|Adidas Stan Smith|Adidas Superstar|Adidas Samba|New Balance|New Balance 550|Vans|Vans Old Skool|Converse|Converse Chuck Taylor|Veja|Puma|Asics|Reebok|Pointure 38|Pointure 40|Pointure 42|Pointure 44"),
+    "Baskets": t("Nike Air Force 1|Nike Air Max|Nike Dunk|Adidas Stan Smith|Adidas Superstar|Adidas Samba|New Balance|New Balance 550|Vans|Vans Old Skool|Converse|Converse Chuck Taylor|Veja|Puma|Asics|Reebok|Pointure 38|Pointure 40|Pointure 42|Pointure 44"),
     "Tee-shirt": t("T-shirt blanc|T-shirt noir|T-shirt oversize|T-shirt imprimé|T-shirt vintage|T-shirt de groupe|T-shirt manches longues|Débardeur|Polo|Crop top|T-shirt col V|Lot de t-shirts"),
     "Blouson": t("Blouson aviateur|Blouson en cuir|Perfecto|Doudoune|Doudoune sans manches|Parka|Blouson universitaire|Varsity|Blouson de moto|Blouson harrington"),
     "Robe": t("Robe longue|Robe courte|Robe midi|Robe de soirée|Robe d'été|Robe pull|Robe chemise|Robe à fleurs|Robe noire|Robe portefeuille|Robe de cocktail|Combinaison"),
@@ -173,8 +173,6 @@ export const CATALOG = {
   },
 
   "Créatif & loisirs créatifs": {
-    "Livre": t("Roman|Polar|Thriller|Science-fiction|Fantasy|Romance|Classique|Poésie|Théâtre|Biographie|Développement personnel|Essai|Livre de cuisine|Livre de voyage|Beau livre|Livre jeunesse|Livre de poche|Folio|Harry Potter|Livre en anglais"),
-    "Jeux société": t("Monopoly|Uno|Dobble|Catan|Les Aventuriers du Rail|Codenames|Dixit|Time's Up|Blanc Manger Coco|Skyjo|Loup-Garou|Cluedo|Risk|Scrabble|Échecs|Jeu de dames|Jeu de cartes|Jeu d'apéro|Jeu coopératif|Jeu de stratégie|Jeu d'ambiance|Puissance 4|Trivial Pursuit|Jungle Speed"),
     "Peinture": t("Peinture acrylique|Peinture à l'huile|Aquarelle|Gouache|Pinceaux|Toile|Chevalet|Palette|Peinture en bombe|Kit de peinture|Peinture par numéros|Couteau à peindre|Médium"),
     "Dessin": t("Crayons graphite|Fusain|Pastels|Crayons aquarellables|Carnet de croquis|Feutres à alcool|Copic|Posca|Encre de Chine|Plume|Mannequin de dessin|Estompe"),
     "Couture": t("Machine à coudre|Singer|Brother|Tissu|Coupon de tissu|Fil à coudre|Aiguilles|Patron de couture|Mercerie|Boutons|Fermetures éclair|Ciseaux de couturière|Mannequin de couture|Surjeteuse"),
@@ -198,7 +196,7 @@ export const CATALOG = {
   },
 
   "Animaux": {
-    "jouets": t("Jouet pour chien|Jouet pour chat|Balle|Corde à mâcher|Jouet à couinement|Arbre à chat|Griffoir|Canne à pêche chat|Tunnel pour chat|Kong|Jouet d'intelligence|Peluche pour chien"),
+    "Jouets": t("Jouet pour chien|Jouet pour chat|Balle|Corde à mâcher|Jouet à couinement|Arbre à chat|Griffoir|Canne à pêche chat|Tunnel pour chat|Kong|Jouet d'intelligence|Peluche pour chien"),
     "Couchage": t("Panier pour chien|Coussin pour chat|Niche|Plaid pour animal|Lit surélevé|Igloo pour chat|Tapis rafraîchissant"),
     "Transport": t("Caisse de transport|Sac de transport|Cage de transport|Siège auto chien|Ceinture de sécurité chien|Poussette pour chien|Housse de banquette"),
     "Promenade": t("Laisse|Collier|Harnais|Laisse enrouleur|Médaille|Manteau pour chien|Distributeur de sacs|Muselière|Collier lumineux"),
@@ -230,6 +228,7 @@ export const CATALOG = {
   },
 
   "Jeux & loisirs": {
+    "Jeux de société": t("Monopoly|Uno|Dobble|Catan|Les Aventuriers du Rail|Codenames|Dixit|Time's Up|Blanc Manger Coco|Skyjo|Loup-Garou|Cluedo|Risk|Scrabble|Échecs|Jeu de dames|Jeu de cartes|Jeu d'apéro|Jeu coopératif|Jeu de stratégie|Jeu d'ambiance|Puissance 4|Trivial Pursuit|Jungle Speed"),
     "Jeux vidéo": t("Jeu PS5|Jeu PS4|Jeu Switch|Jeu Xbox|Jeu PC|Mario Kart|Zelda|Pokémon|FIFA|EA Sports FC|Call of Duty|GTA|Animal Crossing|Super Smash Bros|Minecraft|Elden Ring|Jeu rétro|Game Boy|Nintendo DS|Code de téléchargement"),
     "Puzzle": t("Puzzle 500 pièces|Puzzle 1000 pièces|Puzzle 2000 pièces|Puzzle 3D|Ravensburger|Puzzle en bois|Casse-tête|Rubik's Cube|Tapis de puzzle"),
     "Cartes à collectionner": t("Cartes Pokémon|Booster|Display|Cartes Yu-Gi-Oh|Magic The Gathering|Cartes One Piece|Classeur de cartes|Protège-cartes|Carte rare|Cartes Panini|Lot de cartes"),
@@ -243,6 +242,7 @@ export const CATALOG = {
   },
 
   "Livres & cours": {
+    "Romans & littérature": t("Roman|Polar|Thriller|Science-fiction|Fantasy|Romance|Classique|Poésie|Théâtre|Biographie|Développement personnel|Essai|Livre de cuisine|Livre de voyage|Beau livre|Livre jeunesse|Livre de poche|Folio|Harry Potter|Livre en anglais"),
     "Livres scolaires": t("Manuel de lycée|Manuel de seconde|Manuel de première|Manuel de terminale|Manuel universitaire|Hachette|Nathan|Bordas|Belin|Magnard|Dunod|Livre de maths|Livre de physique|Livre de SVT|Livre d'histoire"),
     "Annales & fiches": t("Annales du bac|Annales du brevet|Annales BTS|Annales concours|Fiches bristol|Fiches de révision|Prépabac|Objectif Bac|Mémo|Cours imprimés"),
     "Droit & économie": t("Code civil|Code pénal|Code du travail|Dalloz|LexisNexis|Manuel de droit|Introduction au droit|Microéconomie|Macroéconomie|Comptabilité|Gestion|Marketing|Finance"),
@@ -271,7 +271,9 @@ export const CATALOG = {
   "Autres": {
     "Divers": t("Lot divers|Objet insolite|À récupérer|Fin de bail|Déménagement|Vide-chambre|Colocation|Objet de collection|Cadeau|À réparer|Pour pièces|Bon état|Gratuit"),
     "Déménagement": t("Cartons de déménagement|Papier bulle|Ruban adhésif|Housse de matelas|Diable|Sangles|Couvertures de déménagement|Sacs cabas|Boîtes de rangement"),
-    "Bébé & enfant": t("Poussette|Siège auto|Lit parapluie|Chaise haute|Jouets d'éveil|Vêtements bébé|Porte-bébé|Baignoire bébé|Tapis d'éveil|Livres enfants"),
+  },
+  "Bébé & enfant": {
+    "Puériculture": t("Poussette|Siège auto|Lit parapluie|Chaise haute|Jouets d'éveil|Vêtements bébé|Porte-bébé|Baignoire bébé|Tapis d'éveil|Livres enfants"),
   },
 };
 
@@ -288,14 +290,13 @@ export const DETECTION_TAGS = {
     "Aquarium & terrarium": t("Aquarium|Terrarium|Vivarium|Paludarium|Bac à poissons|Filtre aquarium|Pompe aquarium|Pompe à air|Chauffage aquarium|Thermoplongeur|Bulleur|Gravier aquarium|Décor aquarium|Plantes aquatiques|Lampe UV reptile|Lampe chauffante|Gecko|Serpent|Tortue|Poisson rouge|Combattant|Nano aquarium"),
     "Couchage": t("Panier chien|Panier chat|Coussin chien|Coussin chat|Niche|Corbeille|Lit pour chien|Lit pour chat|Dodo chat|Tapis pour chien|Hamac pour chat|Igloo chat|Matelas pour chien"),
     "Hygiène & soin": t("Litière|Bac à litière|Maison de toilette|Brosse pour chien|Brosse pour chat|Peigne anti-puces|Shampoing chien|Shampoing chat|Coupe-griffes|Pipette antiparasitaire|Collier antipuces|Sacs à crottes|Tondeuse pour chien|Gant de toilettage|Toilettage"),
-    "jouets": t("Jouet chien|Jouet chat|Arbre à chat|Griffoir|Balle pour chien|Corde à mâcher|Os à mâcher|Kong|Plumeau chat|Canne à pêche chat|Souris pour chat|Tunnel pour chat|Jouet couineur|Herbe à chat|Frisbee chien"),
+    "Jouets": t("Jouet chien|Jouet chat|Arbre à chat|Griffoir|Balle pour chien|Corde à mâcher|Os à mâcher|Kong|Plumeau chat|Canne à pêche chat|Souris pour chat|Tunnel pour chat|Jouet couineur|Herbe à chat|Frisbee chien"),
     "Promenade": t("Laisse|Collier chien|Harnais|Laisse enrouleur|Longe|Muselière|Médaille|Manteau pour chien|Imperméable chien|Gilet chien|Lampe de collier|Sac de promenade"),
     "Repas": t("Gamelle|Écuelle|Distributeur de croquettes|Fontaine à eau chat|Croquettes|Pâtée|Friandises chien|Friandises chat|Gamelle anti-glouton|Gamelle surélevée|Abreuvoir|Mangeoire|Bac à nourriture"),
     "Rongeurs & oiseaux": t("Cage lapin|Cage hamster|Cage cochon d'inde|Cage à oiseaux|Volière|Clapier|Enclos lapin|Roue hamster|Biberon rongeur|Foin|Copeaux|Perchoir|Perruche|Canari|Hamster|Lapin|Cochon d'inde|Rat|Furet|Chinchilla|Graines pour oiseaux|Mangeoire oiseaux"),
     "Transport": t("Caisse de transport|Cage de transport|Sac de transport|Panier de transport|Box de transport|Sac transport chat|Sac transport chien|Ceinture de sécurité chien|Grille de coffre|Housse de siège chien|Poussette pour chien"),
   },
   "Autres": {
-    "Bébé & enfant": t("Bébé|Poussette|Siège auto bébé|Siège auto enfant|Rehausseur|Cosy|Lit parapluie|Lit bébé|Berceau|Chaise haute|Transat bébé|Table à langer|Matelas à langer|Baby phone|Babyphone|Écharpe de portage|Porte-bébé|Biberon|Stérilisateur|Chauffe-biberon|Parc bébé|Tapis d'éveil|Mobile bébé|Body bébé|Gigoteuse|Jouet enfant|Doudou|Trotteur|Draisienne"),
     "Déménagement": t("Cartons|Carton de déménagement|Cartons déménagement|Papier bulle|Film étirable|Scotch déménagement|Ruban adhésif|Diable|Chariot de manutention|Sangles de déménagement|Couverture de protection|Housse matelas déménagement|Sacs cabas|Caisse de déménagement|Kit déménagement"),
     "Divers": t("Divers|Lot divers|Vide chambre|Vide-chambre|Vide appartement|Fin de bail|Objets divers|Bric-à-brac|Gratuit|À donner|Objet insolite|Fourre-tout"),
   },
@@ -303,8 +304,6 @@ export const DETECTION_TAGS = {
     "Bijoux & perles": t("Perles|Perle|Perles Heishi|Perles de rocaille|Perles en bois|Création de bijoux|Kit bijoux|Fil élastique|Fil nylon|Fermoirs|Apprêts bijoux|Pince à bijoux|Breloques|Pendentifs à faire|Bracelet à faire soi-même|Kit bracelets|Perles Hama|Perles à repasser"),
     "Couture": t("Couture|Machine à coudre|Surjeteuse|Brodeuse|Tissu|Tissus|Coupon de tissu|Fil à coudre|Bobines de fil|Aiguilles à coudre|Épingles|Dé à coudre|Mannequin couture|Patron de couture|Ciseaux de couture|Mètre ruban couture|Boîte à couture|Mercerie|Biais|Fermeture éclair|Boutons|Thermocollant|Broderie|Canevas"),
     "Dessin": t("Dessin|Carnet de croquis|Sketchbook|Crayons graphite|Crayons de couleur|Fusain|Pastels|Pastels secs|Feutres à alcool|Promarker|Copic|Posca|Feutres de dessin|Encre de Chine|Plume|Gomme mie de pain|Estompe|Manga dessin|Calligraphie|Tablette lumineuse"),
-    "Jeux société": t("Jeu de société|Jeux de société|Monopoly|Uno|Dixit|Catan|Les Colons de Catane|Cluedo|Scrabble|Trivial Pursuit|Time's Up|Dobble|Skyjo|Code Names|Codenames|Loup-garou|Les Loups-garous|Taboo|Pictionary|Jungle Speed|Carcassonne|Ticket to Ride|Les Aventuriers du Rail|7 Wonders|Azul|Splendor|Pandemic|Unlock|Escape game|Jeu de cartes|Jeu d'ambiance|Jeu de plateau|Échiquier|Jeu d'échecs|Backgammon|Mille Bornes|Blanc Manger Coco|Perudo|Poker|Jeu de tarot"),
-    "Livre": t("Roman|Romans|Livre|Livres|Livre de poche|Polar|Thriller|Roman policier|Science-fiction|Fantasy|Romance|Saga|Tome|Biographie|Livre de cuisine|Livre de recettes|Développement personnel|Essai|Recueil|Nouvelles|Poésie|Harry Potter|Twilight|Hunger Games|Stephen King|Guillaume Musso|Marc Levy|Agatha Christie|Bande dessinée adulte"),
     "Modelage & poterie": t("Poterie|Modelage|Argile|Argile autodurcissante|Pâte Fimo|Fimo|Pâte polymère|Pâte à modeler|Pâte à sel|Tour de potier|Céramique à peindre|Émail céramique|Outils de modelage|Ébauchoirs|Plâtre|Moulage|Résine époxy|Kit résine|Moules silicone résine|Sculpture"),
     "Peinture": t("Peinture acrylique|Peinture à l'huile|Aquarelle|Gouache|Tubes de peinture|Pinceaux d'artiste|Chevalet|Toile vierge|Toiles vierges|Toile à peindre|Palette de peinture|Couteau à peindre|Médium|Vernis à tableau|Peinture sur toile|Peinture par numéros|Bloc aquarelle|Pébéo|Winsor & Newton|Sennelier|Peinture tissu|Bombe de peinture"),
     "Photographie & vidéo": t("Trépied|Trépied photo|Monopode|Ring light|Anneau lumineux|Softbox|Kit studio photo|Éclairage studio|Fond photo|Fond vert|Réflecteur|Flash cobra|Stabilisateur|Gimbal|Perche à selfie|Rotule|Filtre ND|Filtre UV|Objectif|Sac photo|Sac appareil photo|Tirage photo|Pellicule|Développement photo|Polaroid film|Instax film"),
@@ -334,7 +333,7 @@ export const DETECTION_TAGS = {
     "Plantes & végétaux": t("Plante|Plantes|Plante verte|Plantes vertes|Plante d'intérieur|Monstera|Pothos|Ficus|Cactus|Succulente|Succulentes|Plante grasse|Plantes grasses|Bouture|Boutures|Pilea|Calathea|Sansevieria|Aloe vera|Orchidée|Bonsaï|Plante artificielle|Plantes artificielles|Fleurs séchées|Bouquet séché|Fleurs artificielles|Eucalyptus|Herbe de pampa|Terrarium plante|Kokedama"),
     "Textile déco": t("Rideau|Rideaux|Voilage|Voilages|Rideaux occultants|Tringle à rideau|Tapis|Tapis berbère|Tapis de salon|Tapis shaggy|Descente de lit|Coussin|Coussins|Housse de coussin|Housses de coussin|Tenture|Tenture murale|Tapisserie|Jeté de canapé|Plaid déco|Pouf"),
   },
-  "Electroménager": {
+  "Électroménager": {
     "Aspirateur": t("Aspirateur|Aspirateurs|Aspirateur balai|Aspirateur sans fil|Aspirateur robot|Robot aspirateur|Aspirateur traîneau|Aspirateur sans sac|Aspirateur à main|Aspirateur eau et poussière|Dyson|Roomba|Rowenta|Dirt Devil|Sacs aspirateur|Nettoyeur vapeur|Balai vapeur|Kärcher vitres|Laveur de vitres"),
     "Bouilloire": t("Bouilloire|Bouilloires|Bouilloire électrique|Bouilloire inox|Bouilloire en verre|Bouilloire température réglable|Bouilloire sans fil|Bouilloire vintage|Bouilloire Moulinex|Bouilloire Russell Hobbs|Bouilloire Smeg|Théière électrique|Chauffe-eau"),
     "Cafetières": t("Cafetière|Cafetières|Machine à café|Machine à expresso|Nespresso|Senseo|Dolce Gusto|Tassimo|Krups|DeLonghi|De'Longhi|Philips Latte|Machine à grain|Broyeur à café|Moulin à café|Cafetière italienne|Bialetti|Cafetière à piston|French press|Chemex|V60|Mousseur à lait|Aeroccino|Cafetière filtre|Capsules"),
@@ -356,7 +355,7 @@ export const DETECTION_TAGS = {
     "Calculatrice": t("Calculatrice|Calculatrices|Calculette|Calculatrice graphique|Calculatrice scientifique|Calculatrice collège|Calculatrice lycée|Casio|Casio Graph 35|Graph 35+E|Graph 90+E|Casio fx-92|Casio fx-CP400|TI-83|TI-83 Premium|TI-82|Texas Instruments|TI-Nspire|NumWorks|HP Prime|Mode examen|Calculatrice financière"),
     "Cartable": t("Cartable|Cartables|Sac à dos scolaire|Sac de cours|Sac d'école|Sac à dos Eastpak|Eastpak|Sac à dos ordinateur|Cartable à roulettes|Sac à roulettes|Sac à dos lycée|Sac à dos collège|Sac besace cours|Herschel|Kipling sac"),
     "Classeur & cahier": t("Classeur|Classeurs|Cahier|Cahiers|Cahier grands carreaux|Cahier petits carreaux|Cahier 24x32|Cahier 21x29,7|Cahier Oxford|Cahier Clairefontaine|Cahier à spirale|Bloc-notes|Copies doubles|Copies simples|Feuilles mobiles|Intercalaires|Pochettes plastiques|Protège-documents|Porte-vues|Trieur|Chemise cartonnée|Chemises à élastique|Range-documents|Cahier de brouillon|Répertoire"),
-    "Manuel de revision": t("Révision|Révisions|Fiches de révision|Cahier de révision|Cahier de vacances|Annabac|Prépabac|Objectif Bac|Bescherelle révision|Bled|Réussir le bac|Réussir le brevet|Brevet|Bac|Spécialité|Annales bac|Annales brevet|Hatier révision|Nathan révision|Mémo révision|Exercices corrigés"),
+    "Manuel de révision": t("Révision|Révisions|Fiches de révision|Cahier de révision|Cahier de vacances|Annabac|Prépabac|Objectif Bac|Bescherelle révision|Bled|Réussir le bac|Réussir le brevet|Brevet|Bac|Spécialité|Annales bac|Annales brevet|Hatier révision|Nathan révision|Mémo révision|Exercices corrigés"),
     "Matériel de dessin": t("Équerre|Rapporteur|Compas|Règle|Règle graduée|Kit de géométrie|Trousse de géométrie|Règle T|Té|Table à dessin|Planche à dessin|Critérium|Porte-mine|Mines|Rotring|Stylo technique|Normographe|Gabarit|Pistolet à dessin|Papier calque|Papier millimétré|Pochette Canson|Canson|Papier Canson"),
     "Matériel de labo & pro": t("Blouse|Blouse blanche|Blouse de chimie|Blouse de labo|Blouse médicale|Tunique médicale|Pyjama de bloc|Lunettes de protection|Lunettes de sécurité|Gants de labo|Kit de dissection|Stéthoscope|Tensiomètre|Littmann|Microscope|Pipette|Verrerie de labo|Calculatrice de labo|Chaussures de sécurité|Tenue de travail|Mallette coiffure|Mallette esthétique|Couteaux de cuisine CAP|Mallette CAP cuisine|Tenue de cuisinier|Veste de cuisine"),
     "Papeterie": t("Papeterie|Stylo|Stylos|Stylo Bic|Stylos Bic|Bic 4 couleurs|Stylo plume|Cartouches d'encre|Feutres|Surligneur|Surligneurs|Stabilo|Crayon à papier|Crayons à papier|Gomme|Taille-crayon|Correcteur|Blanco|Effaceur|Post-it|Notes adhésives|Marque-pages|Agrafeuse|Agrafes|Perforateur|Ciseaux|Colle|Bâton de colle|Scotch|Trombones|Punaises|Élastiques|Enveloppes|Ramette de papier|Papier A4|Fichiers bristol|Fiches bristol|Carnet|Carnets"),
@@ -380,7 +379,7 @@ export const DETECTION_TAGS = {
     "Réseau": t("Réseau|Routeur|Routeurs|Box internet|Livebox|Freebox|Bbox|Modem|Répéteur|Répéteur Wi-Fi|Amplificateur Wi-Fi|Point d'accès|Wi-Fi mesh|CPL|Adaptateur CPL|Switch réseau|Switch ethernet|Câble ethernet|Câble RJ45|RJ45|Clé Wi-Fi|Carte réseau|TP-Link|Netgear|Antenne Wi-Fi|Clé 4G|Routeur 4G|Routeur 5G"),
     "Souris": t("Souris|Souris sans fil|Souris bluetooth|Souris gamer|Souris filaire|Souris ergonomique|Souris verticale|Souris Logitech|MX Master|Souris Razer|Souris Apple|Magic Mouse|Trackpad|Magic Trackpad|Trackball|Tapis de souris|Tapis de souris XXL|Souris Corsair|Souris SteelSeries"),
     "Tablette": t("Tablette|Tablettes|Tablette tactile|iPad|iPad Air|iPad Pro|iPad mini|Galaxy Tab|Samsung Galaxy Tab|Tablette Samsung|Tablette Lenovo|Tablette Huawei|Tablette Xiaomi|Tablette Android|Apple Pencil|Stylet|Étui iPad|Coque iPad|Clavier iPad|Tablette graphique|Wacom|Huion|XP-Pen|Tablette enfant"),
-    "Telephone": t("Téléphone|Téléphones|Smartphone|Smartphones|Portable|Téléphone portable|Mobile|iPhone|iPhone 11|iPhone 12|iPhone 13|iPhone 14|iPhone 15|iPhone 16|iPhone SE|iPhone XR|Samsung Galaxy|Galaxy S21|Galaxy S22|Galaxy S23|Galaxy A|Galaxy Z Flip|Google Pixel|Pixel|Xiaomi|Redmi|Poco|OnePlus|Oppo|Huawei|Honor|Motorola|Nokia|Fairphone|Téléphone débloqué|Coque|Coque iPhone|Coque téléphone|Protection écran|Verre trempé|Support téléphone|Téléphone fixe|Carte SIM"),
+    "Téléphone": t("Téléphone|Téléphones|Smartphone|Smartphones|Portable|Téléphone portable|Mobile|iPhone|iPhone 11|iPhone 12|iPhone 13|iPhone 14|iPhone 15|iPhone 16|iPhone SE|iPhone XR|Samsung Galaxy|Galaxy S21|Galaxy S22|Galaxy S23|Galaxy A|Galaxy Z Flip|Google Pixel|Pixel|Xiaomi|Redmi|Poco|OnePlus|Oppo|Huawei|Honor|Motorola|Nokia|Fairphone|Téléphone débloqué|Coque|Coque iPhone|Coque téléphone|Protection écran|Verre trempé|Support téléphone|Téléphone fixe|Carte SIM"),
     "Télévision": t("Télévision|Télé|TV|Téléviseur|Smart TV|TV 4K|TV LED|TV OLED|TV QLED|TV 32 pouces|TV 43 pouces|TV 50 pouces|TV 55 pouces|TV 65 pouces|TV LG|TV Samsung|TV Sony|TV Philips|TV TCL|TV Hisense|Télécommande|Chromecast|Fire TV Stick|Apple TV|Box Android TV|Support TV mural|Pied TV|Vidéoprojecteur|Projecteur|Mini projecteur|Écran de projection|Lecteur DVD|Lecteur Blu-ray|Décodeur TNT|Antenne TV"),
     "Webcam & streaming": t("Webcam|Webcams|Webcam Logitech|Logitech C920|Logitech C922|Brio|Caméra PC|Micro|Micro USB|Micro streaming|Microphone|Microphone USB|Blue Yeti|Rode|HyperX QuadCast|Shure|Bras de micro|Filtre anti-pop|Carte d'acquisition|Elgato|Stream Deck|Elgato Stream Deck|Key Light|Fond vert streaming|Interface audio|Focusrite|Table de mixage|Streaming|Podcast"),
   },
@@ -395,6 +394,7 @@ export const DETECTION_TAGS = {
     "Terreau & entretien": t("Terreau|Terreau universel|Sac de terreau|Terre|Terre végétale|Engrais|Engrais naturel|Engrais liquide|Compost|Paillage|Paillis|Écorces de pin|Billes d'argile|Billes d'argile expansée|Gravier|Sable|Anti-limaces|Insecticide naturel|Purin d'ortie|Désherbant|Gazon|Semences de gazon|Fertilisant|Substrat|Perlite|Vermiculite"),
   },
   "Jeux & loisirs": {
+    "Jeux de société": t("Jeu de société|Jeux de société|Monopoly|Uno|Dixit|Catan|Les Colons de Catane|Cluedo|Scrabble|Trivial Pursuit|Time's Up|Dobble|Skyjo|Code Names|Codenames|Loup-garou|Les Loups-garous|Taboo|Pictionary|Jungle Speed|Carcassonne|Ticket to Ride|Les Aventuriers du Rail|7 Wonders|Azul|Splendor|Pandemic|Unlock|Escape game|Jeu de cartes|Jeu d'ambiance|Jeu de plateau|Échiquier|Jeu d'échecs|Backgammon|Mille Bornes|Blanc Manger Coco|Perudo|Poker|Jeu de tarot"),
     "BD & mangas": t("BD|BDs|Bande dessinée|Bandes dessinées|Manga|Mangas|Comics|Comic|Webtoon|Roman graphique|One Piece|Naruto|Dragon Ball|Dragon Ball Z|Attack on Titan|L'Attaque des Titans|Demon Slayer|My Hero Academia|Death Note|Jujutsu Kaisen|Chainsaw Man|Hunter x Hunter|Fullmetal Alchemist|Tokyo Ghoul|One Punch Man|Spy x Family|Blue Lock|Haikyuu|Astérix|Tintin|Lucky Luke|Gaston Lagaffe|Spirou|Les Schtroumpfs|Blake et Mortimer|Largo Winch|Marvel Comics|DC Comics|Batman comics|Intégrale manga|Coffret manga|Tome manga"),
     "Cartes à collectionner": t("Cartes à collectionner|Cartes Pokémon|Carte Pokémon|Pokémon|Booster|Boosters|Display|Display Pokémon|ETB|Coffret dresseur d'élite|Yu-Gi-Oh|Yugioh|Magic|Magic The Gathering|MTG|One Piece Card Game|Lorcana|Disney Lorcana|Dragon Ball Super Card|Cartes Panini|Panini|Classeur de cartes|Sleeves|Protège-cartes|Toploader|Carte gradée|PSA|Collection de cartes|Deck"),
     "Figurines & maquettes": t("Figurine|Figurines|Funko Pop|Funko|Pop vinyl|Figurine manga|Figurine anime|Figurine Dragon Ball|Figurine One Piece|Figurine Marvel|Figurine Star Wars|Lego|Legos|Lego Technic|Lego Star Wars|Lego Harry Potter|Playmobil|Maquette|Maquettes|Maquette avion|Maquette voiture|Maquette bateau|Revell|Gundam|Gunpla|Petite voiture|Hot Wheels|Miniature|Statue de collection|Nendoroid|Figma|Banpresto"),
@@ -414,6 +414,7 @@ export const DETECTION_TAGS = {
     "Plaid & couverture": t("Plaid|Plaids|Couverture|Couvertures|Plaid polaire|Plaid en laine|Plaid en tricot|Plaid tricot|Plaid fausse fourrure|Plaid à manches|Couverture en laine|Couverture polaire|Couverture lestée|Couvre-lit|Courtepointe|Boutis|Jeté de lit|Plaid canapé|Couverture chauffante plaid"),
   },
   "Livres & cours": {
+    "Romans & littérature": t("Roman|Romans|Livre|Livres|Livre de poche|Polar|Thriller|Roman policier|Science-fiction|Fantasy|Romance|Saga|Tome|Biographie|Livre de cuisine|Livre de recettes|Développement personnel|Essai|Recueil|Nouvelles|Poésie|Harry Potter|Twilight|Hunger Games|Stephen King|Guillaume Musso|Marc Levy|Agatha Christie|Bande dessinée adulte"),
     "Annales & fiches": t("Annales|Annales corrigées|Annales PASS|Annales PACES|Annales LAS|Annales concours|Annales de partiels|Sujets corrigés|Sujets de partiels|Fiches|Fiches de cours|Fiches de révision fac|Fiches synthèse|Cours imprimés|Polycopiés|Polycopié|Polys|Ronéos|Ronéo|Cours de fac|Cours de prépa|QCM corrigés|Tutorat"),
     "Arts & architecture": t("Art|Histoire de l'art|Livre d'art|Livres d'art|Architecture|Architecte|Le Corbusier|Urbanisme|Design|Design graphique|Graphisme|Typographie|Photographie livre|Mode livre|Beaux-arts|Peintre|Musée|Catalogue d'exposition|Gombrich|Taschen|Phaidon|Cinéma livre|Scénographie|Architecture d'intérieur"),
     "Droit & économie": t("Droit|Droit civil|Droit constitutionnel|Droit pénal|Droit administratif|Droit des affaires|Droit du travail|Droit des contrats|Code civil|Code pénal|Code du travail|Code de commerce|Code Dalloz|Dalloz|LexisNexis|Manuel de droit|Introduction au droit|Économie|Microéconomie|Macroéconomie|Économétrie|Finance|Comptabilité|Gestion|Management|Marketing|Mankiw|Sciences politiques|Sciences Po|AES|LEA droit|Licence de droit|Master de droit"),
@@ -462,7 +463,7 @@ export const DETECTION_TAGS = {
     "Perceuse": t("Perceuse|Perceuses|Perceuse visseuse|Perceuse-visseuse|Visseuse|Perceuse sans fil|Perceuse à percussion|Perceuse filaire|Perforateur|Perforateur burineur|Burineur|Visseuse à chocs|Boulonneuse|Foret|Forets|Mèche|Mèches|Coffret de forets|Scie cloche|Batterie perceuse|Chargeur perceuse|Bosch Pro|Makita|DeWalt|Milwaukee|Ryobi|Parkside|Black+Decker|Black et Decker|Einhell|Metabo|Hilti"),
     "Scie": t("Scie|Scies|Scie sauteuse|Scie circulaire|Scie plongeante|Scie à onglet|Scie radiale|Scie sur table|Scie à ruban|Scie sabre|Scie égoïne|Égoïne|Scie à métaux|Scie à bois|Scie japonaise|Scie à chantourner|Scie à guichet|Boîte à onglets|Lame de scie|Lames de scie|Disque de coupe|Meuleuse|Disqueuse|Multitool|Outil multifonction oscillant|Dremel|Défonceuse|Rabot électrique"),
     "Tournevis": t("Tournevis|Jeu de tournevis|Coffret tournevis|Tournevis cruciforme|Tournevis plat|Tournevis Torx|Tournevis électrique|Tournevis sans fil|Tournevis de précision|Tournevis électronique|Kit tournevis précision|Embouts|Embouts de vissage|Coffret d'embouts|Porte-embout|Tournevis à cliquet|Tournevis Wera|Wera|Facom|Wiha|iFixit|Tournevis isolé"),
-    "Visse": t("Vis|Visserie|Boîte de vis|Assortiment de vis|Vis à bois|Vis à métaux|Vis placo|Vis autoforeuses|Boulons|Boulon|Écrous|Écrou|Rondelles|Chevilles|Cheville|Chevilles placo|Chevilles Molly|Molly|Tire-fond|Tiges filetées|Tige filetée|Équerres de fixation|Fixations|Crochets à visser|Pitons|Rivets|Pistolet à rivets|Agrafeuse murale|Agrafes murales|Colliers de serrage|Colsons"),
+    "Vis": t("Vis|Visserie|Boîte de vis|Assortiment de vis|Vis à bois|Vis à métaux|Vis placo|Vis autoforeuses|Boulons|Boulon|Écrous|Écrou|Rondelles|Chevilles|Cheville|Chevilles placo|Chevilles Molly|Molly|Tire-fond|Tiges filetées|Tige filetée|Équerres de fixation|Fixations|Crochets à visser|Pitons|Rivets|Pistolet à rivets|Agrafeuse murale|Agrafes murales|Colliers de serrage|Colsons"),
   },
   "Salle de bain": {
     "Accessoires salle de bain": t("Accessoires salle de bain|Salle de bain|Porte-savon|Distributeur de savon|Porte-brosse à dents|Gobelet salle de bain|Rideau de douche|Rideaux de douche|Barre de rideau de douche|Tringle de douche|Tapis de bain|Tapis de douche|Tapis antidérapant|Pommeau de douche|Douchette|Flexible de douche|Brosse WC|Porte-papier toilette|Abattant WC|Lunette WC|Porte-serviettes|Crochet salle de bain|Poubelle salle de bain|Miroir grossissant|Miroir de salle de bain|Raclette de douche|Bouchon de baignoire"),
@@ -488,7 +489,7 @@ export const DETECTION_TAGS = {
     "Vélo": t("Vélo|Vélos|Bicyclette|Bécane|Vélo de ville|Vélo urbain|Vélo hollandais|Vélo pliant|Vélo de route|Vélo de course|Vélo gravel|Gravel|VTT|VTC|BMX|Fixie|Single speed|Vélo électrique|VAE|Vélo à assistance électrique|Vélo cargo|Vélo enfant|Vélo fille|Vélo garçon|Vélo vintage|Vélo Peugeot|Vélo Btwin|Btwin|B'Twin|Riverside|Rockrider|Triban|Elops|Brompton|Cannondale|Specialized|Trek vélo|Giant|Scott vélo|Lapierre|Orbea|Cadre vélo|Roue vélo|Roues vélo|Dérailleur|Shimano vélo|Pédalier|Guidon"),
   },
   "Vêtements & accessoires": {
-    "Baskette": t("Baskets|Basket mode|Sneakers|Sneaker|Tennis chaussures|Nike Air Force 1|Air Force 1|AF1|Air Max|Nike Air Max|Nike Dunk|Dunk Low|Air Jordan|Jordan 1|Jordan 4|Adidas Stan Smith|Stan Smith|Adidas Superstar|Superstar|Adidas Samba|Samba|Adidas Gazelle|Gazelle|Adidas Campus|New Balance|New Balance 574|New Balance 550|New Balance 530|New Balance 9060|Converse|Converse All Star|Chuck Taylor|Vans|Vans Old Skool|Puma Suede|Reebok Classic|Asics Gel-Lyte|Veja|Yeezy|Salomon XT-6|Baskets montantes|Baskets blanches|Baskets basses"),
+    "Baskets": t("Baskets|Basket mode|Sneakers|Sneaker|Tennis chaussures|Nike Air Force 1|Air Force 1|AF1|Air Max|Nike Air Max|Nike Dunk|Dunk Low|Air Jordan|Jordan 1|Jordan 4|Adidas Stan Smith|Stan Smith|Adidas Superstar|Superstar|Adidas Samba|Samba|Adidas Gazelle|Gazelle|Adidas Campus|New Balance|New Balance 574|New Balance 550|New Balance 530|New Balance 9060|Converse|Converse All Star|Chuck Taylor|Vans|Vans Old Skool|Puma Suede|Reebok Classic|Asics Gel-Lyte|Veja|Yeezy|Salomon XT-6|Baskets montantes|Baskets blanches|Baskets basses"),
     "Bijoux & montres": t("Bijou|Bijoux|Collier|Colliers|Bracelet|Bracelets|Bague|Bagues|Boucles d'oreilles|Boucle d'oreille|Créoles|Puces d'oreilles|Pendentif|Chaîne|Gourmette|Jonc|Piercing|Bijoux en argent|Argent 925|Plaqué or|Or 18 carats|Bijoux fantaisie|Pandora|Charms|Swarovski|Montre|Montres|Montre homme|Montre femme|Montre Casio|Casio vintage|Montre Seiko|Seiko|Montre Tissot|Tissot|Montre Fossil|Fossil|Daniel Wellington|Montre automatique|Montre à quartz|Bracelet de montre|Boîte à bijoux"),
     "Blouson": t("Blouson|Blousons|Blouson en cuir|Veste en cuir|Perfecto|Bomber|Bombers|Blouson aviateur|Teddy|Veste teddy|Veste universitaire|Varsity|Blouson en jean|Blouson Harrington|Harrington|Blouson Schott|Schott|Blouson Alpha Industries|Alpha Industries|Blouson Levi's|Blouson Sherpa|Blouson matelassé|Blouson zippé|Blouson daim|Blouson Carhartt|Carhartt Detroit|Coach jacket|Veste coach"),
     "Ceinture & accessoires": t("Ceinture|Ceintures|Ceinture en cuir|Ceinture homme|Ceinture femme|Ceinture tressée|Ceinture Gucci|Ceinture Hermès|Bretelles|Cravate|Cravates|Nœud papillon|Pochette de costume|Boutons de manchette|Portefeuille|Porte-monnaie|Porte-cartes|Porte-carte|Porte-clés|Porte-clé|Foulard|Foulards|Carré de soie|Bandana|Chouchou|Barrette|Pince à cheveux|Serre-tête|Bretelles homme|Parapluie|Éventail|Gants en cuir"),
@@ -507,5 +508,8 @@ export const DETECTION_TAGS = {
     "Sous-vêtements & nuit": t("Sous-vêtements|Sous-vêtement|Lingerie|Soutien-gorge|Soutiens-gorge|Brassière|Bralette|Culotte|Culottes|String|Tanga|Shorty|Body lingerie|Caleçon|Caleçons|Boxer|Boxers|Slip|Slips|Chaussettes|Chaussette|Socquettes|Mi-bas|Collants|Collant|Bas|Pyjama|Pyjamas|Chemise de nuit|Nuisette|Nuisettes|Robe de chambre|Déshabillé|Combinaison pyjama|Grenouillère adulte|Short de pyjama|Haut de pyjama|Maillot de corps|Débardeur de corps|Calvin Klein|Dim|Etam|Undiz|Princesse tam.tam|Darjeeling"),
     "Tee-shirt": t("Tee-shirt|Tee-shirts|T-shirt|T-shirts|Tshirt|Tshirts|Tee shirt|Tee|T-shirt blanc|T-shirt noir|T-shirt imprimé|T-shirt graphique|T-shirt vintage|T-shirt oversize|T-shirt manches longues|T-shirt col V|T-shirt col rond|Débardeur|Débardeurs|Marcel|Top|Tops|Crop top|Brassière mode|Polo|Polos|Polo Lacoste|Polo Ralph Lauren|Maillot vintage|Body manches courtes|T-shirt Nike|T-shirt Carhartt|T-shirt Stüssy|T-shirt Uniqlo|T-shirt groupe|T-shirt de concert"),
     "Veste": t("Veste|Vestes|Blazer|Blazers|Veste de costume|Veste de tailleur|Veste en jean|Veste jean|Veste en velours|Veste en lin|Veste oversize|Veste légère|Veste mi-saison|Veste coupe-vent|Coupe-vent|K-way|Kway|Veste imperméable|Veste de pluie|Veste softshell|Softshell|Veste polaire|Polaire|Veste Patagonia|Patagonia|Veste The North Face|Veste Columbia|Veste matelassée|Veste sans manches|Veste kimono|Kimono mode|Veste de travail|Veste workwear|Veste Carhartt|Surveste|Veste en tweed|Veste Barbour|Barbour|Veste huilée"),
+  },
+  "Bébé & enfant": {
+    "Puériculture": t("Bébé|Poussette|Siège auto bébé|Siège auto enfant|Rehausseur|Cosy|Lit parapluie|Lit bébé|Berceau|Chaise haute|Transat bébé|Table à langer|Matelas à langer|Baby phone|Babyphone|Écharpe de portage|Porte-bébé|Biberon|Stérilisateur|Chauffe-biberon|Parc bébé|Tapis d'éveil|Mobile bébé|Body bébé|Gigoteuse|Jouet enfant|Doudou|Trotteur|Draisienne"),
   },
 };
